@@ -12,7 +12,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=7">
+<link rel="stylesheet" href="/assets/style.css?v=8">
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
 <script defer src="/assets/katex/katex.min.js"></script>
 <script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]})"></script><link rel="preload" as="image" href="/assets/img/hero-poster.jpg"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Sayantan Chakraborty", "url": "https://sayantanchakrabortycomplexmath.com/", "jobTitle": "Mathematician", "description": "Researcher in complex analysis and holomorphic dynamics", "knowsAbout": ["Complex dynamics", "Holomorphic dynamics", "Julia sets", "Newton's method", "Transcendental dynamics", "Complex analysis"], "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Jadavpur University"}, {"@type": "CollegeOrUniversity", "name": "Adamas University"}], "address": {"@type": "PostalAddress", "addressLocality": "Kolkata", "addressCountry": "IN"}, "sameAs": ["https://github.com/sayantan008", "https://linkedin.com/in/sayantan-chakraborty-a48a26401", "https://sites.google.com/view/sayantanchakrabortyjuliasets/home"]}</script>
@@ -30,7 +30,7 @@
 <div class="wrap">
 <p class="eyebrow">Complex Analysis · Holomorphic Dynamics</p>
 <h1>Sayantan<br>Chakraborty</h1>
-<p class="lede">I study the geometry of iteration: Julia sets, the basins of Newton’s method, and the parameter spaces of transcendental maps.</p>
+<p class="lede">I iterate functions for a living and watch what happens: Julia sets that shatter into dust, Newton basins that bloom into flowers, and parameter spaces full of tiny copies of themselves.</p>
 <div class="btns"><a class="btn" href="/publications.html">Read the papers</a><a class="btn ghost" href="https://youtu.be/JJP8QDi1nJ8">▶ Watch with sound</a><a class="btn ghost" href="/research.html">Research</a><a class="btn ghost" href="/cv.html">CV</a></div>
 </div>
 <div class="cval" aria-hidden="true"><span>Julia set of</span> $z\mapsto z^2+c$ <span>·</span> <i>c</i> = <b id="cval">0.2463 + 0.0000i</b></div>
@@ -40,29 +40,40 @@
 
 <section id="about"><div class="wrap grid2">
 <div class="reveal">
-<p class="kicker">About</p>
-<h2>Mathematics of what happens when you iterate</h2>
-<p>I am a mathematician working in complex analysis and holomorphic dynamical systems. My research is on the topology of Julia sets of Newton maps of transcendental functions (local connectivity, common boundaries of immediate basins, landing of internal rays) and, more recently, on the parameter space of maps with asymptotic values, through the Tandelbrot set.</p>
-<p>I completed my M.Sc. in Pure Mathematics at <b>Jadavpur University</b> in 2025, with a dissertation on the iteration of meromorphic functions under Dr. Molla Basir Ahamed, and my B.Sc. (Hons) in Mathematics at <b>Adamas University</b> in 2021, where I was awarded the University Silver Medal.</p>
+<p class="kicker">Hello</p>
+<h2>Take a function. Apply it again. And again.</h2>
+<p>That is more or less the whole game in complex dynamics, and it never gets old. Points either settle down or run off to infinity, and the border between those two fates, the <b>Julia set</b>, turns out to be one of the most intricate objects in mathematics. I like asking precise questions about it: is it locally connected? Which internal rays land together? Where exactly do two basins touch?</p>
+<p>Lately that has meant Newton’s method for $\sin z$, $\cos z$, $\sinh z$ and $\cosh z$ (where the basins turn out to meet along perfectly straight lines), and, with friends, mapping the <b>Tandelbrot set</b>, the “Mandelbrot set” of the tangent family, with its cusps and virtual centres.</p>
+<p>I did my M.Sc. in Pure Mathematics at <b>Jadavpur University</b> (2025), writing a dissertation on iterating meromorphic functions with Dr. Molla Basir Ahamed, and my B.Sc. at <b>Adamas University</b> (2021), where I picked up the University Silver Medal. Away from the blackboard I teach maths from middle school to grad school, and collect coins, banknotes, stamps, old books and Joker playing cards.</p>
 <div class="facts"><div><b>3</b><span>arXiv preprints, 2026</span></div><div><b>M.Sc.</b><span>Jadavpur University, 2025</span></div><div><b>Silver</b><span>University Medal, B.Sc. 2021</span></div></div>
 </div>
 <div class="reveal">
-<p class="kicker">Interests</p>
+<p class="kicker">Things I think about</p>
 <div class="chips">
 <span class="chip">Transcendental dynamics</span><span class="chip">Newton’s method</span><span class="chip">Julia &amp; Fatou sets</span><span class="chip">Local connectivity</span><span class="chip">Parameter spaces</span><span class="chip">Parabolic dynamics</span><span class="chip">Ergodic theory</span><span class="chip">Thermodynamic formalism</span><span class="chip">Hausdorff dimension</span><span class="chip">Fractal geometry</span><span class="chip">Borel summability</span><span class="chip">Complex difference equations</span><span class="chip">Several complex variables</span><span class="chip">Complex geometry</span>
 </div>
+<figure class="aboutfig"><a href="/assets/img/lc-pole.webp" data-lightbox data-caption="Newton basins near a pole, each coloured by the root it flows to (local connectivity paper)"><img src="/assets/img/lc-pole.webp" alt="Coloured Newton basins meeting at a pole" loading="lazy"></a><figcaption>Where Newton basins kiss: each colour is a different root, all meeting at a single pole.</figcaption></figure>
 </div>
 </div></section>
 
 <section class="play" id="explore"><div class="wrap">
 <div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Play with a Julia set</h2></div><p class="muted">Every point $c$ of the Mandelbrot set (the parameter plane) gives a connected Julia set (the dynamical plane). Move across the Mandelbrot set and watch the dynamics change shape: rabbits, spirals, dendrites, dust. This runs live in your browser.</p></div>
-<div class="explorer" data-explorer>
-<div class="ex-panel"><div class="ex-label">Parameter plane <span>· the Mandelbrot set · move here</span></div><canvas class="ex-m" aria-label="Mandelbrot set: move the pointer to choose c"></canvas></div>
-<div class="ex-panel ex-big"><div class="ex-label">Dynamical plane <span>· the Julia set of z² + c · scroll to zoom</span></div><canvas class="ex-j" aria-label="Julia set for the chosen c"></canvas>
-<div class="ex-read"><i>c</i> = <b class="ex-c">…</b></div></div>
-<div class="ex-presets"><span>Try:</span>
-<button data-c="-0.1226,0.7449">Douady rabbit</button><button data-c="-0.7269,0.1889">Spiral</button><button data-c="0.285,0.01">Siegel-like</button><button data-c="-0.8,0.156">Dendrite arms</button><button data-c="-1.7549,0">Airplane</button><button data-c="0,1">Dendrite, c = i</button><button data-c="0.3,0.5">Cantor dust</button><button data-auto>Drift</button></div>
-<p class="ex-nogl">Your browser can’t show the live explorer. Try a recent Chrome, Safari or Firefox.</p>
+<div class="explorer" data-explorer data-t="0">
+<div class="ex-panel">
+<div class="ex-bar"><b>Parameter plane</b><span>the Mandelbrot set · hover to preview, click to pick <i>c</i></span></div>
+<div class="ex-stage"><canvas class="ex-m" aria-label="Mandelbrot set: hover or click to choose c"></canvas></div>
+</div>
+<div class="ex-panel ex-big">
+<div class="ex-bar"><b>Dynamical plane</b><span>Julia set of <i>z</i>² + <i>c</i> · scroll to zoom, drag to pan, click for an orbit</span></div>
+<div class="ex-stage"><canvas class="ex-j" aria-label="Julia set for the chosen c"></canvas><canvas class="ex-o" aria-hidden="true"></canvas>
+<div class="ex-read"><span class="ex-k">…</span><span><i>c</i> = <b class="ex-c">…</b></span><span class="ex-zz">zoom <b class="ex-z">×1</b></span></div>
+<div class="ex-tools"><button data-act="zin" aria-label="Zoom in">+</button><button data-act="zout" aria-label="Zoom out">−</button><button data-act="reset" aria-label="Reset view">⟲</button><button data-act="clear" aria-label="Clear orbit">○</button></div>
+</div></div>
+<div class="ex-controls">
+<div class="ex-presets"><span>Visit</span><button data-c="-0.1226,0.7449">Douady rabbit</button><button data-c="-0.7269,0.1889">Spiral galaxy</button><button data-c="0.285,0.01">Siegel-ish disc</button><button data-c="-0.8,0.156">Dragon</button><button data-c="-1.7549,0">Airplane</button><button data-c="0,1">Dendrite, c = i</button><button data-c="-0.7454,0.1130">Seahorse valley</button><button data-c="0.3,0.5">Cantor dust</button><button data-act="drift">✦ Drift</button></div>
+<div class="ex-themes"><span>Palette</span><button data-theme="0" class="on">Gold</button><button data-theme="1">Fire</button><button data-theme="2">Aurora</button></div>
+</div>
+<p class="ex-nogl">Your browser can’t run the live explorer (it needs WebGL). Try a recent Chrome, Safari or Firefox.</p>
 </div>
 </div></section>
 
@@ -85,7 +96,7 @@
 
 <section class="news"><div class="wrap">
 <div class="newsgrid reveal">
-<div><p class="kicker">News</p><h2>Recently</h2></div>
+<div><p class="kicker">News</p><h2>Lately</h2></div>
 <ul class="newslist">
 <li><time>Dec 2026</time><span><b>The Tandelbrot set</b> posted on arXiv, with M. B. Ahamed and S. Ghosh. <a href="https://arxiv.org/abs/2612.18057">2612.18057</a></span></li>
 <li><time>Nov 2026</time><span><b>Common boundaries and internal rays</b> for Newton’s method of sin <i>z</i> posted and submitted, with M. B. Ahamed and V. Allu. <a href="https://arxiv.org/abs/2612.12594">2612.12594</a></span></li>
@@ -94,7 +105,7 @@
 </ul></div></div></section>
 
 <section class="alt" id="preprints"><div class="wrap">
-<p class="kicker">Recent work</p>
+<p class="kicker">Fresh off arXiv</p>
 <h2>Preprints</h2>
 <div class="papers">
 <article class="paper reveal">
@@ -131,13 +142,13 @@
 
 <section id="contact"><div class="wrap narrow reveal" style="text-align:center">
 <p class="kicker">Get in touch</p>
-<h2>Questions, collaborations, talks</h2>
-<p class="muted">I am always happy to talk about complex dynamics.</p>
+<h2>Say hello</h2>
+<p class="muted">Questions about the papers, ideas for collaboration, an invitation to speak, or just a pretty Julia set you found: my inbox is open.</p>
 <div class="btns" style="justify-content:center;margin-top:24px"><a class="btn" href="#" data-email>Email me</a><a class="btn ghost" href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a class="btn ghost" href="https://github.com/sayantan008">GitHub</a></div>
 </div></section>
 </main>
 <footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
-<script src="/assets/site.js?v=6"></script>
+<script src="/assets/site.js?v=8"></script>
 <script>
 (function () {
   function load(p, fs) {
@@ -159,7 +170,7 @@
   });
 })();
 </script>
-<script src="/assets/explorer.js?v=6" defer></script>
+<script src="/assets/explorer.js?v=8" defer></script>
 <script>
 (function () {
   var box = document.querySelector('.ytbg'); if (!box) return;
