@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes | Sayantan Chakraborty</title>
+<meta name="description" content="Friendly explainers on complex dynamics by Sayantan Chakraborty: what is a Julia set, why Newton's method draws fractals, and the Tandelbrot set.">
+<link rel="canonical" href="https://sayantanchakrabortycomplexmath.com/notes.html">
+<meta name="theme-color" content="#070b18">
+<meta name="view-transition" content="same-origin">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sayantan Chakraborty"><meta property="og:title" content="Notes | Sayantan Chakraborty"><meta property="og:description" content="Friendly explainers on complex dynamics by Sayantan Chakraborty: what is a Julia set, why Newton's method draws fractals, and the Tandelbrot set."><meta property="og:url" content="https://sayantanchakrabortycomplexmath.com/notes.html"><meta property="og:image" content="https://sayantanchakrabortycomplexmath.com/assets/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/style.css?v=12">
+<link rel="stylesheet" href="/assets/katex/katex.min.css">
+<script defer src="/assets/katex/katex.min.js"></script>
+<script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+</head>
+<body id="top">
+<div class="progress" aria-hidden="true"></div>
+<header class="nav always"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/">Home</a><a href="/research.html">Research</a><a href="/publications.html">Publications</a><a href="/visualisations.html">Visualisations</a><a href="/notes.html" class="active" aria-current="page">Notes</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
+<div class="phead" data-seed="0.99"><div class="bgimg"></div><canvas class="pjulia" aria-hidden="true"></canvas><div class="wrap"><p class="kicker">Sayantan Chakraborty</p><h1>Notes</h1><p>Short, friendly explainers on the things I work on. No prerequisites beyond complex numbers and curiosity.</p></div></div>
+<main><section><div class="wrap notes">
+<nav class="toc reveal" aria-label="Contents"><p class="kicker">In this page</p><a href="#julia">1. What is a Julia set?</a><a href="#newton">2. Why does Newton’s method draw fractals?</a><a href="#tandelbrot">3. The Tandelbrot set in one picture</a></nav>
+<div class="notebody">
+<article id="julia" class="note reveal"><p class="kicker">Note 1 · 4 min read</p><h2>What is a Julia set?</h2>
+<p>Pick a complex number $c$ and the map $f_c(z)=z^2+c$. Start anywhere, say at $z_0$, and keep applying the map: $z_1=f_c(z_0)$, $z_2=f_c(z_1)$, and so on. That list is the <b>orbit</b> of $z_0$.</p>
+<p>Two things can happen. Either the orbit stays bounded, or it runs off to infinity. Colour the starting points by which of these happens, and the points whose orbits stay bounded form the <b>filled Julia set</b> $K_c$. Its boundary is the <b>Julia set</b> $J_c=\partial K_c$.</p>
+<p>The Julia set is where the dynamics is chaotic: two starting points on $J_c$, however close, eventually go completely different ways. Everywhere else (the <b>Fatou set</b>) the dynamics is calm and predictable.</p>
+<p>A couple of examples you can check by hand. For $c=0$ the map is $z\mapsto z^2$: points inside the unit circle shrink to $0$, points outside fly off, so $J_0$ is the unit circle. For $c=-2$ the Julia set is the segment $[-2,2]$. Almost every other $c$ gives a fractal.</p>
+<p><b>The big dichotomy.</b> Everything hinges on one orbit, that of the critical point $0$. If it stays bounded, $J_c$ is connected; if it escapes, $J_c$ falls apart into Cantor dust. The set of $c$ for which it stays bounded is the <b>Mandelbrot set</b> $M$. So $M$ is a map of all quadratic Julia sets at once.</p>
+<p class="try">Try it: on the <a href="/#explore">home page explorer</a>, move across the Mandelbrot set and watch the badge switch between “connected” and “Cantor dust”. Click a point on the Julia set to see its orbit.</p>
+</article>
+<article id="newton" class="note reveal"><p class="kicker">Note 2 · 4 min read</p><h2>Why does Newton’s method draw fractals?</h2>
+<p>To find a root of $f$, Newton’s method guesses $z$, then improves the guess with $$N_f(z)=z-\frac{f(z)}{f'(z)}.$$ Near a simple root this converges incredibly fast; every root is a <b>superattracting</b> fixed point of $N_f$.</p>
+<p>The question Cayley asked in 1879: in the complex plane, which starting points go to which root? Colour each point by the root it ends up at and you get the <b>basins of attraction</b>. Cayley solved it for quadratics (the plane splits neatly in half) and found cubics too hard. We now know why: the boundaries between basins are Julia sets, and they are fractal.</p>
+<p>For a polynomial with three or more roots something remarkable happens: any point on the edge of one basin is also on the edge of every other basin. There is no simple “border” between two colours.</p>
+<p><b>Now take $f(z)=\sin z$.</b> The roots are $k\pi$ and the Newton map is $N(z)=z-\tan z$. Because $\sin$ is transcendental, the map has infinitely many unbounded basins. In <a href="/publications.html">our paper</a> we show that the immediate basins of neighbouring roots meet <i>exactly</i> along the straight lines $\operatorname{Re} z=(k+\tfrac12)\pi$ (plus $\infty$), and we work out precisely which internal rays land together there. Order, hiding in the middle of a fractal.</p>
+<p class="try">Try it: the <a href="/research.html">Newton explorer on the Research page</a> draws these basins live. Zoom into the gold lines and look for the bubbles.</p>
+</article>
+<article id="tandelbrot" class="note reveal"><p class="kicker">Note 3 · 3 min read</p><h2>The Tandelbrot set in one picture</h2>
+<p>The Mandelbrot set organises quadratic maps by following the critical point. Maps like $\tan z$ have no such luck: what drives their dynamics are <b>asymptotic values</b>, points the map approaches but never quite reaches. Astorg, Benini and Fagella built a family $T_\alpha$ of tangent-like maps whose parameter space plays the role of the Mandelbrot set for asymptotic values. Its nickname: the <b>Tandelbrot set</b>.</p>
+<p>Instead of the familiar cardioid, its main component (a “shell component”) has a boundary that is still a Jordan curve, but with <b>infinitely many cusps</b> piling up at a special point called a <b>virtual centre</b>, where an orbit falls into the pole instead of cycling.</p>
+<p>In <a href="/publications.html">our paper</a> we give an explicit formula for this component, prove the boundary picture, and classify the real slice: a parabolic cusp on one side, and on the other exactly one period-doubling before everything ends at a virtual centre, with the key parameters written down using the Lambert $W$ function.</p>
+<p class="try">See it: the third video on the <a href="/visualisations.html">Visualisations</a> page dives into the Tandelbrot set down to a mini copy $10^{-12}$ across.</p>
+</article>
+<p class="muted">More notes on the way. Is there something you’d like explained? <a href="/contact.html">Tell me.</a></p>
+</div></div></section></main>
+<footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="#" data-orcid>ORCID</a><a href="#" data-scholar>Google Scholar</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
+<script src="/assets/site.js?v=12"></script>
+</body>
+</html>

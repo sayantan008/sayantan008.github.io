@@ -7,20 +7,21 @@
 <meta name="description" content="Videos and an interactive explorer of Julia sets and the Mandelbrot set by Sayantan Chakraborty, complex dynamics.">
 <link rel="canonical" href="https://sayantanchakrabortycomplexmath.com/visualisations.html">
 <meta name="theme-color" content="#070b18">
+<meta name="view-transition" content="same-origin">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sayantan Chakraborty"><meta property="og:title" content="Visualisations | Sayantan Chakraborty"><meta property="og:description" content="Videos and an interactive explorer of Julia sets and the Mandelbrot set by Sayantan Chakraborty, complex dynamics."><meta property="og:url" content="https://sayantanchakrabortycomplexmath.com/visualisations.html"><meta property="og:image" content="https://sayantanchakrabortycomplexmath.com/assets/img/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/style.css?v=12">
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
 <script defer src="/assets/katex/katex.min.js"></script>
-<script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]})"></script>
+<script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
 </head>
 <body id="top">
 <div class="progress" aria-hidden="true"></div>
-<header class="nav always"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/">Home</a><a href="/research.html">Research</a><a href="/publications.html">Publications</a><a href="/visualisations.html" class="active" aria-current="page">Visualisations</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
-<div class="phead"><div class="bgimg"></div><div class="wrap"><p class="kicker">Sayantan Chakraborty</p><h1>Visualisations</h1><p>4K deep zooms into Newton-type fractals and the Tandelbrot set, and a live explorer of the quadratic family.</p></div></div>
+<header class="nav always"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/">Home</a><a href="/research.html">Research</a><a href="/publications.html">Publications</a><a href="/visualisations.html" class="active" aria-current="page">Visualisations</a><a href="/notes.html">Notes</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
+<div class="phead" data-seed="0.09"><div class="bgimg"></div><canvas class="pjulia" aria-hidden="true"></canvas><div class="wrap"><p class="kicker">Sayantan Chakraborty</p><h1>Visualisations</h1><p>4K deep zooms into Newton-type fractals and the Tandelbrot set, and a live explorer of the quadratic family.</p></div></div>
 <main><section><div class="wrap">
 <div class="vlist"><figure class="vcard vrow reveal"><div class="vplayer" data-yt="b2o2RfYuKMo" tabindex="0" role="button" aria-label="Play: Schroeder’s method for sin z">
 <img src="https://i.ytimg.com/vi/b2o2RfYuKMo/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/b2o2RfYuKMo/hqdefault.jpg'">
@@ -37,9 +38,26 @@
 <figcaption><div><span class="vmeta">49 s · zoom ×2<sup>34.5</sup></span><span class="vt">The Tandelbrot set</span><span class="vsub">4K deep zoom to a mini copy at −0.020788 + 0.008260i</span></div><span class="vacts"><button class="vfs" data-fs="JJP8QDi1nJ8">⤢ Full screen</button><a href="https://youtu.be/JJP8QDi1nJ8">YouTube ↗</a></span><p class="vdesc">A journey into the Tandelbrot set, the “Mandelbrot set” of the tangent family <i>T</i><sub>α</sub> from <a href="/publications.html">arXiv:2612.18057</a>. It starts on the main shell component and zooms to a tiny copy of the set, 10<sup>−12</sup> across, at α ≈ −0.0207879844 + 0.0082595624<i>i</i>. The camera turns so the mini copy lands upright, just like the opening shot.</p></figcaption></figure></div>
 <p class="muted" style="margin-top:18px;font-size:.9rem">Click a video to play it here, or press ⤢ for full screen. They play in full quality, up to 4K: use the ⚙ menu in the player to pick 2160p.</p>
 </div></section>
+<section class="nwsec"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Make your own zoom</h2></div><p class="muted">The fractals in the videos, live. Pick a method, jump to the spots the videos dive into, and zoom as far as your graphics card allows.</p></div>
+<div class="newton" data-newton>
+<div class="ex-panel nw-panel">
+<div class="ex-bar"><b>Root-finding methods for sin z</b><span>colour = which root kπ a point flows to · brightness = how fast · scroll to zoom, drag to pan, click for an orbit</span></div>
+<div class="ex-stage nw-stage"><canvas class="nw-c" aria-label="Basins of attraction of a root-finding method for sin z"></canvas><canvas class="nw-o" aria-hidden="true"></canvas>
+<div class="ex-read"><b class="nw-p">N(z) = z − tan z</b><span class="nw-r">click a point to follow its orbit</span><span class="ex-zz">zoom <b class="nw-z">×1</b></span></div>
+<div class="ex-tools"><button data-nact="zin" aria-label="Zoom in">+</button><button data-nact="zout" aria-label="Zoom out">−</button><button data-nact="reset" aria-label="Reset view">⟲</button><button data-nact="clear" aria-label="Clear orbit">○</button></div>
+</div></div>
+<div class="ex-controls">
+<div class="ex-themes"><span>Method</span><button data-method="0" class="on">Newton</button><button data-method="1">Schroeder</button><button data-method="2">Chebyshev</button><button data-lines class="on" title="Newton only">Lines Re z = π/2 + kπ</button></div>
+<div class="ex-presets"><span>Go to</span><button data-view="0,0,7.5">Whole picture</button><button data-view="1.5708,0,0.6,0">The pole π/2</button><button data-view="1.5708,0.45,0.1,0">Bubbles on the line</button><button data-view="1.30351,-0.25137,0.02,2">Chebyshev flowers ✿</button><button data-view="0.89477,1.48643,0.05,1">Schroeder rosary ❖</button></div>
+<div class="ex-themes"><span>Colours</span><button data-ntheme="0" class="on">Paper</button><button data-ntheme="1">Ember</button><button data-ntheme="2">Flowers</button></div>
+</div>
+<p class="ex-nogl">Your browser can’t run the live explorer (it needs WebGL).</p>
+</div>
+</div></section>
 <section class="alt"><div class="wrap">
 <div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Explore the quadratic family</h2></div><p class="muted">The Mandelbrot set lives in the parameter plane of $z\mapsto z^2+c$. Each point $c$ you touch chooses the Julia set drawn in the dynamical plane. Inside the Mandelbrot set the Julia set is connected; outside it falls apart into Cantor dust. Scroll on the Julia set to zoom.</p></div>
-<div class="explorer" data-explorer data-t="0">
+<div class="explorer" data-explorer data-t="3">
 <div class="ex-panel">
 <div class="ex-bar"><b>Parameter plane</b><span>the Mandelbrot set · hover to preview, click to pick <i>c</i></span></div>
 <div class="ex-stage"><canvas class="ex-m" aria-label="Mandelbrot set: hover or click to choose c"></canvas></div>
@@ -51,8 +69,8 @@
 <div class="ex-tools"><button data-act="zin" aria-label="Zoom in">+</button><button data-act="zout" aria-label="Zoom out">−</button><button data-act="reset" aria-label="Reset view">⟲</button><button data-act="clear" aria-label="Clear orbit">○</button></div>
 </div></div>
 <div class="ex-controls">
-<div class="ex-presets"><span>Visit</span><button data-c="-0.1226,0.7449">Douady rabbit</button><button data-c="-0.7269,0.1889">Spiral galaxy</button><button data-c="0.285,0.01">Siegel-ish disc</button><button data-c="-0.8,0.156">Dragon</button><button data-c="-1.7549,0">Airplane</button><button data-c="0,1">Dendrite, c = i</button><button data-c="-0.7454,0.1130">Seahorse valley</button><button data-c="0.3,0.5">Cantor dust</button><button data-act="drift">✦ Drift</button></div>
-<div class="ex-themes"><span>Palette</span><button data-theme="0" class="on">Gold</button><button data-theme="1">Fire</button><button data-theme="2">Aurora</button></div>
+<div class="ex-presets"><span>Visit</span><button data-c="-0.1226,0.7449">Douady rabbit</button><button data-c="-0.7269,0.1889">Spiral galaxy</button><button data-c="-0.3905,-0.5868">Siegel disc</button><button data-c="-0.8,0.156">Dragon</button><button data-c="-1.7549,0">Airplane</button><button data-c="0,1">Dendrite, c = i</button><button data-c="-0.7454,0.1130">Seahorse valley</button><button data-c="0.3,0.5">Cantor dust</button><button data-act="drift">✦ Drift</button></div>
+<div class="ex-themes"><span>Palette</span><button data-theme="3" class="on">Ember rosary</button><button data-theme="4">Nested flowers</button><button data-theme="5">Jewel</button><button data-theme="6">Ice</button><button data-theme="0">Gold</button><button data-theme="1">Fire</button><button data-theme="2">Aurora</button></div>
 </div>
 <p class="ex-nogl">Your browser can’t run the live explorer (it needs WebGL). Try a recent Chrome, Safari or Firefox.</p>
 </div>
@@ -78,8 +96,8 @@
   });
 })();
 </script>
-<script src="/assets/explorer.js?v=8" defer></script>
-<footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
-<script src="/assets/site.js?v=8"></script>
+<script src="/assets/explorer.js?v=12" defer></script><script src="/assets/newton.js?v=12" defer></script>
+<footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="#" data-orcid>ORCID</a><a href="#" data-scholar>Google Scholar</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
+<script src="/assets/site.js?v=12"></script>
 </body>
 </html>

@@ -7,21 +7,38 @@
 <meta name="description" content="Research of Sayantan Chakraborty: local connectivity of Julia sets of Newton maps, common boundaries and internal rays of Newton basins for sin z, and the Tandelbrot set.">
 <link rel="canonical" href="https://sayantanchakrabortycomplexmath.com/research.html">
 <meta name="theme-color" content="#070b18">
+<meta name="view-transition" content="same-origin">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sayantan Chakraborty"><meta property="og:title" content="Research | Sayantan Chakraborty"><meta property="og:description" content="Research of Sayantan Chakraborty: local connectivity of Julia sets of Newton maps, common boundaries and internal rays of Newton basins for sin z, and the Tandelbrot set."><meta property="og:url" content="https://sayantanchakrabortycomplexmath.com/research.html"><meta property="og:image" content="https://sayantanchakrabortycomplexmath.com/assets/img/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/style.css?v=12">
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
 <script defer src="/assets/katex/katex.min.js"></script>
-<script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]})"></script>
+<script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
 </head>
 <body id="top">
 <div class="progress" aria-hidden="true"></div>
-<header class="nav always"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/">Home</a><a href="/research.html" class="active" aria-current="page">Research</a><a href="/publications.html">Publications</a><a href="/visualisations.html">Visualisations</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
-<div class="phead"><div class="bgimg"></div><div class="wrap"><p class="kicker">Sayantan Chakraborty</p><h1>Research</h1><p>What I work on, with most of the epsilons left out. The papers have the rest.</p></div></div>
-<main><div class="wrap">
+<header class="nav always"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/">Home</a><a href="/research.html" class="active" aria-current="page">Research</a><a href="/publications.html">Publications</a><a href="/visualisations.html">Visualisations</a><a href="/notes.html">Notes</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
+<div class="phead" data-seed="0.99"><div class="bgimg"></div><canvas class="pjulia" aria-hidden="true"></canvas><div class="wrap"><p class="kicker">Sayantan Chakraborty</p><h1>Research</h1><p>What I work on, with most of the epsilons left out. The papers have the rest.</p></div></div>
+<main><section class="nwsec"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Try it yourself</p><h2>Newton’s method for sin z, live</h2></div><p class="muted">This is the picture behind two of my papers, computed in your browser right now. Every point is coloured by the root $k\pi$ it falls into under Newton’s method. Notice how the big basins meet exactly along the gold lines $\operatorname{Re} z=\pi/2+k\pi$: that is the common-boundary theorem. Switch to Schroeder or Chebyshev to see the cousins from my zoom videos.</p></div>
+<div class="newton" data-newton>
+<div class="ex-panel nw-panel">
+<div class="ex-bar"><b>Root-finding methods for sin z</b><span>colour = which root kπ a point flows to · brightness = how fast · scroll to zoom, drag to pan, click for an orbit</span></div>
+<div class="ex-stage nw-stage"><canvas class="nw-c" aria-label="Basins of attraction of a root-finding method for sin z"></canvas><canvas class="nw-o" aria-hidden="true"></canvas>
+<div class="ex-read"><b class="nw-p">N(z) = z − tan z</b><span class="nw-r">click a point to follow its orbit</span><span class="ex-zz">zoom <b class="nw-z">×1</b></span></div>
+<div class="ex-tools"><button data-nact="zin" aria-label="Zoom in">+</button><button data-nact="zout" aria-label="Zoom out">−</button><button data-nact="reset" aria-label="Reset view">⟲</button><button data-nact="clear" aria-label="Clear orbit">○</button></div>
+</div></div>
+<div class="ex-controls">
+<div class="ex-themes"><span>Method</span><button data-method="0" class="on">Newton</button><button data-method="1">Schroeder</button><button data-method="2">Chebyshev</button><button data-lines class="on" title="Newton only">Lines Re z = π/2 + kπ</button></div>
+<div class="ex-presets"><span>Go to</span><button data-view="0,0,7.5">Whole picture</button><button data-view="1.5708,0,0.6,0">The pole π/2</button><button data-view="1.5708,0.45,0.1,0">Bubbles on the line</button><button data-view="1.30351,-0.25137,0.02,2">Chebyshev flowers ✿</button><button data-view="0.89477,1.48643,0.05,1">Schroeder rosary ❖</button></div>
+<div class="ex-themes"><span>Colours</span><button data-ntheme="0" class="on">Paper</button><button data-ntheme="1">Ember</button><button data-ntheme="2">Flowers</button></div>
+</div>
+<p class="ex-nogl">Your browser can’t run the live explorer (it needs WebGL).</p>
+</div>
+</div></section><div class="wrap">
 <div class="topic reveal"><div class="txt">
 <p class="kicker">Parameter space · 2026</p>
 <h3>The Tandelbrot set</h3>
@@ -72,7 +89,8 @@
 <div><h3>Introduction to Julia Sets</h3><p class="muted">B.Sc. (expository), Adamas University, 2021 · Supervisor: Dr. Aditya Ghosh</p><p>Iteration of $z^2+c$ following Carleson–Gamelin: Fatou and Julia sets, the connectedness dichotomy and the Mandelbrot set, with an escape-time implementation in Python. (The background on the home page is a family of these Julia sets.)</p></div>
 </div></div>
 </div></main>
-<footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
-<script src="/assets/site.js?v=8"></script>
+<footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="#" data-orcid>ORCID</a><a href="#" data-scholar>Google Scholar</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
+<script src="/assets/site.js?v=12"></script>
+<script src="/assets/newton.js?v=12" defer></script>
 </body>
 </html>

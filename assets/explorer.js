@@ -8,25 +8,38 @@
   var outC = root.querySelector(".ex-c"), outK = root.querySelector(".ex-k"), outZ = root.querySelector(".ex-z");
 
   var VS = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+  // Palettes: 0 Gold, 1 Fire, 2 Aurora (smooth ramps) and 3 Ember Rosary, 4 Nested Flowers, 5 Jewel, 6 Ice (cyclic, banded, with stripe texture like the zoom videos)
   var PAL =
     "uniform int theme;" +
     "vec3 ramp(float t,vec3 a,vec3 b,vec3 c,vec3 d,vec3 e,vec3 f){float s=clamp(t,0.,1.)*5.;" +
     "if(s<1.)return mix(a,b,s);if(s<2.)return mix(b,c,s-1.);if(s<3.)return mix(c,d,s-2.);if(s<4.)return mix(d,e,s-3.);return mix(e,f,s-4.);}" +
+    "vec3 cosp(float t,vec3 a,vec3 b,vec3 c,vec3 d){return a+b*cos(6.28318*(c*t+d));}" +
     "vec3 pal(float t){" +
     "if(theme==1)return ramp(t,vec3(.03,.01,.01),vec3(.25,.03,.02),vec3(.6,.12,.03),vec3(.9,.38,.08),vec3(1.,.72,.3),vec3(1.,.95,.8));" +
     "if(theme==2)return ramp(t,vec3(.02,.01,.05),vec3(.18,.04,.3),vec3(.6,.1,.55),vec3(.15,.6,.5),vec3(.5,.95,.6),vec3(.92,1.,.95));" +
     "return ramp(t,vec3(.016,.031,.086),vec3(.055,.133,.29),vec3(.118,.353,.549),vec3(.353,.667,.745),vec3(.902,.784,.51),vec3(1.,.96,.86));}" +
-    "vec3 inner(float r){if(theme==1)return vec3(.05,.015,.01)+vec3(.12,.03,.02)*r;if(theme==2)return vec3(.03,.015,.06)+vec3(.08,.03,.12)*r;return vec3(.04,.063,.157)+vec3(.07,.12,.235)*r;}";
+    "vec3 cyc(float u){" +
+    "if(theme==3)return cosp(u,vec3(.55,.28,.14),vec3(.45,.27,.14),vec3(1.,1.,1.),vec3(0.,.08,.18));" +
+    "if(theme==4)return cosp(u,vec3(.5,.42,.55),vec3(.45,.4,.4),vec3(1.,1.,1.),vec3(.85,.2,.55));" +
+    "if(theme==5)return cosp(u,vec3(.5),vec3(.5),vec3(1.,1.,1.),vec3(0.,.33,.67));" +
+    "return cosp(u,vec3(.45,.6,.75),vec3(.35,.35,.3),vec3(1.,1.,1.),vec3(.55,.6,.65));}" +
+    "vec3 escCol(float sn,float st,float mx){" +
+    "if(theme<3){float t=log(1.+sn)/log(1.+min(mx,60.));return pal(pow(clamp(t,0.,1.),1.6));}" +
+    "float u=log(1.+sn)*.55;vec3 col=cyc(u);col*=.55+.6*st;" +
+    "float fade=pow(clamp((log(1.+sn)-.5)/2.3,0.,1.),1.4);return mix(vec3(.01,.01,.02),col,fade);}" +
+    "vec3 inner(float r){if(theme==1||theme==3)return vec3(.05,.015,.01)+vec3(.12,.03,.02)*r;if(theme==2||theme==4)return vec3(.03,.015,.06)+vec3(.08,.03,.12)*r;if(theme==5)return vec3(.01)+vec3(.05)*r;return vec3(.04,.063,.157)+vec3(.07,.12,.235)*r;}";
   var FS_J = "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec2 c;uniform vec2 ctr;uniform float zoom;uniform float maxit;" + PAL +
-    "void main(){vec2 z=ctr+(uv-.5)*vec2(res.x/res.y,1.)*zoom;float n=0.;bool esc=false;" +
-    "for(int i=0;i<1500;i++){if(float(i)>=maxit)break;z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+c;if(dot(z,z)>256.){esc=true;break;}n+=1.;}" +
+    "void main(){vec2 z=ctr+(uv-.5)*vec2(res.x/res.y,1.)*zoom;float n=0.;bool esc=false;float st=0.,pst=0.;" +
+    "for(int i=0;i<1500;i++){if(float(i)>=maxit)break;z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+c;pst=st;st+=.5+.5*sin(5.*atan(z.y,z.x));if(dot(z,z)>1e4){esc=true;break;}n+=1.;}" +
     "if(!esc){gl_FragColor=vec4(inner(clamp(length(z),0.,1.5)/1.5),1.);return;}" +
-    "float sn=n+1.-log2(log(length(z)));float t=log(1.+sn)/log(1.+min(maxit,60.));gl_FragColor=vec4(pal(pow(clamp(t,0.,1.),1.6)),1.);}";
+    "float fr=1.+log2(log(1e4)/log(length(z)));fr=clamp(fr,0.,1.);float a1=st/(n+1.),a0=pst/max(n,1.);float s2=mix(a0,a1,fr);" +
+    "float sn=n+1.-log2(log(length(z)));gl_FragColor=vec4(escCol(sn,s2,maxit),1.);}";
   var FS_M = "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec2 c;uniform vec2 hov;uniform float scale;" + PAL +
-    "void main(){vec2 k=vec2(-.65,0.)+(uv-.5)*vec2(res.x/res.y,1.)*scale;vec2 z=vec2(0.);float n=0.;bool esc=false;" +
-    "for(int i=0;i<250;i++){z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+k;if(dot(z,z)>256.){esc=true;break;}n+=1.;}" +
-    "vec3 col=esc?pal(pow(clamp(log(1.+n+1.-log2(log(length(z))))/log(61.),0.,1.),1.6))*.95:inner(0.);" +
-    "float px=res.y/scale;float d=length(k-c)*px;col=mix(col,vec3(1.,.9,.65),smoothstep(6.,4.5,d)-smoothstep(3.,1.5,d));" +
+    "void main(){vec2 k=vec2(-.65,0.)+(uv-.5)*vec2(res.x/res.y,1.)*scale;vec2 z=vec2(0.);float n=0.;bool esc=false;float st=0.,pst=0.;" +
+    "for(int i=0;i<300;i++){z=vec2(z.x*z.x-z.y*z.y,2.*z.x*z.y)+k;pst=st;st+=.5+.5*sin(5.*atan(z.y,z.x));if(dot(z,z)>1e4){esc=true;break;}n+=1.;}" +
+    "vec3 col;if(esc){float fr=clamp(1.+log2(log(1e4)/log(length(z))),0.,1.);float s2=mix(pst/max(n,1.),st/(n+1.),fr);" +
+    "col=escCol(n+1.-log2(log(length(z))),s2,60.)*.95;}else col=inner(0.);" +
+    "float px=res.y/scale;float d=length(k-c)*px;col=mix(col,vec3(1.,.95,.8),smoothstep(6.,4.5,d)-smoothstep(3.,1.5,d));" +
     "float h=length(k-hov)*px;col=mix(col,vec3(1.),.6*(smoothstep(5.,4.,h)-smoothstep(3.5,2.5,h)));" +
     "gl_FragColor=vec4(col,1.);}";
 
@@ -50,7 +63,7 @@
 
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
   var S = { c: [-0.7269, 0.1889], target: [-0.7269, 0.1889], chosen: [-0.7269, 0.1889], hov: [9, 9],
-            ctr: [0, 0], zoom: 3, theme: 0, auto: true, orbit: null, dirty: true };
+            ctr: [0, 0], zoom: 3, theme: 3, auto: true, orbit: null, dirty: true };
   var t0 = performance.now();
 
   function fit(o) {

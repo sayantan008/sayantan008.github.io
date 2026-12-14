@@ -7,19 +7,20 @@
 <meta name="description" content="Sayantan Chakraborty, mathematician working in complex analysis and holomorphic dynamics: Julia sets, Newton's method, the Tandelbrot set. Kolkata, India.">
 <link rel="canonical" href="https://sayantanchakrabortycomplexmath.com/">
 <meta name="theme-color" content="#070b18">
+<meta name="view-transition" content="same-origin">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Sayantan Chakraborty"><meta property="og:title" content="Sayantan Chakraborty | Complex Dynamics"><meta property="og:description" content="Sayantan Chakraborty, mathematician working in complex analysis and holomorphic dynamics: Julia sets, Newton's method, the Tandelbrot set. Kolkata, India."><meta property="og:url" content="https://sayantanchakrabortycomplexmath.com/"><meta property="og:image" content="https://sayantanchakrabortycomplexmath.com/assets/img/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=8">
+<link rel="stylesheet" href="/assets/style.css?v=12">
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
 <script defer src="/assets/katex/katex.min.js"></script>
-<script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]})"></script><link rel="preload" as="image" href="/assets/img/hero-poster.jpg"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Sayantan Chakraborty", "url": "https://sayantanchakrabortycomplexmath.com/", "jobTitle": "Mathematician", "description": "Researcher in complex analysis and holomorphic dynamics", "knowsAbout": ["Complex dynamics", "Holomorphic dynamics", "Julia sets", "Newton's method", "Transcendental dynamics", "Complex analysis"], "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Jadavpur University"}, {"@type": "CollegeOrUniversity", "name": "Adamas University"}], "address": {"@type": "PostalAddress", "addressLocality": "Kolkata", "addressCountry": "IN"}, "sameAs": ["https://github.com/sayantan008", "https://linkedin.com/in/sayantan-chakraborty-a48a26401", "https://sites.google.com/view/sayantanchakrabortyjuliasets/home"]}</script>
+<script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script><link rel="preload" as="image" href="/assets/img/hero-poster.jpg" fetchpriority="high"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Sayantan Chakraborty", "url": "https://sayantanchakrabortycomplexmath.com/", "jobTitle": "Mathematician", "description": "Researcher in complex analysis and holomorphic dynamics", "knowsAbout": ["Complex dynamics", "Holomorphic dynamics", "Julia sets", "Newton's method", "Transcendental dynamics", "Complex analysis"], "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Jadavpur University"}, {"@type": "CollegeOrUniversity", "name": "Adamas University"}], "address": {"@type": "PostalAddress", "addressLocality": "Kolkata", "addressCountry": "IN"}, "sameAs": ["https://github.com/sayantan008", "https://linkedin.com/in/sayantan-chakraborty-a48a26401", "https://sites.google.com/view/sayantanchakrabortyjuliasets/home", "https://orcid.org/0009-0000-8198-925X", "https://scholar.google.com/citations?user=7BOS5IEAAAAJ"], "identifier": {"@type": "PropertyValue", "propertyID": "ORCID", "value": "0009-0000-8198-925X"}}</script>
 </head>
 <body id="top">
 <div class="progress" aria-hidden="true"></div>
-<header class="nav"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/" class="active" aria-current="page">Home</a><a href="/research.html">Research</a><a href="/publications.html">Publications</a><a href="/visualisations.html">Visualisations</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
+<header class="nav"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/" class="active" aria-current="page">Home</a><a href="/research.html">Research</a><a href="/publications.html">Publications</a><a href="/visualisations.html">Visualisations</a><a href="/notes.html">Notes</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
 <main>
 <section class="hero" aria-label="Introduction">
 <img class="poster" src="/assets/img/hero-poster.jpg" alt="">
@@ -40,10 +41,11 @@
 
 <section id="about"><div class="wrap grid2">
 <div class="reveal">
+<img class="portrait" src="/assets/img/sayantan.webp" alt="Sayantan Chakraborty" width="132" height="132">
 <p class="kicker">Hello</p>
 <h2>Take a function. Apply it again. And again.</h2>
 <p>That is more or less the whole game in complex dynamics, and it never gets old. Points either settle down or run off to infinity, and the border between those two fates, the <b>Julia set</b>, turns out to be one of the most intricate objects in mathematics. I like asking precise questions about it: is it locally connected? Which internal rays land together? Where exactly do two basins touch?</p>
-<p>Lately that has meant Newton’s method for $\sin z$, $\cos z$, $\sinh z$ and $\cosh z$ (where the basins turn out to meet along perfectly straight lines), and, with friends, mapping the <b>Tandelbrot set</b>, the “Mandelbrot set” of the tangent family, with its cusps and virtual centres.</p>
+
 <p>I did my M.Sc. in Pure Mathematics at <b>Jadavpur University</b> (2025), writing a dissertation on iterating meromorphic functions with Dr. Molla Basir Ahamed, and my B.Sc. at <b>Adamas University</b> (2021), where I picked up the University Silver Medal. Away from the blackboard I teach maths from middle school to grad school, and collect coins, banknotes, stamps, old books and Joker playing cards.</p>
 <div class="facts"><div><b>3</b><span>arXiv preprints, 2026</span></div><div><b>M.Sc.</b><span>Jadavpur University, 2025</span></div><div><b>Silver</b><span>University Medal, B.Sc. 2021</span></div></div>
 </div>
@@ -52,47 +54,21 @@
 <div class="chips">
 <span class="chip">Transcendental dynamics</span><span class="chip">Newton’s method</span><span class="chip">Julia &amp; Fatou sets</span><span class="chip">Local connectivity</span><span class="chip">Parameter spaces</span><span class="chip">Parabolic dynamics</span><span class="chip">Ergodic theory</span><span class="chip">Thermodynamic formalism</span><span class="chip">Hausdorff dimension</span><span class="chip">Fractal geometry</span><span class="chip">Borel summability</span><span class="chip">Complex difference equations</span><span class="chip">Several complex variables</span><span class="chip">Complex geometry</span>
 </div>
-<figure class="aboutfig"><a href="/assets/img/lc-pole.webp" data-lightbox data-caption="Newton basins near a pole, each coloured by the root it flows to (local connectivity paper)"><img src="/assets/img/lc-pole.webp" alt="Coloured Newton basins meeting at a pole" loading="lazy"></a><figcaption>Where Newton basins kiss: each colour is a different root, all meeting at a single pole.</figcaption></figure>
+<p class="kicker" style="margin-top:34px">Find me</p>
+<div class="findme"><a href="https://orcid.org/0009-0000-8198-925X">ORCID</a><a href="https://scholar.google.com/citations?user=7BOS5IEAAAAJ&amp;hl=en">Google Scholar</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&amp;searchtype=author">arXiv</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a></div>
 </div>
 </div></section>
 
-<section class="play" id="explore"><div class="wrap">
-<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Play with a Julia set</h2></div><p class="muted">Every point $c$ of the Mandelbrot set (the parameter plane) gives a connected Julia set (the dynamical plane). Move across the Mandelbrot set and watch the dynamics change shape: rabbits, spirals, dendrites, dust. This runs live in your browser.</p></div>
-<div class="explorer" data-explorer data-t="0">
-<div class="ex-panel">
-<div class="ex-bar"><b>Parameter plane</b><span>the Mandelbrot set · hover to preview, click to pick <i>c</i></span></div>
-<div class="ex-stage"><canvas class="ex-m" aria-label="Mandelbrot set: hover or click to choose c"></canvas></div>
-</div>
-<div class="ex-panel ex-big">
-<div class="ex-bar"><b>Dynamical plane</b><span>Julia set of <i>z</i>² + <i>c</i> · scroll to zoom, drag to pan, click for an orbit</span></div>
-<div class="ex-stage"><canvas class="ex-j" aria-label="Julia set for the chosen c"></canvas><canvas class="ex-o" aria-hidden="true"></canvas>
-<div class="ex-read"><span class="ex-k">…</span><span><i>c</i> = <b class="ex-c">…</b></span><span class="ex-zz">zoom <b class="ex-z">×1</b></span></div>
-<div class="ex-tools"><button data-act="zin" aria-label="Zoom in">+</button><button data-act="zout" aria-label="Zoom out">−</button><button data-act="reset" aria-label="Reset view">⟲</button><button data-act="clear" aria-label="Clear orbit">○</button></div>
-</div></div>
-<div class="ex-controls">
-<div class="ex-presets"><span>Visit</span><button data-c="-0.1226,0.7449">Douady rabbit</button><button data-c="-0.7269,0.1889">Spiral galaxy</button><button data-c="0.285,0.01">Siegel-ish disc</button><button data-c="-0.8,0.156">Dragon</button><button data-c="-1.7549,0">Airplane</button><button data-c="0,1">Dendrite, c = i</button><button data-c="-0.7454,0.1130">Seahorse valley</button><button data-c="0.3,0.5">Cantor dust</button><button data-act="drift">✦ Drift</button></div>
-<div class="ex-themes"><span>Palette</span><button data-theme="0" class="on">Gold</button><button data-theme="1">Fire</button><button data-theme="2">Aurora</button></div>
-</div>
-<p class="ex-nogl">Your browser can’t run the live explorer (it needs WebGL). Try a recent Chrome, Safari or Firefox.</p>
-</div>
-</div></section>
-
-<section class="vteaser"><div class="wrap">
-<div class="playhead reveal"><div><p class="kicker">Visualisations</p><h2>Deep zooms in 4K</h2></div><p class="muted">Dives into the fractals of root-finding methods for sin <i>z</i> and into the Tandelbrot set. <a href="/visualisations.html">See all videos →</a></p></div>
-<div class="vgrid"><figure class="vcard  reveal"><div class="vplayer" data-yt="b2o2RfYuKMo" tabindex="0" role="button" aria-label="Play: Schroeder’s method for sin z">
-<img src="https://i.ytimg.com/vi/b2o2RfYuKMo/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/b2o2RfYuKMo/hqdefault.jpg'">
-<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-<span class="vnum">01</span></div>
-<figcaption><div><span class="vmeta">46 s · zoom ×2<sup>30</sup></span><span class="vt">Schroeder’s method for sin&nbsp;<i>z</i></span><span class="vsub">4K deep zoom to 0.89477 + 1.48643i</span></div><span class="vacts"><button class="vfs" data-fs="b2o2RfYuKMo">⤢ Full screen</button><a href="https://youtu.be/b2o2RfYuKMo">YouTube ↗</a></span></figcaption></figure><figure class="vcard  reveal"><div class="vplayer" data-yt="-oS_Z07gnUE" tabindex="0" role="button" aria-label="Play: Chebyshev’s method for sin z">
-<img src="https://i.ytimg.com/vi/-oS_Z07gnUE/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/-oS_Z07gnUE/hqdefault.jpg'">
-<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-<span class="vnum">02</span></div>
-<figcaption><div><span class="vmeta">52 s · zoom ×2<sup>36.5</sup></span><span class="vt">Chebyshev’s method for sin&nbsp;<i>z</i></span><span class="vsub">4K zoom through nested flowers to 1.30351 − 0.25137i</span></div><span class="vacts"><button class="vfs" data-fs="-oS_Z07gnUE">⤢ Full screen</button><a href="https://youtu.be/-oS_Z07gnUE">YouTube ↗</a></span></figcaption></figure><figure class="vcard  reveal"><div class="vplayer" data-yt="JJP8QDi1nJ8" tabindex="0" role="button" aria-label="Play: The Tandelbrot set">
-<img src="https://i.ytimg.com/vi/JJP8QDi1nJ8/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/JJP8QDi1nJ8/hqdefault.jpg'">
-<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
-<span class="vnum">03</span></div>
-<figcaption><div><span class="vmeta">49 s · zoom ×2<sup>34.5</sup></span><span class="vt">The Tandelbrot set</span><span class="vsub">4K deep zoom to a mini copy at −0.020788 + 0.008260i</span></div><span class="vacts"><button class="vfs" data-fs="JJP8QDi1nJ8">⤢ Full screen</button><a href="https://youtu.be/JJP8QDi1nJ8">YouTube ↗</a></span></figcaption></figure></div>
-</div></section>
+<section class="explore"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Explore</p><h2>Where to next?</h2></div></div>
+<div class="sgrid">
+<a class="scard reveal" href="/research.html"><img src="/assets/img/paper2.webp" alt="" loading="lazy"><div><small>Research</small><b>What I work on</b><span>Newton’s method for sin z, local connectivity, the Tandelbrot set, plus a live explorer.</span></div></a>
+<a class="scard reveal" href="/publications.html"><img src="/assets/img/paper3.webp" alt="" loading="lazy"><div><small>Publications</small><b>3 preprints</b><span>PDFs, arXiv links, abstracts and BibTeX.</span></div></a>
+<a class="scard reveal" href="/visualisations.html"><img class="dk" src="https://i.ytimg.com/vi/b2o2RfYuKMo/hqdefault.jpg" onerror="this.onerror=null;this.src='/assets/img/lc-petals.webp'" alt="" loading="lazy"><div><small>Visualisations</small><b>4K zooms &amp; live fractals</b><span>Deep-zoom videos and interactive Julia and Newton explorers.</span></div></a>
+<a class="scard reveal" href="/notes.html"><img class="dk" src="/assets/img/hero-poster.jpg" alt="" loading="lazy"><div><small>Notes</small><b>Friendly explainers</b><span>What is a Julia set? Why does Newton’s method draw fractals?</span></div></a>
+<a class="scard reveal" href="/teaching.html"><img class="dk" src="/assets/img/lc-pole.webp" alt="" loading="lazy"><div><small>Teaching</small><b>Since 2019</b><span>From AMC problems to graduate complex analysis.</span></div></a>
+<a class="scard reveal" href="/cv.html"><img class="dk" src="/assets/img/paper1.webp" alt="" loading="lazy"><div><small>CV</small><b>Education &amp; awards</b><span>Jadavpur University, Adamas University, University Silver Medal.</span></div></a>
+</div></div></section>
 
 <section class="news"><div class="wrap">
 <div class="newsgrid reveal">
@@ -103,74 +79,9 @@
 <li><time>Nov 2026</time><span><b>Local connectivity</b> of Julia sets of trigonometric Newton maps posted and submitted, with M. B. Ahamed. <a href="https://arxiv.org/abs/2611.26654">2611.26654</a></span></li>
 <li><time>Jul 2025</time><span>Completed M.Sc. in Pure Mathematics, Jadavpur University.</span></li>
 </ul></div></div></section>
-
-<section class="alt" id="preprints"><div class="wrap">
-<p class="kicker">Fresh off arXiv</p>
-<h2>Preprints</h2>
-<div class="papers">
-<article class="paper reveal">
-<a class="fig" href="/assets/img/paper3.webp" data-lightbox data-caption="Main shell component of the Tandelbrot set, parameter plane rho = 1/8"><span class="num">03</span><img src="/assets/img/paper3.webp" alt="Figure from: The Tandelbrot set: Jordan boundaries, cusps and real dynamics" loading="lazy"></a>
-<div class="body">
-<div class="meta">arXiv:2612.18057 · math.DS · Dec 2026</div>
-<h3><a href="https://arxiv.org/abs/2612.18057">The Tandelbrot set: Jordan boundaries, cusps and real dynamics</a></h3>
-<p class="authors">Molla Basir Ahamed, <b>Sayantan Chakraborty</b> and Subarna Ghosh</p>
-<p class="venue">Preprint, 2026</p>
-<div class="actions"><a class="btn sm" href="/papers/2612.18057.pdf">PDF</a><a class="btn ghost sm" href="https://arxiv.org/abs/2612.18057">arXiv</a></div>
-
-</div></article><article class="paper reveal">
-<a class="fig" href="/assets/img/paper2.webp" data-lightbox data-caption="Landing of internal rays of the immediate basin U0 of N_sin: rays of the leaves of levels 0 to 3"><span class="num">02</span><img src="/assets/img/paper2.webp" alt="Figure from: Common boundaries and internal rays of the immediate basins of Newton’s method for sin z" loading="lazy"></a>
-<div class="body">
-<div class="meta">arXiv:2612.12594 · math.CV · Nov 2026</div>
-<h3><a href="https://arxiv.org/abs/2612.12594">Common boundaries and internal rays of the immediate basins of Newton’s method for sin&nbsp;<i>z</i></a></h3>
-<p class="authors">Molla Basir Ahamed, Vasudevarao Allu and <b>Sayantan Chakraborty</b></p>
-<p class="venue">Submitted to Conformal Geometry and Dynamics</p>
-<div class="actions"><a class="btn sm" href="/papers/2612.12594.pdf">PDF</a><a class="btn ghost sm" href="https://arxiv.org/abs/2612.12594">arXiv</a></div>
-
-</div></article><article class="paper reveal">
-<a class="fig dark" href="/assets/img/paper1.webp" data-lightbox data-caption="Dynamical plane of a Newton map near Re z = pi/2"><span class="num">01</span><img src="/assets/img/paper1.webp" alt="Figure from: Local connectivity of Julia sets of Newton maps of trigonometric and hyperbolic functions" loading="lazy"></a>
-<div class="body">
-<div class="meta">arXiv:2611.26654 · math.DS · Nov 2026</div>
-<h3><a href="https://arxiv.org/abs/2611.26654">Local connectivity of Julia sets of Newton maps of trigonometric and hyperbolic functions</a></h3>
-<p class="authors">Molla Basir Ahamed and <b>Sayantan Chakraborty</b></p>
-<p class="venue">Submitted to Constructive Approximation</p>
-<div class="actions"><a class="btn sm" href="/papers/2611.26654.pdf">PDF</a><a class="btn ghost sm" href="https://arxiv.org/abs/2611.26654">arXiv</a></div>
-
-</div></article>
-</div>
-<p style="margin-top:30px"><a class="btn ghost" href="/publications.html">Abstracts &amp; BibTeX</a></p>
-</div></section>
-
-<section id="contact"><div class="wrap narrow reveal" style="text-align:center">
-<p class="kicker">Get in touch</p>
-<h2>Say hello</h2>
-<p class="muted">Questions about the papers, ideas for collaboration, an invitation to speak, or just a pretty Julia set you found: my inbox is open.</p>
-<div class="btns" style="justify-content:center;margin-top:24px"><a class="btn" href="#" data-email>Email me</a><a class="btn ghost" href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a class="btn ghost" href="https://github.com/sayantan008">GitHub</a></div>
-</div></section>
 </main>
-<footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
-<script src="/assets/site.js?v=8"></script>
-<script>
-(function () {
-  function load(p, fs) {
-    if (!p.querySelector('iframe')) {
-      var id = p.dataset.yt, f = document.createElement('iframe');
-      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-      f.title = 'YouTube video'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
-      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
-      p.innerHTML = ''; p.appendChild(f); p.classList.add('on');
-    }
-    if (fs) { var el = p, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) rq.call(el); else { var fr = p.querySelector('iframe'); (fr.webkitEnterFullscreen || function(){}).call(fr); } }
-  }
-  document.querySelectorAll('.vplayer').forEach(function (p) {
-    p.addEventListener('click', function () { load(p, false); });
-    p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); load(p, false); } });
-  });
-  document.querySelectorAll('.vfs').forEach(function (b) {
-    b.addEventListener('click', function () { load(b.closest('.vcard').querySelector('.vplayer'), true); });
-  });
-})();
-</script>
-<script src="/assets/explorer.js?v=8" defer></script>
+<footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="#" data-orcid>ORCID</a><a href="#" data-scholar>Google Scholar</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
+<script src="/assets/site.js?v=12"></script>
 <script>
 (function () {
   var box = document.querySelector('.ytbg'); if (!box) return;
