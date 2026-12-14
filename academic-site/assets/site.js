@@ -1,7 +1,7 @@
 // ===== EDIT THIS ONE LINE to show your email on the website =====
 // Put your address between the quotes, for example: const EMAIL = "name@example.com";
 // Leave it empty ("") to hide the email everywhere.
-const EMAIL = "";
+const EMAIL = "chakrabortysayantan51@gmail.com";
 // =================================================================
 
 (function () {
@@ -40,6 +40,43 @@ const EMAIL = "";
       else { v.pause(); b.textContent = "▶"; b.setAttribute("aria-label", "Play background video"); }
     });
   }
+
+
+  // reading progress bar
+  var bar = document.querySelector(".progress");
+  function prog() { if (!bar) return; var h = document.documentElement; var m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? (h.scrollTop / m) * 100 : 0) + "%"; }
+  window.addEventListener("scroll", prog, { passive: true }); prog();
+
+  // live value of c for the Julia-set video (c = mu/2 - mu^2/4, mu = 0.985 e^{2 pi i t / T})
+  var cv = document.getElementById("cval");
+  if (v && cv) {
+    var T = 20;
+    (function tick() {
+      var th = 2 * Math.PI * ((v.currentTime || 0) % T) / T, r = 0.985;
+      var mr = r * Math.cos(th), mi = r * Math.sin(th);
+      var cr = mr / 2 - (mr * mr - mi * mi) / 4, ci = mi / 2 - (2 * mr * mi) / 4;
+      cv.textContent = cr.toFixed(4) + (ci < 0 ? " − " : " + ") + Math.abs(ci).toFixed(4) + "i";
+      requestAnimationFrame(tick);
+    })();
+  }
+  if (v && (navigator.connection && navigator.connection.saveData)) { v.pause(); v.removeAttribute("autoplay"); }
+
+  // lightbox
+  var lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true");
+  lb.innerHTML = '<button aria-label="Close">✕</button><img alt=""><p></p>';
+  document.body.appendChild(lb);
+  function closeLb() { lb.classList.remove("open"); }
+  lb.addEventListener("click", function (e) { if (e.target.tagName !== "IMG") closeLb(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLb(); });
+  document.querySelectorAll("[data-lightbox]").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      lb.querySelector("img").src = a.getAttribute("href");
+      lb.querySelector("img").alt = a.getAttribute("data-caption") || "";
+      lb.querySelector("p").textContent = a.getAttribute("data-caption") || "";
+      lb.classList.add("open");
+    });
+  });
 
   // copy BibTeX
   document.querySelectorAll("[data-copy]").forEach(function (btn) {
