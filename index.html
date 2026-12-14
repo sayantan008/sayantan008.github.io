@@ -12,14 +12,14 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/style.css?v=5">
+<link rel="stylesheet" href="/assets/style.css?v=7">
 <link rel="stylesheet" href="/assets/katex/katex.min.css">
 <script defer src="/assets/katex/katex.min.js"></script>
 <script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$',right:'$',display:false}]})"></script><link rel="preload" as="image" href="/assets/img/hero-poster.jpg"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Sayantan Chakraborty", "url": "https://sayantanchakrabortycomplexmath.com/", "jobTitle": "Mathematician", "description": "Researcher in complex analysis and holomorphic dynamics", "knowsAbout": ["Complex dynamics", "Holomorphic dynamics", "Julia sets", "Newton's method", "Transcendental dynamics", "Complex analysis"], "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Jadavpur University"}, {"@type": "CollegeOrUniversity", "name": "Adamas University"}], "address": {"@type": "PostalAddress", "addressLocality": "Kolkata", "addressCountry": "IN"}, "sameAs": ["https://github.com/sayantan008", "https://linkedin.com/in/sayantan-chakraborty-a48a26401", "https://sites.google.com/view/sayantanchakrabortyjuliasets/home"]}</script>
 </head>
 <body id="top">
 <div class="progress" aria-hidden="true"></div>
-<header class="nav"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/" class="active" aria-current="page">Home</a><a href="/research.html">Research</a><a href="/publications.html">Publications</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
+<header class="nav"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/" class="active" aria-current="page">Home</a><a href="/research.html">Research</a><a href="/publications.html">Publications</a><a href="/visualisations.html">Visualisations</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
 <main>
 <section class="hero" aria-label="Introduction">
 <img class="poster" src="/assets/img/hero-poster.jpg" alt="">
@@ -52,6 +52,35 @@
 <span class="chip">Transcendental dynamics</span><span class="chip">Newton’s method</span><span class="chip">Julia &amp; Fatou sets</span><span class="chip">Local connectivity</span><span class="chip">Parameter spaces</span><span class="chip">Parabolic dynamics</span><span class="chip">Ergodic theory</span><span class="chip">Thermodynamic formalism</span><span class="chip">Hausdorff dimension</span><span class="chip">Fractal geometry</span><span class="chip">Borel summability</span><span class="chip">Complex difference equations</span><span class="chip">Several complex variables</span><span class="chip">Complex geometry</span>
 </div>
 </div>
+</div></section>
+
+<section class="play" id="explore"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Play with a Julia set</h2></div><p class="muted">Every point $c$ of the Mandelbrot set (the parameter plane) gives a connected Julia set (the dynamical plane). Move across the Mandelbrot set and watch the dynamics change shape: rabbits, spirals, dendrites, dust. This runs live in your browser.</p></div>
+<div class="explorer" data-explorer>
+<div class="ex-panel"><div class="ex-label">Parameter plane <span>· the Mandelbrot set · move here</span></div><canvas class="ex-m" aria-label="Mandelbrot set: move the pointer to choose c"></canvas></div>
+<div class="ex-panel ex-big"><div class="ex-label">Dynamical plane <span>· the Julia set of z² + c · scroll to zoom</span></div><canvas class="ex-j" aria-label="Julia set for the chosen c"></canvas>
+<div class="ex-read"><i>c</i> = <b class="ex-c">…</b></div></div>
+<div class="ex-presets"><span>Try:</span>
+<button data-c="-0.1226,0.7449">Douady rabbit</button><button data-c="-0.7269,0.1889">Spiral</button><button data-c="0.285,0.01">Siegel-like</button><button data-c="-0.8,0.156">Dendrite arms</button><button data-c="-1.7549,0">Airplane</button><button data-c="0,1">Dendrite, c = i</button><button data-c="0.3,0.5">Cantor dust</button><button data-auto>Drift</button></div>
+<p class="ex-nogl">Your browser can’t show the live explorer. Try a recent Chrome, Safari or Firefox.</p>
+</div>
+</div></section>
+
+<section class="vteaser"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Visualisations</p><h2>Deep zooms in 4K</h2></div><p class="muted">Dives into the fractals of root-finding methods for sin <i>z</i> and into the Tandelbrot set. <a href="/visualisations.html">See all videos →</a></p></div>
+<div class="vgrid"><figure class="vcard  reveal"><div class="vplayer" data-yt="b2o2RfYuKMo" tabindex="0" role="button" aria-label="Play: Schroeder’s method for sin z">
+<img src="https://i.ytimg.com/vi/b2o2RfYuKMo/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/b2o2RfYuKMo/hqdefault.jpg'">
+<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+<span class="vnum">01</span></div>
+<figcaption><div><span class="vmeta">46 s · zoom ×2<sup>30</sup></span><span class="vt">Schroeder’s method for sin&nbsp;<i>z</i></span><span class="vsub">4K deep zoom to 0.89477 + 1.48643i</span></div><span class="vacts"><button class="vfs" data-fs="b2o2RfYuKMo">⤢ Full screen</button><a href="https://youtu.be/b2o2RfYuKMo">YouTube ↗</a></span></figcaption></figure><figure class="vcard  reveal"><div class="vplayer" data-yt="-oS_Z07gnUE" tabindex="0" role="button" aria-label="Play: Chebyshev’s method for sin z">
+<img src="https://i.ytimg.com/vi/-oS_Z07gnUE/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/-oS_Z07gnUE/hqdefault.jpg'">
+<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+<span class="vnum">02</span></div>
+<figcaption><div><span class="vmeta">52 s · zoom ×2<sup>36.5</sup></span><span class="vt">Chebyshev’s method for sin&nbsp;<i>z</i></span><span class="vsub">4K zoom through nested flowers to 1.30351 − 0.25137i</span></div><span class="vacts"><button class="vfs" data-fs="-oS_Z07gnUE">⤢ Full screen</button><a href="https://youtu.be/-oS_Z07gnUE">YouTube ↗</a></span></figcaption></figure><figure class="vcard  reveal"><div class="vplayer" data-yt="JJP8QDi1nJ8" tabindex="0" role="button" aria-label="Play: The Tandelbrot set">
+<img src="https://i.ytimg.com/vi/JJP8QDi1nJ8/maxresdefault.jpg" alt="" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/JJP8QDi1nJ8/hqdefault.jpg'">
+<span class="vplay" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
+<span class="vnum">03</span></div>
+<figcaption><div><span class="vmeta">49 s · zoom ×2<sup>34.5</sup></span><span class="vt">The Tandelbrot set</span><span class="vsub">4K deep zoom to a mini copy at −0.020788 + 0.008260i</span></div><span class="vacts"><button class="vfs" data-fs="JJP8QDi1nJ8">⤢ Full screen</button><a href="https://youtu.be/JJP8QDi1nJ8">YouTube ↗</a></span></figcaption></figure></div>
 </div></section>
 
 <section class="news"><div class="wrap">
@@ -108,7 +137,29 @@
 </div></section>
 </main>
 <footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/publications.html">Publications</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
-<script src="/assets/site.js?v=3"></script>
+<script src="/assets/site.js?v=6"></script>
+<script>
+(function () {
+  function load(p, fs) {
+    if (!p.querySelector('iframe')) {
+      var id = p.dataset.yt, f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+      f.title = 'YouTube video'; f.allowFullscreen = true; f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen; web-share';
+      p.innerHTML = ''; p.appendChild(f); p.classList.add('on');
+    }
+    if (fs) { var el = p, rq = el.requestFullscreen || el.webkitRequestFullscreen; if (rq) rq.call(el); else { var fr = p.querySelector('iframe'); (fr.webkitEnterFullscreen || function(){}).call(fr); } }
+  }
+  document.querySelectorAll('.vplayer').forEach(function (p) {
+    p.addEventListener('click', function () { load(p, false); });
+    p.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); load(p, false); } });
+  });
+  document.querySelectorAll('.vfs').forEach(function (b) {
+    b.addEventListener('click', function () { load(b.closest('.vcard').querySelector('.vplayer'), true); });
+  });
+})();
+</script>
+<script src="/assets/explorer.js?v=6" defer></script>
 <script>
 (function () {
   var box = document.querySelector('.ytbg'); if (!box) return;
