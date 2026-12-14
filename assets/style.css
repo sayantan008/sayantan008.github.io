@@ -10,6 +10,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font
 a{color:var(--gold2);text-decoration:none;transition:color .2s}
 a:hover{color:#fff}
 img{max-width:100%;display:block}
+img[width]{height:auto}
 .wrap{max-width:1080px;margin:0 auto;padding:0 28px}
 .narrow{max-width:780px}
 
@@ -422,3 +423,87 @@ html{scroll-padding-top:84px}
 @media (max-width:700px){.nav a,.btn{min-height:44px}.phead.live .pjulia{opacity:.55;-webkit-mask-image:none;mask-image:none}}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 .phead.live::after{background:linear-gradient(90deg,var(--bg) 12%,rgba(7,11,24,.35) 55%,rgba(7,11,24,0)),linear-gradient(0deg,var(--bg),transparent 40%)}
+
+/* ===== v13: light mode ("paper") + accessibility ===== */
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.themebtn{background:none;border:1px solid var(--line);color:var(--ink);width:38px;height:38px;border-radius:999px;cursor:pointer;display:grid;place-items:center;font-size:1rem;line-height:1;padding:0;transition:border-color .2s,transform .4s cubic-bezier(.2,.7,.2,1)}
+.themebtn:hover{border-color:var(--gold);transform:rotate(-25deg)}
+.themebtn .ic-moon{display:none}
+html[data-theme=light] .themebtn .ic-sun{display:none}
+html[data-theme=light] .themebtn .ic-moon{display:inline}
+@media (max-width:860px){.themebtn{width:44px;height:44px}}
+
+html[data-theme=light]{
+  --bg:#f6f1e6; --bg2:#efe7d6; --card:#fffbf2; --line:rgba(40,32,18,.14);
+  --ink:#1d1a16; --muted:#5f5a50; --gold:#a07a2c; --gold2:#7d5a18; --blue:#2f5f93;
+  color-scheme:light;
+}
+html[data-theme=light] body{background:var(--bg) radial-gradient(1200px 600px at 85% -10%,rgba(160,122,44,.10),transparent 60%) no-repeat}
+html[data-theme=light] a:hover{color:#3d2a07}
+html[data-theme=light] .nav.solid,html[data-theme=light] .nav.always{background:rgba(246,241,230,.82)}
+html[data-theme=light] .phead::after{background:linear-gradient(90deg,var(--bg) 15%,rgba(246,241,230,.55) 60%,rgba(246,241,230,.15)),linear-gradient(0deg,var(--bg),transparent 50%)}
+html[data-theme=light] .phead.live::after{background:linear-gradient(90deg,var(--bg) 12%,rgba(246,241,230,.3) 55%,rgba(246,241,230,0)),linear-gradient(0deg,var(--bg),transparent 40%)}
+html[data-theme=light] .phead .bgimg{filter:invert(1) hue-rotate(180deg) sepia(.35);opacity:.3}
+html[data-theme=light] .phead h1{text-shadow:0 2px 24px rgba(246,241,230,.9)}
+html[data-theme=light] .chip,html[data-theme=light] .findme a,html[data-theme=light] .ex-presets button{background:rgba(255,255,255,.55);color:#3b352b}
+html[data-theme=light] .paper .authors,html[data-theme=light] details p,html[data-theme=light] .topic li,html[data-theme=light] .tl ul,html[data-theme=light] .newslist span,html[data-theme=light] .note p,html[data-theme=light] .vcard.vrow .vdesc{color:#3b352b}
+html[data-theme=light] .btn.ghost:hover{color:var(--ink);background:rgba(0,0,0,.04)}
+html[data-theme=light] .paper,html[data-theme=light] .scard,html[data-theme=light] .ccard{box-shadow:0 1px 0 rgba(255,255,255,.8) inset,0 14px 40px -24px rgba(60,40,10,.35)}
+html[data-theme=light] .spot::after{background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(160,122,44,.12),transparent 60%)}
+html[data-theme=light] ::selection{background:rgba(160,122,44,.28);color:#1d1a16}
+html[data-theme=light] :focus-visible{outline-color:#8a6420}
+@media (max-width:860px){html[data-theme=light] .links{background:rgba(246,241,230,.97)}}
+
+/* the fractal windows stay dark in both themes: hero, explorers, video players */
+html[data-theme=light] .hero,html[data-theme=light] .ex-panel,html[data-theme=light] .vplayer,html[data-theme=light] .lb,html[data-theme=light] .nav:not(.solid):not(.always){
+  --bg:#070b18; --bg2:#0d1328; --card:#111a33; --line:rgba(255,255,255,.09);
+  --ink:#ece8dd; --muted:#9aa3b8; --gold:#d9b66b; --gold2:#f1d9a0; color:var(--ink);
+}
+html[data-theme=light] .hero::after{background:linear-gradient(90deg,rgba(7,11,24,.88) 0%,rgba(7,11,24,.62) 45%,rgba(7,11,24,.12) 100%),linear-gradient(180deg,rgba(7,11,24,.2),rgba(7,11,24,.1) 70%,#f6f1e6)}
+@media (max-width:860px){html[data-theme=light] .hero::after{background:linear-gradient(180deg,rgba(7,11,24,.35),rgba(7,11,24,.7) 65%,#f6f1e6)}}
+html[data-theme=light] .ex-themes button{background:rgba(255,255,255,.55);color:#3b352b}
+html[data-theme=light] .ex-themes button.on{color:#6b4c12;background:rgba(160,122,44,.14)}
+html[data-theme=light] .ex-panel{box-shadow:0 30px 70px -30px rgba(40,25,5,.5)}
+.themebtn{flex:none}
+main p a:not(.btn),main li a:not(.btn),.note a{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px;text-decoration-thickness:1px}
+main p a:not(.btn):hover,main li a:not(.btn):hover{text-decoration-color:currentColor}
+
+/* ===== v14: fractal ornament ===== */
+@property --ang{syntax:"<angle>";inherits:false;initial-value:0deg}
+/* section dividers: internal rays landing on a circle */
+main section{position:relative}
+main section+section::before,.topic+.topic::before,.note+.note::before{content:"";position:absolute;left:50%;top:-22px;width:min(520px,78%);height:44px;transform:translateX(-50%);background:var(--gold);-webkit-mask:url(/assets/art/divider.svg) center/contain no-repeat;mask:url(/assets/art/divider.svg) center/contain no-repeat;opacity:.55;z-index:1;pointer-events:none}
+.topic,.note{position:relative;border-bottom:0}
+.note{margin-bottom:40px}
+main section.explore+section::before,main section+section.explore::before{opacity:.7}
+/* line-art watermarks: Mandelbrot equipotentials and the Douady rabbit */
+.explore,section.alt,.papers,.tl{position:relative}
+.explore::after,section.alt::after{content:"";position:absolute;right:-6%;bottom:-8%;width:min(560px,60vw);aspect-ratio:900/810;background:var(--gold);-webkit-mask:url(/assets/art/mandel.svg) center/contain no-repeat;mask:url(/assets/art/mandel.svg) center/contain no-repeat;opacity:.07;pointer-events:none;z-index:0}
+.explore>.wrap,section.alt>.wrap{position:relative;z-index:1}
+footer{position:relative;overflow:hidden}
+footer::before{content:"";position:absolute;left:50%;top:50%;width:min(760px,120vw);aspect-ratio:800/550;transform:translate(-50%,-38%);background:var(--gold);-webkit-mask:url(/assets/art/rabbit.svg) center/contain no-repeat;mask:url(/assets/art/rabbit.svg) center/contain no-repeat;opacity:.07;pointer-events:none}
+footer .wrap{position:relative}
+.papers::before{content:"";position:absolute;left:-14%;top:30%;width:min(520px,55vw);aspect-ratio:800/550;background:var(--gold);-webkit-mask:url(/assets/art/rabbit.svg) center/contain no-repeat;mask:url(/assets/art/rabbit.svg) center/contain no-repeat;opacity:.05;pointer-events:none;transform:rotate(-18deg)}
+/* card rims that light up like a Julia boundary */
+.scard,.paper,.ccard{position:relative}
+.scard::before,.paper::before,.ccard::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--ang),transparent 0 55%,var(--gold2) 70%,var(--gold) 78%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .4s;pointer-events:none;z-index:3}
+.scard:hover::before,.paper:hover::before,.ccard:hover::before{opacity:1;animation:rim 3.2s linear infinite}
+@keyframes rim{to{--ang:360deg}}
+/* typography flourishes */
+.note>h2+p::first-letter,#about h2+p::first-letter{font-family:var(--serif);float:left;font-size:3.6em;line-height:.82;padding:.06em .07em 0 0;color:var(--gold2);font-weight:500}
+.kicker::before{width:34px;height:7px;background:radial-gradient(circle at calc(100% - 3px) 50%,var(--gold) 0 2.4px,transparent 3px),radial-gradient(circle at 62% 50%,var(--gold) 0 1.4px,transparent 2px),radial-gradient(circle at 35% 50%,var(--gold) 0 1px,transparent 1.5px),linear-gradient(90deg,transparent,var(--gold) 0) 0 50%/22% 1px no-repeat;opacity:.9}
+main h2{position:relative}
+main section h2::after{content:"";display:block;width:min(220px,50%);height:1px;margin-top:14px;background:linear-gradient(90deg,var(--gold),transparent);transition:width 1.2s cubic-bezier(.2,.7,.2,1) .2s}
+main section .reveal:not(.in) h2::after,main section h2.reveal:not(.in)::after{width:0}
+.sr::after{display:none!important}
+@media (prefers-reduced-motion:reduce){.scard:hover::before,.paper:hover::before,.ccard:hover::before{animation:none}main section h2::after{transition:none;width:min(220px,50%)}}
+@media print{main section+section::before,.topic+.topic::before,.note+.note::before,.explore::after,section.alt::after,footer::before,.papers::before{display:none}}
+.note+.note::before{top:-72px}
+.topic+.topic::before{top:-22px}
+/* clickable facts */
+.facts a{display:block;position:relative;background:var(--bg);padding:22px;color:inherit;text-decoration:none!important;transition:background .3s}
+.facts a i{position:absolute;right:16px;top:20px;font-style:normal;color:var(--gold);opacity:0;transform:translateX(-6px);transition:all .3s}
+.facts a:hover{background:color-mix(in srgb,var(--gold) 7%,var(--bg))}
+.facts a:hover i{opacity:1;transform:none}
+.facts a:hover b{color:var(--gold)}
+@media (hover:none){.facts a i{opacity:.7;transform:none}}
