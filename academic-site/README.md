@@ -1,5 +1,6 @@
 # sayantanchakrabortycomplexmath.com
 
-Personal academic website of Sayantan Chakraborty. Plain HTML/CSS, hosted on GitHub Pages.
+Academic website of Sayantan Chakraborty. Plain HTML/CSS/JS on GitHub Pages.
 
-To edit: open a `.html` file on GitHub, click the pencil icon, change the text, and commit. If you add a page, add it to `sitemap.xml` too.
+- Show your email: edit line 4 of `assets/site.js`.
+- Add a paper: put the PDF in `papers/`, copy one `<article class="paper">` block in `publications.html` and `index.html`, and add the PDF to `sitemap.xml`.
