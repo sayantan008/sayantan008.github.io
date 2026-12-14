@@ -1,0 +1,144 @@
+/* Fractal of the day: a different dynamical system each day, rendered live with WebGL.
+   Families follow the research: exponential, sine, cosine and tangent families, Newton / Schroeder /
+   Chebyshev maps for sin z, Newton maps of cubics, McMullen maps, unicritical polynomials. */
+(function () {
+  "use strict";
+  // fam: 0 λe^z, 1 λ sin z, 2 λ cos z, 3 λ tan z, 4 Newton sin, 5 Schroeder sin, 6 Chebyshev sin,
+  //      7 Newton cubic z^3+az+b, 8 McMullen z^2+λ/z^3, 9 z^d+c, 10 relaxed Newton z^3-1, 11 λ z e^z (unused)
+  var E = window.FOTD_ENTRIES = [
+    { fam: 0, p: [0.32, 0], v: [2.4, 0, 2.2], pal: 0, t: "Cantor bouquet", f: "λe<sup>z</sup>, λ = 0.32",
+      n: "For λ below 1/e the Julia set is a Cantor bouquet: uncountably many hairs reaching out to infinity. Karpińska's paradox: the endpoints of the hairs have Hausdorff dimension 2, while the hairs without their endpoints have dimension 1." },
+    { fam: 0, p: [2.5, 1.5], v: [0, 0, 3], pal: 1, t: "Exponential, complex λ", f: "λe<sup>z</sup>, λ = 2.5 + 1.5i",
+      n: "Move λ off the real axis and the hairs twist. The dark region on the right escapes to infinity, the coloured regions are attracted to a cycle, and every gold thread between them belongs to the Julia set." },
+    { fam: 1, p: [1.0, 0.1], v: [0, 0, 3.6], pal: 2, t: "The sine family", f: "λ sin z, λ = 1 + 0.1i",
+      n: "An entire map with two critical values. Points race off to infinity along vertical directions, leaving a lacework of escaping curves." },
+    { fam: 2, p: [2.95, 0], v: [0, 0, 4.2], pal: 0, t: "Cosine, near the edge", f: "λ cos z, λ = 2.95",
+      n: "A real λ makes the picture symmetric about the real axis. Escaping points form hairs that run off vertically, and the bright beads along the real line are where orbits linger longest." },
+    { fam: 3, p: [0.0, 0.9], v: [0, 0, 3], pal: 2, t: "Tangent family", f: "λ tan z, λ = 0.9i",
+      n: "A cousin of the family behind the Tandelbrot set. Here λ tan z is meromorphic: it has poles, and the Julia set is the closure of their backward orbits." },
+    { fam: 3, p: [1.0, 1.0], v: [0, 0, 3], pal: 4, t: "Tangent, attracting cycle", f: "λ tan z, λ = 1 + i",
+      n: "For a meromorphic map like this, the orbits of the two asymptotic values ±λi decide which Fatou components can exist. Here they are drawn to attracting cycles, whose basins fill the coloured regions." },
+    { fam: 4, p: [0, 0], v: [1.5708, 0, 1.1], pal: 3, t: "Newton's method for sin z at a pole", f: "N(z) = z − tan z",
+      n: "Zoomed in at π/2, where the line Re z = π/2 is the common boundary of two immediate basins. Bubbles of every other root crowd along it: Cayley's question, transcendental edition." },
+    { fam: 5, p: [0, 0], v: [0.8, 1.2, 1.6], pal: 3, t: "Schroeder's method for sin z", f: "S(z) = z − sin(2z)/2",
+      n: "Schroeder's method, z − ff′/(f′² − ff″), converges quadratically even at multiple roots. For sin z every root is still superattracting, and the basin boundaries fold into strings of beads: the rosary from the first zoom video." },
+    { fam: 6, p: [0, 0], v: [1.3, -0.25, 1.4], pal: 3, t: "Chebyshev's method for sin z", f: "C(z) = z − (1 − tan²z/2) tan z",
+      n: "A third-order method. Flowers of nested petals open at the poles, and the petals repeat on smaller and smaller scales. The second zoom video starts here." },
+    { fam: 3, p: [1.2, 0.4], v: [0, 0, 3], pal: 1, t: "Tangent waves", f: "λ tan z, λ = 1.2 + 0.4i",
+      n: "Two attracting fixed points, mirror images under z ↦ −z, split the plane into an upper and a lower basin. Their common boundary wraps around every pole kπ + π/2, so the waves repeat with period π." },
+    { fam: 7, p: [-2, 0, 2, 0], v: [0, 0, 2.2], pal: 4, t: "When Newton fails", f: "N for z³ − 2z + 2",
+      n: "This cubic has an attracting 2-cycle {0, 1} that is not a root. The dark gold regions are starting points that bounce between 0 and 1 forever: a whole open set where Newton's method fails." },
+    { fam: 7, p: [-1, 0.2, 0, 0], v: [0, 0, 1.7], pal: 3, t: "Newton for a cubic", f: "N for z³ − (1 − 0.2i)z",
+      n: "Three roots, three basins, and any point on the boundary of one is on the boundary of all three: the Lakes of Wada, drawn by an algorithm from 1669." },
+    { fam: 8, p: [0.0004, 0], v: [0, 0, 1.45], pal: 2, t: "McMullen map: Cantor circles", f: "z² + λ/z³, λ = 0.0004",
+      n: "For small λ the Julia set is a Cantor set of circles: uncountably many nested closed curves, no two touching. This is McMullen's family, and the condition 1/2 + 1/3 < 1 is what makes it work." },
+    { fam: 9, p: [0.56, 0.12, 5, 0], v: [0, 0, 1.25], pal: 1, t: "A degree-five Julia set", f: "z⁵ + c, c = 0.56 + 0.12i",
+      n: "Higher degree, same story: the critical point decides connectivity. Five-fold symmetry comes free with z ↦ e^{2πi/5} z." },
+    { fam: 10, p: [1.4, 0], v: [0, 0, 1.6], pal: 1, t: "Relaxed Newton", f: "z − h·(z³ − 1)/(3z²), h = 1.4",
+      n: "Scale Newton's step by h and the roots stop being superattracting: the multiplier at each root becomes 1 − h. Here it is −0.4, so orbits flip from side to side as they settle, and at h = 2 the roots stop attracting at all." }
+  ];
+
+  var VS = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
+  var FS = [
+    "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec3 view;uniform int fam;uniform vec4 P;uniform int pal;uniform float lite;",
+    "vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}",
+    "vec2 cd(vec2 a,vec2 b){float d=dot(b,b)+1e-30;return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}",
+    "vec2 cexp(vec2 z){float e=exp(clamp(z.x,-80.,80.));return e*vec2(cos(z.y),sin(z.y));}",
+    "float sh(float y){float e=exp(clamp(y,-40.,40.));return .5*(e-1./e);}float ch(float y){float e=exp(clamp(y,-40.,40.));return .5*(e+1./e);}",
+    "vec2 csin(vec2 z){return vec2(sin(z.x)*ch(z.y),cos(z.x)*sh(z.y));}",
+    "vec2 ccos(vec2 z){return vec2(cos(z.x)*ch(z.y),-sin(z.x)*sh(z.y));}",
+    "vec2 ctan(vec2 z){if(abs(z.y)>20.)return vec2(0.,sign(z.y));float d=cos(2.*z.x)+ch(2.*z.y);return vec2(sin(2.*z.x),sh(2.*z.y))/d;}",
+    "vec2 cpow(vec2 z,int d){vec2 w=vec2(1.,0.);for(int i=0;i<8;i++){if(i>=d)break;w=cm(w,z);}return w;}",
+    "vec2 F(vec2 z){vec2 l=P.xy;",
+    " if(fam==0)return cm(l,cexp(z));",
+    " if(fam==1)return cm(l,csin(z));",
+    " if(fam==2)return cm(l,ccos(z));",
+    " if(fam==3)return cm(l,ctan(z));",
+    " if(fam==4)return z-ctan(z);",
+    " if(fam==5)return z-.5*csin(2.*z);",
+    " if(fam==6){vec2 t=ctan(z);return z-cm(vec2(1.,0.)-.5*cm(t,t),t);}",
+    " if(fam==7){vec2 z2=cm(z,z);vec2 p=cm(z2,z)+cm(P.xy,z)+P.zw;vec2 q=3.*z2+P.xy;return z-cd(p,q);}",
+    " if(fam==8){return cm(z,z)+cd(l,cm(cm(z,z),z));}",
+    " if(fam==9){return cpow(z,int(P.z))+l;}",
+    " vec2 z2=cm(z,z);return z-l.x*cd(cm(z2,z)-vec2(1.,0.),3.*z2);}",
+    "bool esc(vec2 z){if(fam==0)return z.x>50.;if(fam==1||fam==2)return abs(z.y)>40.;if(fam==8||fam==9)return dot(z,z)>1e6;return false;}",
+    "vec3 ramp(float t,int k){t=clamp(t,0.,1.);vec3 c0=vec3(.015,.02,.06),c1=vec3(.07,.11,.28),c2=vec3(.42,.22,.2),c3=vec3(.88,.64,.3),c4=vec3(1.,.95,.82);",
+    " if(k==1){c1=vec3(.03,.18,.24);c2=vec3(.12,.45,.45);c3=vec3(.6,.82,.62);}",
+    " if(k==2){c1=vec3(.2,.05,.2);c2=vec3(.55,.15,.3);c3=vec3(.95,.55,.4);}",
+    " if(t<.3)return mix(c0,c1,t/.3);if(t<.6)return mix(c1,c2,(t-.3)/.3);if(t<.85)return mix(c2,c3,(t-.6)/.25);return mix(c3,c4,(t-.85)/.15);}",
+    "vec3 tone(float h){h=fract(h);vec3 T[6];",
+    " if(h<.1667)return vec3(.16,.42,.5);if(h<.3333)return vec3(.52,.16,.24);if(h<.5)return vec3(.22,.24,.58);if(h<.6667)return vec3(.62,.42,.14);if(h<.8333)return vec3(.24,.46,.3);return vec3(.46,.22,.52);}",
+    "vec3 gold=vec3(.96,.78,.42);",
+    "vec3 sample(vec2 z,out float nn){",
+    " vec2 a1=z,a2=z,a3=z,a4=z;int kind=0;float n=0.;",
+    " for(int i=0;i<300;i++){a4=a3;a3=a2;a2=a1;a1=z;z=F(z);n+=1.;",
+    "  if(esc(z)){kind=1;break;}",
+    "  if(dot(z-a1,z-a1)<1e-9){kind=2;break;}",
+    "  if(i>4&&(dot(z-a2,z-a2)<1e-9||dot(z-a3,z-a3)<1e-9||dot(z-a4,z-a4)<1e-9)){kind=3;break;}}",
+    " vec3 col;",
+    " if(kind==1){float R=(fam==0)?50.:((fam==1||fam==2)?40.:1000.);float fr=(fam==0)?clamp(z.x/R-1.,0.,1.):(fam==1||fam==2)?clamp(abs(z.y)/R-1.,0.,1.):clamp(log(length(z))/log(R)-1.,0.,1.);",
+    "  float ns=max(n-fr,1.);float t=pow(clamp(log(ns)/log(60.),0.,1.),1.1);col=ramp(t,pal-3*(pal/3));nn=ns;}",
+    " else if(kind>=2){float h;",
+    "  if(fam>=4&&fam<=6)h=(floor(z.x/3.14159+.5)+.5)/6.;else if(fam==7||fam==10)h=dot(z,z)<1e-6?.58:atan(z.y,z.x)/6.2832+.11*float(pal);else h=.11+.1667*float(pal)+(kind==3?.17*mod(n,2.):0.);",
+    "  float lv=.5+.5*cos(n*.55);float band=.88+.12*cos(n*3.14159);",
+    "  col=tone(h)*(.45+.55*lv)*band*1.15;",
+    "  if(kind==3)col=mix(col,vec3(.5,.38,.18),.3);nn=n+1000.*float(kind)+100.*h;}",
+    " else {col=vec3(.04,.05,.1);nn=5000.;}",
+    " return col;}",
+    "void main(){vec2 px=vec2(res.x/res.y,1.)*2.*view.z/res;vec2 c0=view.xy+(uv-.5)*vec2(res.x/res.y,1.)*2.*view.z;",
+    " vec3 acc=vec3(0.);float lo=1e9,hi=-1e9,cnt=0.;",
+    " for(int j=0;j<3;j++){for(int i=0;i<3;i++){if(i>=SS||j>=SS)continue;",
+    "  vec2 o=(vec2(float(i),float(j))+.5)/float(SS)-.5;float nn;acc+=sample(c0+o*px,nn);lo=min(lo,nn);hi=max(hi,nn);cnt+=1.;}}",
+    " vec3 col=acc/cnt;",
+    " float spread=clamp((hi-lo)/6.,0.,1.);",
+    " col=mix(col,gold,spread*.75);",
+    " gl_FragColor=vec4(col,1.);}"
+  ].join("\n");
+
+  function make(cv) {
+    var gl = cv.getContext("webgl", { antialias: false, preserveDrawingBuffer: true });
+    if (!gl) return null;
+    function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }
+    var ss = (window.devicePixelRatio || 1) >= 2 || window.innerWidth < 700 ? 2 : 3;
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "#define SS " + ss + "\n" + FS)); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
+    gl.useProgram(pr);
+    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ["res", "view", "fam", "P", "pal", "lite"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+    return function draw(e) {
+      var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d));
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      gl.viewport(0, 0, w, h);
+      gl.uniform2f(U.res, w, h); gl.uniform3f(U.view, e.v[0], e.v[1], e.v[2]); gl.uniform1i(U.fam, e.fam);
+      var p = e.p.concat([0, 0, 0, 0]); gl.uniform4f(U.P, p[0], p[1], p[2], p[3]); gl.uniform1i(U.pal, e.pal);
+      gl.uniform1f(U.lite, document.documentElement.dataset.theme === "light" ? 1 : 0);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+  }
+  window.FOTD_make = make;
+
+  // the home-page card
+  var box = document.querySelector(".fotd"); if (!box) return;
+  var cv = box.querySelector("canvas"), T = box.querySelector(".fotd-t"), Fm = box.querySelector(".fotd-f"), N = box.querySelector(".fotd-n"), D = box.querySelector(".fotd-d");
+  var now = new Date(), day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  var idx = ((day * 7) % E.length + E.length) % E.length, draw = null;
+  if (D) D.textContent = now.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  function show(i) {
+    var e = E[i]; T.textContent = e.t; Fm.innerHTML = e.f; N.textContent = e.n;
+    if (draw) draw(e);
+  }
+  function start() {
+    draw = make(cv);
+    if (!draw) { box.classList.add("nogl"); }
+    show(idx);
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { show(idx); }, 200); });
+    var tb = document.querySelector(".themebtn"); if (tb) tb.addEventListener("click", function () { setTimeout(function () { show(idx); }, 30); });
+  }
+  var more = box.querySelector(".fotd-more");
+  if (more) more.addEventListener("click", function () { idx = (idx + 1) % E.length; show(idx); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: "200px" });
+    io.observe(box);
+  } else start();
+})();

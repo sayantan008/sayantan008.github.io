@@ -507,3 +507,22 @@ main section .reveal:not(.in) h2::after,main section h2.reveal:not(.in)::after{w
 .facts a:hover i{opacity:1;transform:none}
 .facts a:hover b{color:var(--gold)}
 @media (hover:none){.facts a i{opacity:.7;transform:none}}
+/* theme switch: circular ink-drop reveal instead of the page crossfade */
+html.theme-flip::view-transition-old(root){animation:none;z-index:0}
+html.theme-flip::view-transition-new(root){animation:inkdrop .7s cubic-bezier(.4,0,.2,1) both;z-index:1;mix-blend-mode:normal}
+html.theme-flip .nav{view-transition-name:none}
+@keyframes inkdrop{from{clip-path:circle(0 at var(--tx,100%) var(--ty,0))}to{clip-path:circle(150vmax at var(--tx,100%) var(--ty,0))}}
+/* fractal of the day */
+.fotdsec{padding:90px 0}
+.fotd{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:44px;align-items:center}
+.fotd-stage{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#070b18;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.fotd-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.fotd-more{position:absolute;right:12px;bottom:12px;background:rgba(5,8,22,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);color:#ece8dd;border-radius:999px;padding:7px 14px;font:inherit;font-size:.8rem;cursor:pointer;transition:border-color .2s,color .2s}
+.fotd-more:hover{border-color:#d9b66b;color:#f1d9a0}
+.fotd-t{font-family:var(--serif);font-weight:500;font-size:clamp(1.8rem,3.2vw,2.5rem);margin:0 0 6px;line-height:1.1}
+.fotd-f{font-family:var(--serif);font-style:italic;font-size:1.25rem;color:var(--gold2);margin:0 0 16px}
+.fotd-n{color:var(--muted);margin:0 0 14px}
+.fotd-x{font-size:.88rem;margin:0}
+.fotd.nogl .fotd-stage{display:none}
+@media (max-width:860px){.fotd{grid-template-columns:1fr;gap:22px}.fotdsec{padding:60px 0}}
+.explore,section.alt{overflow:hidden}html,body{overflow-x:clip}

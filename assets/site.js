@@ -107,7 +107,13 @@ const GOATCOUNTER = "sayantan-math";
   if (tb) tb.addEventListener("click", function () {
     var next = root.dataset.theme === "light" ? "dark" : "light";
     var flip = function () { root.dataset.theme = next; setThemeUI(); try { localStorage.setItem("theme", next); } catch (e) {} };
-    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(flip); else flip();
+    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // ink-drop reveal: the new theme spreads out in a circle from the button
+      var r = tb.getBoundingClientRect(); root.style.setProperty("--tx", (r.left + r.width / 2) + "px"); root.style.setProperty("--ty", (r.top + r.height / 2) + "px");
+      root.classList.add("theme-flip");
+      var vt = document.startViewTransition(flip);
+      var done = function () { root.classList.remove("theme-flip"); }; vt.finished.then(done, done); setTimeout(done, 1200);
+    } else flip();
   });
 
   // ---------- live Julia set behind page headers (slowly morphing; each page has its own seed) ----------
