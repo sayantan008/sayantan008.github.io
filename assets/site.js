@@ -7,7 +7,7 @@ const ORCID = "0009-0000-8198-925X";
 // Your Google Scholar profile link, e.g. "https://scholar.google.com/citations?user=XXXX". Leave "" to hide.
 const SCHOLAR = "https://scholar.google.com/citations?user=7BOS5IEAAAAJ&hl=en";
 // Visitor counter: make a free account at https://www.goatcounter.com, then put your code here, e.g. "sayantan".
-const GOATCOUNTER = "";
+const GOATCOUNTER = "sayantan-math";
 // =================================================================
 
 (function () {

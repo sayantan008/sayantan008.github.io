@@ -92,16 +92,40 @@
   var id = box.dataset.yt;
   var f = document.createElement('iframe');
   f.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&mute=1&controls=0&loop=1&playlist=' + id +
-          '&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1';
+          '&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&disablekb=1&fs=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
   f.title = 'Background video'; f.tabIndex = -1;
   f.allow = 'autoplay; encrypted-media';
-  f.addEventListener('load', function () { setTimeout(function () { box.classList.add('on'); }, 1800); });
   box.appendChild(f);
   var btn = document.querySelector('.vidctl'), jv = document.querySelector('.hero video'), cval = document.querySelector('.cval');
-  if (cval) cval.style.display = 'none';
+  function cmd(fn, args) { try { f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: args || [] }), '*'); } catch (e) {} }
+  // Watch the player: loop by hand before the end (YouTube's own loop can stall on a black frame),
+  // and if it ever stops playing, fade back to the Julia-set video underneath.
+  var state = -1, t = 0, dur = 0, lastT = -1, stuck = 0, userPaused = false;
+  function show(on) { box.classList.toggle('on', on); if (cval) cval.style.display = on ? 'none' : ''; if (jv && !on && jv.paused && !userPaused) jv.play().catch(function(){}); }
+  f.addEventListener('load', function () {
+    f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'ytbg', channel: 'widget' }), '*');
+    cmd('addEventListener', ['onStateChange']);
+  });
+  window.addEventListener('message', function (e) {
+    if (!/youtube/.test(e.origin)) return;
+    var d; try { d = JSON.parse(e.data); } catch (x) { return; }
+    var i = d && d.info; if (!i) return;
+    if (typeof i.playerState === 'number') state = i.playerState;
+    if (typeof i.currentTime === 'number') t = i.currentTime;
+    if (typeof i.duration === 'number' && i.duration > 0) dur = i.duration;
+    if (d.event === 'onStateChange' && typeof d.info === 'number') state = d.info;
+    if (state === 1 && t > 0.3 && !userPaused) show(true);
+    if (state === 0 || (dur && t > dur - 0.8)) { cmd('seekTo', [0.05, true]); cmd('playVideo'); }
+  });
+  setInterval(function () {
+    if (document.hidden || userPaused) return;
+    if (state === 1 && t === lastT) stuck++; else if (state === 1) stuck = 0;
+    if (state !== 1) stuck++;
+    lastT = t;
+    if (stuck >= 3) { show(false); cmd('playVideo'); }   // not advancing for ~3 s: show the fallback, try to resume
+  }, 1000);
   if (btn) btn.addEventListener('click', function () {
-    var paused = jv && jv.paused;
-    f.contentWindow.postMessage(JSON.stringify({ event: 'command', func: paused ? 'pauseVideo' : 'playVideo', args: [] }), '*');
+    setTimeout(function () { userPaused = jv ? jv.paused : !userPaused; cmd(userPaused ? 'pauseVideo' : 'playVideo'); }, 0);
   });
 })();
 </script>
