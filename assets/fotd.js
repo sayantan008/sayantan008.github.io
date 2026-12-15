@@ -23,7 +23,7 @@
     { fam: 5, p: [0, 0], v: [0.8, 1.2, 1.6], pal: 3, t: "Schroeder's method for sin z", f: "S(z) = z − sin(2z)/2",
       n: "Schroeder's method, z − ff′/(f′² − ff″), converges quadratically even at multiple roots. For sin z every root is still superattracting, and the basin boundaries fold into strings of beads: the rosary from the first zoom video." },
     { fam: 6, p: [0, 0], v: [1.3, -0.25, 1.4], pal: 3, t: "Chebyshev's method for sin z", f: "C(z) = z − (1 − tan²z/2) tan z",
-      n: "A third-order method. Flowers of nested petals open at the poles, and the petals repeat on smaller and smaller scales. The second zoom video starts here." },
+      n: "A third-order method. Flowers of nested petals open at the poles, and the petals repeat on smaller and smaller scales. The first sin z zoom on the Visualisations page starts here." },
     { fam: 3, p: [1.2, 0.4], v: [0, 0, 3], pal: 1, t: "Tangent waves", f: "λ tan z, λ = 1.2 + 0.4i",
       n: "Two attracting fixed points, mirror images under z ↦ −z, split the plane into an upper and a lower basin. Their common boundary wraps around every pole kπ + π/2, so the waves repeat with period π." },
     { fam: 7, p: [-2, 0, 2, 0], v: [0.45, 0, 1.15], pal: 4, t: "When Newton fails", f: "N for z³ − 2z + 2",
