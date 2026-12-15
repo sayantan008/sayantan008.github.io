@@ -54,8 +54,9 @@ const GOATCOUNTER = "sayantan-math";
   if (v && v.dataset.hd) {
     if (calm || save) { if (b) b.style.display = "none"; }
     else {
-      var small = window.innerWidth < 900 || window.matchMedia("(hover: none)").matches;
-      v.src = small ? v.dataset.sd : v.dataset.hd;
+      // portrait screens (phones, upright iPads) get a portrait cut of the 4K master, so they stay as sharp as desktop
+      var portrait = window.innerHeight > window.innerWidth && v.dataset.pt;
+      if (portrait) { v.classList.add("pt"); v.poster = v.dataset.ptposter; v.src = v.dataset.pt; } else v.src = v.dataset.hd;
       v.muted = true; v.setAttribute("muted", ""); v.preload = "auto";
       var go = function () { var p = v.play(); if (p && p.catch) p.catch(function () { /* autoplay blocked (e.g. Low Power Mode): poster stays */ if (b) { b.textContent = "▶"; b.setAttribute("aria-label", "Play background video"); } }); };
       v.addEventListener("playing", function () { v.classList.add("on"); if (b) { b.textContent = "❚❚"; b.setAttribute("aria-label", "Pause background video"); } });
