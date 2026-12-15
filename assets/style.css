@@ -526,3 +526,43 @@ html.theme-flip .nav{view-transition-name:none}
 .fotd.nogl .fotd-stage{display:none}
 @media (max-width:860px){.fotd{grid-template-columns:1fr;gap:22px}.fotdsec{padding:60px 0}}
 .explore,section.alt{overflow:hidden}html,body{overflow-x:clip}
+.fotd-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.fotd-stage canvas{opacity:0;transition:opacity .5s}
+.fotd.drawn .fotd-stage canvas{opacity:1}
+.fotd.nogl .fotd-stage{display:block}
+
+/* v20: gallery */
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.gitem{position:relative;display:block;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#070b18;aspect-ratio:16/9;text-decoration:none!important}
+.gitem img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1),filter .4s}
+.gitem:hover img,.gitem:focus-visible img{transform:scale(1.06);filter:saturate(1.15)}
+.gcap{position:absolute;inset:auto 0 0 0;padding:28px 16px 12px;background:linear-gradient(transparent,rgba(5,8,18,.85));color:#f2efe6;display:flex;flex-direction:column;gap:2px;font-size:.82rem;opacity:.0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+.gcap b{font-family:"Cormorant Garamond",serif;font-size:1.25rem;font-weight:600;color:#f3e4bd}
+.gcap span{color:#c9c4b4}
+.gitem:hover .gcap,.gitem:focus-visible .gcap{opacity:1;transform:none}
+@media (hover:none){.gcap{opacity:1;transform:none}}
+html.gv-open,html.gv-open body{overflow:hidden}
+.gview{position:fixed;inset:0;z-index:100;background:#03050c;color:#f2efe6;display:flex;align-items:center;justify-content:center;animation:gvin .35s ease}
+.gview[hidden]{display:none}
+@keyframes gvin{from{opacity:0}to{opacity:1}}
+.gv-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+.gv-stage img{position:absolute;max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.gv-hi{opacity:0;transition:opacity .5s}.gv-hi.ok{opacity:1}
+.gv-stage.in-r{animation:gvr .45s cubic-bezier(.2,.7,.2,1)}.gv-stage.in-l{animation:gvl .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes gvr{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes gvl{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+.gview button{position:absolute;z-index:2;background:rgba(7,11,24,.55);color:#f2efe6;border:1px solid rgba(217,182,107,.35);border-radius:50%;width:48px;height:48px;font-size:1.7rem;line-height:1;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,border-color .2s}
+.gview button:hover{background:rgba(217,182,107,.25);border-color:#d9b66b}
+.gv-x{top:18px;right:18px}.gv-prev{left:18px;top:50%;margin-top:-24px}.gv-next{right:18px;top:50%;margin-top:-24px}
+.gv-cap{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:60px max(24px,6vw) 22px;background:linear-gradient(transparent,rgba(3,5,12,.88));pointer-events:none;transition:opacity .35s,transform .35s}
+.gv-cap a{pointer-events:auto}
+.gview.bare .gv-cap,.gview.bare button:not(.gv-x){opacity:0;transform:translateY(10px)}
+.gview.bare .gv-cap{pointer-events:none}.gview.bare .gv-cap a{pointer-events:none}
+.gv-k{margin:0;font-size:.75rem;letter-spacing:.2em;color:#d9b66b}
+.gv-t{margin:4px 0 2px;font-family:"Cormorant Garamond",serif;font-size:clamp(1.5rem,3vw,2.2rem);color:#f3e4bd;font-weight:600}
+.gv-t::after{display:none}
+.gv-f{margin:0 0 6px;color:#e6dcc4}.gv-n{margin:0 0 10px;color:#b9b4a6;max-width:70ch;font-size:.92rem}
+.gv-dl{display:inline-block;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#d9b66b;border:1px solid rgba(217,182,107,.45);border-radius:999px;padding:7px 16px}
+@media (max-width:700px){.gview button{width:42px;height:42px}.gv-prev,.gv-next{top:auto;bottom:14px;margin:0}.gv-prev{left:auto;right:66px}.gv-next{right:14px}.gv-cap{padding-bottom:70px}.gv-n{display:none}}
+@media (min-width:1081px) and (max-width:1240px){.links{gap:16px}.links a{letter-spacing:.08em;font-size:.82rem}.nav .wrap{gap:20px}}
+@media (min-width:861px) and (max-width:1080px){.links{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:rgba(7,11,24,.96);border-bottom:1px solid var(--line)}.links.open{display:flex}.links a{padding:14px 28px;border-top:1px solid var(--line)}.links a.active{box-shadow:inset 3px 0 0 var(--gold)}.burger{display:block}html[data-theme=light] .links{background:rgba(246,241,230,.97)}}

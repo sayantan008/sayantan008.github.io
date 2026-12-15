@@ -91,10 +91,10 @@
     " if(k==1){c1=vec3(.03,.18,.24);c2=vec3(.12,.45,.45);c3=vec3(.6,.82,.62);}",
     " if(k==2){c1=vec3(.2,.05,.2);c2=vec3(.55,.15,.3);c3=vec3(.95,.55,.4);}",
     " if(t<.3)return mix(c0,c1,t/.3);if(t<.6)return mix(c1,c2,(t-.3)/.3);if(t<.85)return mix(c2,c3,(t-.6)/.25);return mix(c3,c4,(t-.85)/.15);}",
-    "vec3 tone(float h){h=fract(h);vec3 T[6];",
+    "vec3 tone(float h){h=fract(h);",
     " if(h<.1667)return vec3(.16,.42,.5);if(h<.3333)return vec3(.52,.16,.24);if(h<.5)return vec3(.22,.24,.58);if(h<.6667)return vec3(.62,.42,.14);if(h<.8333)return vec3(.24,.46,.3);return vec3(.46,.22,.52);}",
     "vec3 gold=vec3(.96,.78,.42);",
-    "vec3 sample(vec2 z,out float nn){",
+    "vec3 shadeAt(vec2 z,out float nn){",
     " vec2 a1=z,a2=z,a3=z,a4=z;int kind=0;float n=0.;",
     " for(int i=0;i<300;i++){a4=a3;a3=a2;a2=a1;a1=z;z=F(z);n+=1.;",
     "  if(esc(z)){kind=1;break;}",
@@ -113,7 +113,7 @@
     "void main(){vec2 px=vec2(res.x/res.y,1.)*2.*view.z/res;vec2 c0=view.xy+(uv-.5)*vec2(res.x/res.y,1.)*2.*view.z;",
     " vec3 acc=vec3(0.);float lo=1e9,hi=-1e9,cnt=0.;",
     " for(int j=0;j<3;j++){for(int i=0;i<3;i++){if(i>=SS||j>=SS)continue;",
-    "  vec2 o=(vec2(float(i),float(j))+.5)/float(SS)-.5;float nn;acc+=sample(c0+o*px,nn);lo=min(lo,nn);hi=max(hi,nn);cnt+=1.;}}",
+    "  vec2 o=(vec2(float(i),float(j))+.5)/float(SS)-.5;float nn;acc+=shadeAt(c0+o*px,nn);lo=min(lo,nn);hi=max(hi,nn);cnt+=1.;}}",
     " vec3 col=acc/cnt;",
     " float spread=clamp((hi-lo)/6.,0.,1.);",
     " col=mix(col,gold,spread*.75);",
@@ -121,7 +121,7 @@
   ].join("\n");
 
   function make(cv) {
-    var gl = cv.getContext("webgl", { antialias: false, preserveDrawingBuffer: true });
+    var gl = cv.getContext("webgl", { antialias: false, preserveDrawingBuffer: false });
     if (!gl) return null;
     function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }
     var ss = (window.devicePixelRatio || 1) >= 2 || window.innerWidth < 700 ? 2 : 3;
@@ -143,25 +143,34 @@
   }
   window.FOTD_make = make;
 
-  // the home-page card
+  // the home-page card: a pre-rendered picture always shows; on desktops a live, full-resolution render replaces it
   var box = document.querySelector(".fotd"); if (!box) return;
-  var cv = box.querySelector("canvas"), T = box.querySelector(".fotd-t"), Fm = box.querySelector(".fotd-f"), N = box.querySelector(".fotd-n"), D = box.querySelector(".fotd-d");
+  var cv = box.querySelector("canvas"), img = box.querySelector(".fotd-img"), T = box.querySelector(".fotd-t"), Fm = box.querySelector(".fotd-f"), N = box.querySelector(".fotd-n"), D = box.querySelector(".fotd-d");
   var now = new Date(), day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-  var idx = ((day * 7) % E.length + E.length) % E.length, draw = null;
+  var idx = ((day * 7) % E.length + E.length) % E.length, draw = null, lost = false;
+  // touch devices (iPhone, iPad) get the pictures only: heavy shaders there risk a GPU reset
+  var live = !window.matchMedia("(hover: none)").matches && !(navigator.connection && navigator.connection.saveData);
   if (D) D.textContent = now.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
+  function pic(i) { return "/assets/fotd/" + (i < 10 ? "0" : "") + i + ".webp?v=1"; }
   function show(i) {
     var e = E[i]; T.textContent = e.t; Fm.innerHTML = e.f; N.textContent = e.n;
-    if (draw) draw(e);
+    if (img) { img.alt = e.t + ": " + e.f.replace(/<[^>]+>/g, ""); img.src = pic(i); }
+    box.classList.remove("drawn");
+    if (draw && !lost) {
+      try { draw(e); requestAnimationFrame(function () { if (!lost) box.classList.add("drawn"); }); } catch (x) { lost = true; }
+    }
   }
   function start() {
-    draw = make(cv);
-    if (!draw) { box.classList.add("nogl"); }
+    if (live) {
+      cv.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); lost = true; box.classList.remove("drawn"); });
+      try { draw = make(cv); } catch (x) { draw = null; }
+    }
     show(idx);
-    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { show(idx); }, 200); });
-    var tb = document.querySelector(".themebtn"); if (tb) tb.addEventListener("click", function () { setTimeout(function () { show(idx); }, 30); });
+    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (draw && !lost) show(idx); }, 200); });
   }
   var more = box.querySelector(".fotd-more");
   if (more) more.addEventListener("click", function () { idx = (idx + 1) % E.length; show(idx); });
+  if (img) img.src = pic(idx);
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: "200px" });
     io.observe(box);
