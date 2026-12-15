@@ -233,7 +233,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--ink)}
 .ex-read{position:absolute;bottom:12px;right:14px;font-size:.85rem;color:var(--muted);background:rgba(5,8,22,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 12px;border-radius:999px;border:1px solid var(--line)}
 .ex-read b{color:var(--gold2);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500;font-variant-numeric:tabular-nums}
 .ex-presets{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.ex-presets span{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.ex-presets>span{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:4px}
 .ex-presets button{background:rgba(255,255,255,.03);border:1px solid var(--line);color:#cfd4e0;border-radius:999px;padding:6px 14px;font:inherit;font-size:.82rem;cursor:pointer;transition:all .2s}
 .ex-presets button:hover{border-color:var(--gold);color:#fff;background:rgba(217,182,107,.08)}
 .ex-nogl{display:none;color:var(--muted)}
@@ -299,7 +299,7 @@ section h2{position:relative}
 .ex-panel{display:flex;flex-direction:column;background:linear-gradient(180deg,#0b1124,#050816)}
 .ex-bar{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:13px 18px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02)}
 .ex-bar b{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
-.ex-bar span{font-size:.8rem;color:var(--muted)}
+.ex-bar>span{font-size:.8rem;color:var(--muted)}
 .ex-stage{position:relative;flex:1;min-height:470px}
 .ex-panel .ex-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .ex-o{pointer-events:none}
@@ -315,7 +315,7 @@ section h2{position:relative}
 .ex-tools button:hover{border-color:var(--gold);color:var(--gold2)}
 .ex-controls{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
 .ex-themes{display:flex;gap:8px;align-items:center}
-.ex-themes span{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.ex-themes>span{font-size:.76rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-right:4px}
 .ex-themes button{background:rgba(255,255,255,.03);border:1px solid var(--line);color:#cfd4e0;border-radius:999px;padding:6px 14px;font:inherit;font-size:.82rem;cursor:pointer}
 .ex-themes button.on{border-color:var(--gold);color:var(--gold2);background:rgba(217,182,107,.1)}
 .explorer[data-t="1"] .ex-panel{box-shadow:0 30px 80px rgba(120,30,0,.25)}
@@ -572,3 +572,17 @@ html.gv-open,html.gv-open body{overflow:hidden}
 /* LaTeX sizing: KaTeX next to Cormorant headings looks oversized, so match its size to the heading */
 h1 .katex,h2 .katex,h3 .katex,h4 .katex,.gcap .katex,.gv-cap h2 .katex,.gv-cap h3 .katex{font-size:.9em}
 p .katex,li .katex{line-height:1.2}
+.katex,.katex *{text-transform:none!important;letter-spacing:normal!important}
+/* ray-landing playground */
+.rpsec{padding:30px 0 40px}
+.rp-grid{display:grid;grid-template-columns:1fr 300px;min-height:500px}
+.rp-stage{position:relative;min-height:500px}.ex-panel .rp-c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.rp-side{border-left:1px solid rgba(255,255,255,.08);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;color:#cfd4e0;font-size:.9rem;line-height:1.5}
+.ex-panel .rp-d{width:100%;height:auto;aspect-ratio:1;display:block;cursor:grab;touch-action:none;border-radius:50%;outline-offset:4px}
+.rp-th{margin:0;font-size:1.25rem;color:var(--gold2);text-align:center}
+.rp-out{margin:0;min-height:7.5em}.rp-out b{color:#ff8fa3}
+.rp-key{margin:0;font-size:.76rem;color:#98a0b3}.rp-key i{display:inline-block;width:14px;height:4px;border-radius:2px;margin:0 6px 2px 0;vertical-align:middle}
+.rp-key i.k1{background:#ffd27a}.rp-key i.k2{background:#7fd6d0;margin-left:8px}.rp-key i.k3{background:rgba(255,232,190,.6);height:1px;margin-left:8px}
+.rp-src{font-size:.85rem;margin-top:14px}
+[data-play].on{border-color:var(--gold);color:var(--gold2)}
+@media (max-width:900px){.rp-grid{grid-template-columns:1fr}.rp-stage{height:72vw;min-height:280px}.rp-side{border-left:0;border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:150px 1fr;align-items:start}.rp-d{grid-row:span 3}.rp-th{text-align:left}}

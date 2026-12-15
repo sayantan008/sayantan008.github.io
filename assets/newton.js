@@ -23,7 +23,7 @@
     "for(int i=0;i<160;i++){z=step1(z);if(abs(z.y)>60.)break;k=floor(z.x/PI+.5);dist=length(z-vec2(k*PI,0.));if(dist<1e-4){ok=true;break;}n+=1.;}" +
     "vec3 col;if(!ok){col=vec3(.03,.035,.06);}else{float sh=exp(-n*.09);" +
     "col=hue(k)*(.22+.78*sh);col+=vec3(1.,.95,.85)*.35*pow(sh,6.);}" +
-    "if(lines>.5&&method==0){float px=zoom/res.y;col=mix(col,vec3(1.,.93,.7),.55*smoothstep(2.*px,0.,abs(fract(z0.x/PI)-.5)*PI));}" +
+    "if(lines>.5){float px=zoom/res.y;col=mix(col,vec3(1.,.93,.7),.55*smoothstep(2.*px,0.,abs(fract(z0.x/PI)-.5)*PI));}" +
     "gl_FragColor=vec4(col,1.);}";
 
   var gl = cv.getContext("webgl", { antialias: false });

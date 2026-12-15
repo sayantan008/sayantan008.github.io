@@ -138,12 +138,13 @@ const GOATCOUNTER = "sayantan-math";
     // fam: 0 λe^z, 1 λ sin z, 3 λ tan z, 4 Newton sin z, 5 Chebyshev sin z, 8 z²+λ/z³, 9 z^d+c, 10 relaxed Newton z³−1
     var CFG = {
       research:       { fam: 5, g: [1, 2.2],  hue: .08, view: function (t) { return [1.5708 + .4 * Math.sin(t), .2 * Math.cos(t), 1.7]; }, p: function () { return [0, 0, 0, 0]; } },
-      publications:   { fam: 3,  hue: .55, view: function () { return [.2, 0, 2.2]; }, p: function (t) { return [1 + .22 * Math.cos(t), 1 + .22 * Math.sin(t), 0, 0]; } },
+      publications:   { fam: 3, g: [2.2, 2.2], hue: .55, view: function () { return [.1, 0, 1.7]; }, p: function (t) { return [1 + .22 * Math.cos(t), 1 + .22 * Math.sin(t), 0, 0]; } },
       visualisations: { fam: 1, g: [5, 1],  hue: .0,  view: function () { return [0, 0, 2.8]; }, p: function (t) { return [1 + .12 * Math.cos(t), .12 * Math.sin(t), 0, 0]; } },
       notes:          { fam: 0, g: [4, 1.5],  hue: .62, view: function () { return [1.6, 0, 2.6]; }, p: function (t) { return [.3 + .05 * Math.cos(t), .05 * Math.sin(t), 0, 0]; } },
       teaching:       { fam: 9,  hue: .3,  view: function () { return [0, 0, 1.3]; }, p: function (t) { return [.42 + .08 * Math.cos(t), .5 + .08 * Math.sin(t), 3, 0]; } },
       cv:             { fam: 8, g: [2.5, 1],  hue: .12, view: function () { return [0, 0, 1.35]; }, p: function (t) { return [.0006 * Math.cos(t), .0006 * Math.sin(t), 0, 0]; } },
-      contact:        { fam: 10, hue: .45, view: function () { return [0, 0, 1.5]; }, p: function (t) { return [1.35 + .22 * Math.sin(t), 0, 0, 0]; } }
+      gallery:        { fam: 9, g: [1.6, 1], hue: .86, view: function (t) { return [-.15 + .12 * Math.cos(t), .1 * Math.sin(t), 1.25]; }, p: function (t) { return [-.123 + .03 * Math.cos(t), .745 + .03 * Math.sin(t), 2, 0]; } },
+      contact:        { fam: 10, g: [1, 3], hue: .45, view: function () { return [0, 0, 1.5]; }, p: function (t) { return [1.35 + .22 * Math.sin(t), 0, 0, 0]; } }
     };
     var C = CFG[page] || { fam: 9, hue: parseFloat(ph.getAttribute("data-seed")) || 0, view: function () { return [0, 0, 1.4]; },
       p: function (t) { var mr = .985 * Math.cos(t), mi = .985 * Math.sin(t); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } };
@@ -168,7 +169,7 @@ const GOATCOUNTER = "sayantan-math";
       " float h=hue;if(k==2){if(fam==4||fam==5)h+=floor(z.x/3.14159+.5)*.13;else if(fam==10)h+=atan(z.y,z.x)/6.2832;}",
       " float s=n;float f=k==0?.85:(k==1?clamp(pow(n*gain.x/22.,.8),0.,1.):clamp(pow(n*gain.y/34.,1.1),0.,1.));",
       " vec3 col=.55+.45*cos(6.2832*(s*.012+h+vec3(0.,.1,.22)));col=mix(col,vec3(1.,.82,.45),.4*smoothstep(.4,1.,f));",
-      " vec3 bg=mix(vec3(.03,.045,.1),vec3(.965,.945,.9),lite);col=mix(col,mix(col,vec3(.62,.45,.22),.45),lite);f*=1.-.45*lite;",
+      " vec3 bg=mix(vec3(.03,.045,.1),vec3(.965,.945,.9),lite);vec3 ink=pow(col,vec3(1.6))*vec3(.78,.62,.5);col=mix(col,ink,lite);f=mix(f,pow(f,.75),lite);",
       " gl_FragColor=vec4(mix(bg,col,f),1.);}"
     ].join("\n");
     function shd(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
@@ -193,7 +194,8 @@ const GOATCOUNTER = "sayantan-math";
         last = now;
         var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2) * q, w = Math.round(r.width * d), h = Math.round(r.height * d);
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-        var t = TAU * ((now - t0) / 70000), v = C.view(t), p = C.p(t);
+        var t = TAU * ((now - t0) / 40000), v = C.view(t).slice(), p = C.p(t);
+        v[2] *= 1 + .12 * Math.sin(.5 * t); v[0] += .04 * v[2] * Math.cos(.5 * t); v[1] += .04 * v[2] * Math.sin(.5 * t);
         gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform3f(U.view, v[0], v[1], v[2]); gl.uniform4f(U.P, p[0], p[1], p[2], p[3]);
         gl.uniform1f(U.lite, document.documentElement.dataset.theme === "light" ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
