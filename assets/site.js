@@ -100,8 +100,8 @@ const GOATCOUNTER = "sayantan-math";
     a.addEventListener("click", function (e) {
       e.preventDefault();
       lb.querySelector("img").src = a.getAttribute("href");
-      lb.querySelector("img").alt = a.getAttribute("data-caption") || "";
-      lb.querySelector("p").textContent = a.getAttribute("data-caption") || "";
+      lb.querySelector("img").alt = (a.getAttribute("data-caption") || "").replace(/\$|\\/g, "");
+      lb.querySelector("p").textContent = a.getAttribute("data-caption") || ""; if (window.renderMathInElement) renderMathInElement(lb.querySelector("p"), { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false });
       lb.classList.add("open");
     });
   });

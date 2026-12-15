@@ -10,8 +10,9 @@
     lo.src = a.querySelector("img").src; hi.classList.remove("ok"); hi.removeAttribute("src");
     var src = a.getAttribute("href"); hi.onload = function () { hi.classList.add("ok"); }; hi.src = src;
     hi.alt = a.querySelector("img").alt;
-    K.textContent = (cur + 1) + " / " + n; T.textContent = a.dataset.t; F.innerHTML = a.dataset.f; N.textContent = a.dataset.n;
-    DL.href = src; DL.setAttribute("download", "fractal-" + (cur + 1) + "-" + a.dataset.t.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".webp");
+    K.textContent = (cur + 1) + " / " + n; T.textContent = a.dataset.t; F.textContent = a.dataset.f; N.textContent = a.dataset.n;
+    if (window.renderMathInElement) renderMathInElement(V.querySelector(".gv-cap"), { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false });
+    DL.href = src; DL.setAttribute("download", "fractal-" + (cur + 1) + "-" + a.dataset.t.replace(/\$|\\[a-z]+/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".webp");
     stage.classList.remove("in-l", "in-r"); void stage.offsetWidth; if (dir) stage.classList.add(dir > 0 ? "in-r" : "in-l");
     var nx = new Image(); nx.src = items[(cur + 1) % n].getAttribute("href");   // warm the next one
   }

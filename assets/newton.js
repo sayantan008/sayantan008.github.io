@@ -41,7 +41,7 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
   var HOME = { ctr: [0, 0], zoom: 7.5 };
   var S = { ctr: HOME.ctr.slice(), zoom: HOME.zoom, method: 0, theme: 0, lines: 1, orbit: null };
-  var NAMES = ["N(z) = z − tan z", "S(z) = z − sin z cos z", "C(z) = z − (1 − ½tan²z) tan z"];
+  var NAMES = ["N(z) = z - \\tan z", "S(z) = z - \\sin z\\cos z", "C(z) = z - \\bigl(1 - \\tfrac{1}{2}\\tan^{2} z\\bigr)\\tan z"];
 
   function fit(c) { var r = c.getBoundingClientRect(), w = Math.round(r.width * DPR), h = Math.round(r.height * DPR); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return r; }
   function toPlane(e) { var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = .5 - (e.clientY - r.top) / r.height; return [S.ctr[0] + x * (r.width / r.height) * S.zoom, S.ctr[1] + y * S.zoom]; }
@@ -63,7 +63,7 @@
     gl.uniform1i(U.method, S.method); gl.uniform1i(U.theme, S.theme); gl.uniform1f(U.lines, S.lines);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     var r = fit(oc), ctx = oc.getContext("2d"); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
-    outP.textContent = NAMES[S.method];
+    if (window.katex) { try { katex.render(NAMES[S.method], outP, { throwOnError: false }); } catch (e) { outP.textContent = NAMES[S.method]; } } else outP.textContent = NAMES[S.method];
     outZ.textContent = "×" + (7.5 / S.zoom < 10 ? (7.5 / S.zoom).toFixed(1) : Math.round(7.5 / S.zoom).toLocaleString());
     if (!S.orbit) { outR.textContent = "click a point to follow its orbit"; return; }
     var z = S.orbit.slice(), pts = [z.slice()], res = "no root (yet)";
