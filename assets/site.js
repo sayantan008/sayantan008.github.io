@@ -127,30 +127,34 @@ const GOATCOUNTER = "sayantan-math";
     } else flip();
   });
 
-  // ---------- live fractal behind page headers: each page has its own family, slowly morphing ----------
+  // ---------- live fractal behind page headers: each page has its own map, always moving ----------
+  // Glossy "art basins" look: colour by root (or by escape), relief lighting from the smooth iteration count,
+  // and a bright rim on the Julia set. Same picture in both themes, toned for each.
   (function () {
     var ph = document.querySelector(".phead"), cv = ph && ph.querySelector(".pjulia");
     if (!cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: false });
-    if (!gl) return;
     var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
-    var TAU = 2 * Math.PI;
-    // fam: 0 λe^z, 1 λ sin z, 3 λ tan z, 4 Newton sin z, 5 Chebyshev sin z, 8 z²+λ/z³, 9 z^d+c, 10 relaxed Newton z³−1
+    var TAU = 2 * Math.PI, PI = Math.PI;
+    // fam: 0 λe^z, 1 λ sin z, 4 Newton sin z, 5 Chebyshev sin z, 6 Schroeder sin z, 8 z²+λ/z³, 9 z^d+c, 10 relaxed Newton z³−1
+    // view(t) = [centre x, centre y, half-height, rotation]; p(t) = parameters. t runs once round every 40 s.
     var CFG = {
-      research:       { fam: 5, g: [1, 2.2],  hue: .08, view: function (t) { return [1.5708 + .4 * Math.sin(t), .2 * Math.cos(t), 1.7]; }, p: function () { return [0, 0, 0, 0]; } },
-      publications:   { fam: 3, g: [2.2, 2.2], hue: .55, view: function () { return [.1, 0, 1.7]; }, p: function (t) { return [1 + .22 * Math.cos(t), 1 + .22 * Math.sin(t), 0, 0]; } },
-      visualisations: { fam: 1, g: [5, 1],  hue: .0,  view: function () { return [0, 0, 2.8]; }, p: function (t) { return [1 + .12 * Math.cos(t), .12 * Math.sin(t), 0, 0]; } },
-      notes:          { fam: 0, g: [4, 1.5],  hue: .62, view: function () { return [1.6, 0, 2.6]; }, p: function (t) { return [.3 + .05 * Math.cos(t), .05 * Math.sin(t), 0, 0]; } },
-      teaching:       { fam: 9,  hue: .3,  view: function () { return [0, 0, 1.3]; }, p: function (t) { return [.42 + .08 * Math.cos(t), .5 + .08 * Math.sin(t), 3, 0]; } },
-      cv:             { fam: 8, g: [2.5, 1],  hue: .12, view: function () { return [0, 0, 1.35]; }, p: function (t) { return [.0006 * Math.cos(t), .0006 * Math.sin(t), 0, 0]; } },
-      gallery:        { fam: 9, g: [1.6, 1], hue: .86, view: function (t) { return [-.15 + .12 * Math.cos(t), .1 * Math.sin(t), 1.25]; }, p: function (t) { return [-.123 + .03 * Math.cos(t), .745 + .03 * Math.sin(t), 2, 0]; } },
-      contact:        { fam: 10, g: [1, 3], hue: .45, view: function () { return [0, 0, 1.5]; }, p: function (t) { return [1.35 + .22 * Math.sin(t), 0, 0, 0]; } }
+      research:       { fam: 4, ks: .29, ph: [.08, .16, .3], view: function (t) { return [1.5708 + .05 * Math.sin(t), .12 * Math.sin(t / 2), .42 + .1 * Math.sin(t), .1 * Math.sin(t / 2)]; } },
+      publications:   { fam: 6, ph: [.55, .68, .82], view: function (t) { return [.89477 + .025 * Math.cos(t), 1.48643 + .02 * Math.sin(t), .2 + .05 * Math.sin(t / 2), .25 * Math.sin(t / 2)]; } },
+      visualisations: { fam: 5, ph: [.85, .02, .25], view: function (t) { return [1.30351 + .03 * Math.cos(t), -.25137 + .025 * Math.sin(t), .13 + .03 * Math.sin(t / 2), .3 * Math.sin(t / 2)]; } },
+      gallery:        { fam: 9, ph: [.88, .02, .12], esc: 1, view: function (t) { return [-.05 + .1 * Math.cos(t), .08 * Math.sin(t), 1.15 + .1 * Math.sin(t / 2), .08 * Math.sin(t / 2)]; }, p: function (t) { return [-.123 + .03 * Math.cos(t), .745 + .03 * Math.sin(t), 2, 0]; } },
+      notes:          { fam: 0, ph: [.58, .66, .80], esc: 1, view: function (t) { return [1.9, .2 * Math.sin(t), 2.3 + .2 * Math.sin(t / 2), 0]; }, p: function (t) { return [.32 + .04 * Math.cos(t), .04 * Math.sin(t), 0, 0]; } },
+      teaching:       { fam: 9, ph: [.30, .42, .62], esc: 1, view: function (t) { return [0, 0, 1.25 + .08 * Math.sin(t / 2), .1 * Math.sin(t / 2)]; }, p: function (t) { var a = TAU * (.34 + .05 * Math.sin(t)), r = .992, mr = r * Math.cos(a), mi = r * Math.sin(a); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } },
+      cv:             { fam: 8, ph: [.05, .12, .25], esc: 1, view: function (t) { return [0, 0, 1.3 + .1 * Math.sin(t / 2), .12 * t]; }, p: function (t) { return [.0006 * Math.cos(t), .0006 * Math.sin(t), 0, 0]; } },
+      contact:        { fam: 10, ph: [.45, .55, .72], view: function (t) { return [.15 * Math.cos(t), .15 * Math.sin(t), 1.5 + .12 * Math.sin(t / 2), .15 * Math.sin(t / 2)]; }, p: function (t) { return [1.35 + .22 * Math.sin(t), 0, 0, 0]; } }
     };
-    var C = CFG[page] || { fam: 9, hue: parseFloat(ph.getAttribute("data-seed")) || 0, view: function () { return [0, 0, 1.4]; },
-      p: function (t) { var mr = .985 * Math.cos(t), mi = .985 * Math.sin(t); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } };
+    var C = CFG[page] || { fam: 9, ph: [.9, .05, .2], esc: 1, view: function (t) { return [0, 0, 1.3, 0]; },
+      p: function (t) { var a = TAU * (.25 + .15 * Math.sin(t)), mr = .99 * Math.cos(a), mi = .99 * Math.sin(a); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } };
+    if (!C.p) C.p = function () { return [0, 0, 0, 0]; };
+    var gl, pr, U, ok = false;
     var VS = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
-    var FS = [
-      "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec3 view;uniform vec4 P;uniform int fam;uniform float hue;uniform float lite;uniform vec2 gain;",
+    function FS(deriv) { return [
+      deriv ? "#extension GL_OES_standard_derivatives : enable" : "",
+      "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec4 view;uniform vec4 P;uniform int fam;uniform vec3 ph;uniform float lite;uniform float ks;",
       "vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}",
       "vec2 cd(vec2 a,vec2 b){float d=dot(b,b)+1e-30;return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}",
       "float sh(float y){float e=exp(clamp(y,-40.,40.));return .5*(e-1./e);}float ch(float y){float e=exp(clamp(y,-40.,40.));return .5*(e+1./e);}",
@@ -158,45 +162,77 @@ const GOATCOUNTER = "sayantan-math";
       "vec2 csin(vec2 z){return vec2(sin(z.x)*ch(z.y),cos(z.x)*sh(z.y));}",
       "vec2 ctan(vec2 z){if(abs(z.y)>20.)return vec2(0.,sign(z.y));float d=cos(2.*z.x)+ch(2.*z.y);return vec2(sin(2.*z.x),sh(2.*z.y))/d;}",
       "vec2 F(vec2 z){vec2 l=P.xy;",
-      " if(fam==0)return cm(l,cexp(z));if(fam==1)return cm(l,csin(z));if(fam==3)return cm(l,ctan(z));if(fam==4)return z-ctan(z);if(fam==5){vec2 t=ctan(z);return z-cm(t,vec2(1.,0.)-.5*cm(t,t));}",
+      " if(fam==0)return cm(l,cexp(z));if(fam==1)return cm(l,csin(z));if(fam==4)return z-ctan(z);",
+      " if(fam==5){vec2 t=ctan(z);return z-cm(t,vec2(1.,0.)-.5*cm(t,t));}",
+      " if(fam==6){vec2 s=csin(2.*z);return z-.5*s;}",
       " if(fam==8){vec2 z2=cm(z,z);return z2+cd(l,cm(z2,z));}",
       " if(fam==9){vec2 w=cm(z,z);if(P.z>2.5)w=cm(w,z);return w+l;}",
       " vec2 z2=cm(z,z);return z-l.x*cd(cm(z2,z)-vec2(1.,0.),3.*z2);}",
-      "bool esc(vec2 z){if(fam==0)return z.x>50.;if(fam==1)return abs(z.y)>40.;if(fam==8||fam==9)return dot(z,z)>1e4;return false;}",
-      "void main(){vec2 z=view.xy+(uv-vec2(.7,.5))*vec2(res.x/res.y,1.)*2.*view.z;",
-      " vec2 a=z;float n=0.;int k=0;",
-      " for(int i=0;i<110;i++){a=z;z=F(z);n+=1.;if(esc(z)){k=1;break;}if(dot(z-a,z-a)<1e-7){k=2;break;}}",
-      " float h=hue;if(k==2){if(fam==4||fam==5)h+=floor(z.x/3.14159+.5)*.13;else if(fam==10)h+=atan(z.y,z.x)/6.2832;}",
-      " float s=n;float f=k==0?.85:(k==1?clamp(pow(n*gain.x/22.,.8),0.,1.):clamp(pow(n*gain.y/34.,1.1),0.,1.));",
-      " vec3 col=.55+.45*cos(6.2832*(s*.012+h+vec3(0.,.1,.22)));col=mix(col,vec3(1.,.82,.45),.4*smoothstep(.4,1.,f));",
-      " vec3 bg=mix(vec3(.03,.045,.1),vec3(.965,.945,.9),lite);vec3 ink=pow(col,vec3(1.6))*vec3(.78,.62,.5);col=mix(col,ink,lite);f=mix(f,pow(f,.75),lite);",
-      " gl_FragColor=vec4(mix(bg,col,f),1.);}"
-    ].join("\n");
-    function shd(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; }
-    var pr = gl.createProgram(); gl.attachShader(pr, shd(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, shd(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
-    gl.useProgram(pr);
-    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ["res", "view", "P", "fam", "hue", "lite", "gain"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    gl.uniform1i(U.fam, C.fam); gl.uniform1f(U.hue, C.hue); var g = C.g || [1, 1]; gl.uniform2f(U.gain, g[0], g[1]);
+      "bool esc(vec2 z){if(fam==0)return z.x>50.;if(fam==1||fam==6)return abs(z.y)>30.;if(fam==8||fam==9)return dot(z,z)>1e6;return false;}",
+      "vec3 pal(float t){return .5+.5*cos(6.2832*(t+ph));}",
+      "void main(){vec2 q=(uv-vec2(.7,.5))*vec2(res.x/res.y,1.)*2.*view.z;float cr=cos(view.w),sr=sin(view.w);",
+      " vec2 z=view.xy+vec2(cr*q.x-sr*q.y,sr*q.x+cr*q.y);vec2 a=z;float n=0.;int k=0;float d2=1.;float tr=1e9;",
+      " for(int i=0;i<140;i++){a=z;z=F(z);n+=1.;tr=min(tr,dot(z,z));if(esc(z)){k=1;break;}if(fam>=4&&fam<=6){vec2 w=z-vec2(floor(z.x/3.14159265+.5)*3.14159265,0.);d2=dot(w,w);}else d2=dot(z-a,z-a);if(d2<1e-6){k=2;break;}}",
+      // smooth height: escape uses the usual log-log; convergence uses the order of the root (3 for the sin z methods)
+      " float s=n;",
+      " if(k==1){float lz=(fam==0)?z.x:((fam==1||fam==6)?abs(z.y):.5*log(dot(z,z)));s=n-log2(max(lz,1.0001))/(fam==9&&P.z>2.5?1.585:1.);}",
+      " if(k==2&&fam!=10){s=n-log(max(log(d2+1e-30)/log(1e-6),1.))/log(3.);}",
+      " float tq=sqrt(sqrt(tr));float h=k==0?5.*tq:s;",
+      // which basin (roots kπ for the sin z methods; cube roots of 1 for relaxed Newton)
+      " float id=0.;if(k==2){if(fam==10)id=floor(atan(z.y,z.x)/2.0944+.5)/3.;else id=floor(z.x/3.14159+.5)*ks;}",
+      " if(k==1)id=.0;",
+      deriv ? " vec2 g=vec2(dFdx(h),dFdy(h));" : " vec2 g=vec2(0.);",
+      " float gm=length(g);g=clamp(g,-3.,3.);vec3 nr=normalize(vec3(-g*2.2,1.));vec3 L=normalize(vec3(-.5,.6,.65));",
+      " float dif=max(dot(nr,L),0.);float sp=pow(max(dot(nr,normalize(L+vec3(0.,0.,1.))),0.),30.);",
+      " float band=k==1?s*.07:(k==2?s*.04:.0);vec3 base=k==0?mix(vec3(.98,.88,.62),pal(.35+1.6*tq),.7):pal(id+band);",
+      " float slow=k==0?.08:clamp((s-(k==1?4.:3.))/(k==1?40.:22.),0.,1.);",           // near the Julia set orbits take longer
+      " float rim=clamp(gm*.35,0.,1.);",
+      " vec3 col=base*(.32+.78*dif)+sp*.55;",
+      " vec3 gold=vec3(1.,.86,.55);col=mix(col,gold,clamp(slow*1.1+rim*.6,0.,1.)*.85);",
+      
+      " vec3 dark=vec3(.025,.035,.08);vec3 paper=vec3(.965,.945,.9);",
+      // dark theme: deep tones; light theme: same picture, lifted towards paper, rim in dark ink
+      " vec3 cd0=mix(dark,col,.92);vec3 inkc=mix(col,vec3(.22,.14,.07),clamp(slow*1.1+rim*.6,0.,1.)*.8);vec3 cl=mix(paper,inkc,.88);",
+      " gl_FragColor=vec4(mix(cd0,cl,lite),1.);}"
+    ].join("\n"); }
+    function setup() {
+      gl = cv.getContext("webgl", { antialias: false, premultipliedAlpha: false });
+      if (!gl) return false;
+      var deriv = !!gl.getExtension("OES_standard_derivatives");
+      function shd(t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; }
+      pr = gl.createProgram(); gl.attachShader(pr, shd(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, shd(gl.FRAGMENT_SHADER, FS(deriv))); gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false;
+      gl.useProgram(pr);
+      var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      U = {}; ["res", "view", "P", "fam", "ph", "lite", "ks"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+      gl.uniform1i(U.fam, C.fam); gl.uniform3f(U.ph, C.ph[0], C.ph[1], C.ph[2]); gl.uniform1f(U.ks, C.ks || .137);
+      return true;
+    }
+    ok = setup(); if (!ok) return;
     var touch = window.matchMedia("(hover: none)").matches;
-    var vis = false, last = 0, t0 = performance.now(), q = touch ? .4 : .5, slow = 0, tired = 0, frameGap = touch ? 66 : 42;
-    function start() { new IntersectionObserver(function (es) { var was = vis; vis = es[0].isIntersecting; if (vis && !was) requestAnimationFrame(loop); }).observe(ph); }
-    var go = function () { (window.requestIdleCallback || setTimeout)(start, { timeout: 1500 }); };
+    // resolution: start sharp, step down if the machine struggles, step back up when it copes. Never stops.
+    var vis = false, last = 0, t0 = performance.now(), q = touch ? .55 : .85, slow = 0, fast = 0, frameGap = touch ? 50 : 34, lost = false;
+    var running = false;
+    function kick() { if (!running && vis && !lost) { running = true; requestAnimationFrame(loop); } }
+    function start() { new IntersectionObserver(function (es) { vis = es[0].isIntersecting; kick(); }).observe(ph); }
+    var go = function () { (window.requestIdleCallback || setTimeout)(start, { timeout: 1200 }); };
     if (document.readyState === "complete") go(); else window.addEventListener("load", go);
-    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); tired = 99; ph.classList.remove("live"); });
+    cv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); lost = true; });
+    cv.addEventListener("webglcontextrestored", function () { lost = !setup(); kick(); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) { last = 0; kick(); } });
     function loop(now) {
-      if (!vis || tired > 2) return;
+      if (!vis || lost) { running = false; return; }
       if (now - last > frameGap) {
-        var dt = last ? now - last : frameGap; slow = dt > frameGap * 2.2 ? slow + 1 : Math.max(0, slow - 1);
-        if (slow > 8) { q = Math.max(.28, q * .7); slow = 0; if (q <= .28) tired++; }
+        var dt = last ? now - last : frameGap;
+        if (dt > frameGap * 2.2 && dt < 1000) { slow++; fast = 0; } else { fast++; slow = Math.max(0, slow - 1); }
+        if (slow > 6) { q = Math.max(.3, q * .8); slow = 0; }
+        if (fast > 90 && q < (touch ? .55 : .85)) { q = Math.min(touch ? .55 : .85, q * 1.1); fast = 0; }
         last = now;
-        var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2) * q, w = Math.round(r.width * d), h = Math.round(r.height * d);
+        var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2) * q, w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d));
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-        var t = TAU * ((now - t0) / 40000), v = C.view(t).slice(), p = C.p(t);
-        v[2] *= 1 + .12 * Math.sin(.5 * t); v[0] += .04 * v[2] * Math.cos(.5 * t); v[1] += .04 * v[2] * Math.sin(.5 * t);
-        gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform3f(U.view, v[0], v[1], v[2]); gl.uniform4f(U.P, p[0], p[1], p[2], p[3]);
+        var t = TAU * ((window.__hdrT != null ? window.__hdrT : now - t0) / 40000), v = C.view(t), p = C.p(t);
+        gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform4f(U.view, v[0], v[1], v[2], v[3] || 0); gl.uniform4f(U.P, p[0], p[1], p[2], p[3]);
         gl.uniform1f(U.lite, document.documentElement.dataset.theme === "light" ? 1 : 0);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         if (!ph.classList.contains("live")) ph.classList.add("live");
