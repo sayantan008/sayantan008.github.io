@@ -570,7 +570,7 @@ html.gv-open,html.gv-open body{overflow:hidden}
 /* v25: portrait cut of the hero video is already framed */
 .hero video.tandel.pt{object-position:center}
 /* LaTeX sizing: KaTeX next to Cormorant headings looks oversized, so match its size to the heading */
-h1 .katex,h2 .katex,h3 .katex,h4 .katex,.gcap .katex,.gv-cap h2 .katex,.gv-cap h3 .katex{font-size:.9em}
+h1 .katex,h2 .katex,h3 .katex,h4 .katex,.vt .katex,.gcap .katex,.gv-cap h2 .katex,.gv-cap h3 .katex{font-size:.9em}
 p .katex,li .katex{line-height:1.2}
 .katex,.katex *{text-transform:none!important;letter-spacing:normal!important}
 /* ray-landing playground */
