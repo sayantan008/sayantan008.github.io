@@ -54,6 +54,10 @@ const GOATCOUNTER = "sayantan-math";
   if (v && v.dataset.hd) {
     var portrait = window.innerHeight > window.innerWidth && v.dataset.pt;
     var srcs = portrait ? [v.dataset.pt, v.dataset.sd] : [v.dataset.hd, v.dataset.sd], si = 0, tries = 0;
+    // Safari / iPhone / iPad: Apple's own streaming format (HLS, 4-second pieces, quality picked by connection speed).
+    // Safari waits to buffer much of a plain mp4 before it starts; with HLS it starts after the first piece.
+    var hls = v.canPlayType && v.canPlayType("application/vnd.apple.mpegurl");
+    if (hls && v.dataset.hls) srcs.unshift(v.dataset.hls + (portrait ? "portrait.m3u8" : "landscape.m3u8"));
     if (portrait) { v.classList.add("pt"); v.poster = v.dataset.ptposter; }
     v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("autoplay", ""); v.preload = "auto";
     v.src = srcs[0];
@@ -61,7 +65,9 @@ const GOATCOUNTER = "sayantan-math";
     var go = function () { if (v.dataset.user) return; var p; try { p = v.play(); } catch (e) {} if (p && p.catch) p.catch(function () { label(false); }); };
     var next = function () { // this file failed: try it once more, then the smaller one
       if (tries < 1) { tries++; } else if (si < srcs.length - 1) { si++; tries = 0; } else { tries = 0; si = 0; }
-      var t = v.currentTime || 0; v.src = srcs[si]; v.load(); try { v.currentTime = t; } catch (e) {} go();
+      var t = v.currentTime || 0; v.src = srcs[si]; v.load();
+      if (t > 0) v.addEventListener("loadedmetadata", function m() { v.removeEventListener("loadedmetadata", m); try { v.currentTime = t; } catch (e) {} });
+      go();
     };
     v.addEventListener("playing", function () { v.classList.add("on"); label(true); });
     v.addEventListener("error", function () { setTimeout(next, 800); });
@@ -71,12 +77,16 @@ const GOATCOUNTER = "sayantan-math";
     ["pointerdown", "touchend", "click", "keydown", "scroll"].forEach(function (ev) { window.addEventListener(ev, go, { passive: true }); });
     document.addEventListener("visibilitychange", function () { if (!document.hidden) go(); });
     window.addEventListener("pageshow", go);
-    // watchdog: if the picture has not moved for 6 s while it should be playing, kick it (reload the file after 3 kicks)
-    var last = -1, still = 0;
+    // watchdog: while it should be playing, nudge it every 2 s if the picture is still; only if nothing at all has
+    // happened for 10 s (no frames AND no data arriving) reload it, then try the next source. Slow links keep downloading.
+    var last = -1, act = Date.now();
+    ["progress", "timeupdate", "loadeddata", "canplay", "playing"].forEach(function (ev) { v.addEventListener(ev, function () { act = Date.now(); }); });
     setInterval(function () {
-      if (document.hidden || v.dataset.user) { still = 0; return; }
-      if (v.currentTime === last) { still++; if (still % 3 === 0) { if (still >= 9) { still = 0; next(); } else go(); } } else still = 0;
-      last = v.currentTime;
+      if (document.hidden || v.dataset.user) { act = Date.now(); return; }
+      if (v.paused) { act = Date.now(); go(); return; }   // not started (autoplay refused): just ask again, no reloading
+      if (v.currentTime !== last) { last = v.currentTime; return; }
+      go();
+      if (Date.now() - act > 10000) { act = Date.now(); next(); }
     }, 2000);
     go();
     if (b) b.addEventListener("click", function (e) {
