@@ -48,25 +48,41 @@ const GOATCOUNTER = "sayantan-math";
   }, { threshold: 0.12 }) : null;
   document.querySelectorAll(".reveal").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
 
-  // background video: the self-hosted Tandelbrot loop. Smaller file on phones / slow links; reduced motion keeps the still.
+  // background video: the self-hosted Tandelbrot loop. It must always play: no reduced-motion / data-saver opt-out,
+  // retries if the browser blocks autoplay (Low Power Mode etc.), stalls, errors or pauses it, and falls back to the smaller file.
   var v = document.querySelector(".hero video"), b = document.querySelector(".vidctl");
-  var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches, save = navigator.connection && navigator.connection.saveData;
   if (v && v.dataset.hd) {
-    if (calm || save) { if (b) b.style.display = "none"; }
-    else {
-      // portrait screens (phones, upright iPads) get a portrait cut of the 4K master, so they stay as sharp as desktop
-      var portrait = window.innerHeight > window.innerWidth && v.dataset.pt;
-      if (portrait) { v.classList.add("pt"); v.poster = v.dataset.ptposter; v.src = v.dataset.pt; } else v.src = v.dataset.hd;
-      v.muted = true; v.setAttribute("muted", ""); v.preload = "auto";
-      var go = function () { var p = v.play(); if (p && p.catch) p.catch(function () { /* autoplay blocked (e.g. Low Power Mode): poster stays */ if (b) { b.textContent = "▶"; b.setAttribute("aria-label", "Play background video"); } }); };
-      v.addEventListener("playing", function () { v.classList.add("on"); if (b) { b.textContent = "❚❚"; b.setAttribute("aria-label", "Pause background video"); } });
-      if (document.readyState === "complete") go(); else window.addEventListener("load", go);
-      // resume if the tab comes back and the browser had paused it
-      document.addEventListener("visibilitychange", function () { if (!document.hidden && v.paused && !v.dataset.user) go(); });
-    }
-    if (b) b.addEventListener("click", function () {
-      if (v.paused) { delete v.dataset.user; v.play(); b.textContent = "❚❚"; b.setAttribute("aria-label", "Pause background video"); }
-      else { v.dataset.user = "1"; v.pause(); b.textContent = "▶"; b.setAttribute("aria-label", "Play background video"); }
+    var portrait = window.innerHeight > window.innerWidth && v.dataset.pt;
+    var srcs = portrait ? [v.dataset.pt, v.dataset.sd] : [v.dataset.hd, v.dataset.sd], si = 0, tries = 0;
+    if (portrait) { v.classList.add("pt"); v.poster = v.dataset.ptposter; }
+    v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("autoplay", ""); v.preload = "auto";
+    v.src = srcs[0];
+    var label = function (playing) { if (b) { b.textContent = playing ? "\u275a\u275a" : "\u25b6"; b.setAttribute("aria-label", (playing ? "Pause" : "Play") + " background video"); } };
+    var go = function () { if (v.dataset.user) return; var p; try { p = v.play(); } catch (e) {} if (p && p.catch) p.catch(function () { label(false); }); };
+    var next = function () { // this file failed: try it once more, then the smaller one
+      if (tries < 1) { tries++; } else if (si < srcs.length - 1) { si++; tries = 0; } else { tries = 0; si = 0; }
+      var t = v.currentTime || 0; v.src = srcs[si]; v.load(); try { v.currentTime = t; } catch (e) {} go();
+    };
+    v.addEventListener("playing", function () { v.classList.add("on"); label(true); });
+    v.addEventListener("error", function () { setTimeout(next, 800); });
+    v.addEventListener("ended", function () { v.currentTime = 0; go(); });
+    v.addEventListener("pause", function () { if (!v.dataset.user && !document.hidden) setTimeout(go, 400); });
+    // any tap, click, key or scroll counts as permission to start, for browsers that refuse autoplay
+    ["pointerdown", "touchend", "click", "keydown", "scroll"].forEach(function (ev) { window.addEventListener(ev, go, { passive: true }); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) go(); });
+    window.addEventListener("pageshow", go);
+    // watchdog: if the picture has not moved for 6 s while it should be playing, kick it (reload the file after 3 kicks)
+    var last = -1, still = 0;
+    setInterval(function () {
+      if (document.hidden || v.dataset.user) { still = 0; return; }
+      if (v.currentTime === last) { still++; if (still % 3 === 0) { if (still >= 9) { still = 0; next(); } else go(); } } else still = 0;
+      last = v.currentTime;
+    }, 2000);
+    go();
+    if (b) b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (v.paused) { delete v.dataset.user; go(); label(true); }
+      else { v.dataset.user = "1"; v.pause(); label(false); }
     });
   }
 
@@ -132,20 +148,20 @@ const GOATCOUNTER = "sayantan-math";
   // and a bright rim on the Julia set. Same picture in both themes, toned for each.
   (function () {
     var ph = document.querySelector(".phead"), cv = ph && ph.querySelector(".pjulia");
-    if (!cv || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!cv) return;
     var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
     var TAU = 2 * Math.PI, PI = Math.PI;
     // fam: 0 λe^z, 1 λ sin z, 4 Newton sin z, 5 Chebyshev sin z, 6 Schroeder sin z, 8 z²+λ/z³, 9 z^d+c, 10 relaxed Newton z³−1
     // view(t) = [centre x, centre y, half-height, rotation]; p(t) = parameters. t runs once round every 40 s.
     var CFG = {
-      research:       { fam: 4, ks: .29, ph: [.08, .16, .3], view: function (t) { return [1.5708 + .05 * Math.sin(t), .12 * Math.sin(t / 2), .42 + .1 * Math.sin(t), .1 * Math.sin(t / 2)]; } },
-      publications:   { fam: 6, ph: [.55, .68, .82], view: function (t) { return [.89477 + .025 * Math.cos(t), 1.48643 + .02 * Math.sin(t), .2 + .05 * Math.sin(t / 2), .25 * Math.sin(t / 2)]; } },
-      visualisations: { fam: 5, ph: [.85, .02, .25], view: function (t) { return [1.30351 + .03 * Math.cos(t), -.25137 + .025 * Math.sin(t), .13 + .03 * Math.sin(t / 2), .3 * Math.sin(t / 2)]; } },
-      gallery:        { fam: 9, ph: [.88, .02, .12], esc: 1, view: function (t) { return [-.05 + .1 * Math.cos(t), .08 * Math.sin(t), 1.15 + .1 * Math.sin(t / 2), .08 * Math.sin(t / 2)]; }, p: function (t) { return [-.123 + .03 * Math.cos(t), .745 + .03 * Math.sin(t), 2, 0]; } },
-      notes:          { fam: 0, ph: [.58, .66, .80], esc: 1, view: function (t) { return [1.9, .2 * Math.sin(t), 2.3 + .2 * Math.sin(t / 2), 0]; }, p: function (t) { return [.32 + .04 * Math.cos(t), .04 * Math.sin(t), 0, 0]; } },
-      teaching:       { fam: 9, ph: [.30, .42, .62], esc: 1, view: function (t) { return [0, 0, 1.25 + .08 * Math.sin(t / 2), .1 * Math.sin(t / 2)]; }, p: function (t) { var a = TAU * (.34 + .05 * Math.sin(t)), r = .992, mr = r * Math.cos(a), mi = r * Math.sin(a); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } },
-      cv:             { fam: 8, ph: [.05, .12, .25], esc: 1, view: function (t) { return [0, 0, 1.3 + .1 * Math.sin(t / 2), .12 * t]; }, p: function (t) { return [.0006 * Math.cos(t), .0006 * Math.sin(t), 0, 0]; } },
-      contact:        { fam: 10, ph: [.45, .55, .72], view: function (t) { return [.15 * Math.cos(t), .15 * Math.sin(t), 1.5 + .12 * Math.sin(t / 2), .15 * Math.sin(t / 2)]; }, p: function (t) { return [1.35 + .22 * Math.sin(t), 0, 0, 0]; } }
+      research:       { fam: 4, ks: .29, ph: [.08, .16, .3], phL: [.95, .65, .45], view: function (t) { return [1.5708 + .05 * Math.sin(t), .12 * Math.sin(t / 2), .42 + .1 * Math.sin(t), .1 * Math.sin(t / 2)]; } },
+      publications:   { fam: 6, ph: [.55, .68, .82], phL: [.55, .35, .15], view: function (t) { return [.89477 + .025 * Math.cos(t), 1.48643 + .02 * Math.sin(t), .2 + .05 * Math.sin(t / 2), .25 * Math.sin(t / 2)]; } },
+      visualisations: { fam: 5, ph: [.85, .02, .25], phL: [.3, .5, .7], view: function (t) { return [1.30351 + .03 * Math.cos(t), -.25137 + .025 * Math.sin(t), .13 + .03 * Math.sin(t / 2), .3 * Math.sin(t / 2)]; } },
+      gallery:        { fam: 9, ph: [.88, .02, .12], phL: [.95, .65, .45], esc: 1, view: function (t) { return [-.05 + .1 * Math.cos(t), .08 * Math.sin(t), 1.15 + .1 * Math.sin(t / 2), .08 * Math.sin(t / 2)]; }, p: function (t) { return [-.123 + .03 * Math.cos(t), .745 + .03 * Math.sin(t), 2, 0]; } },
+      notes:          { fam: 0, ph: [.58, .66, .80], phL: [.6, .8, 0], esc: 1, view: function (t) { return [1.9, .2 * Math.sin(t), 2.3 + .2 * Math.sin(t / 2), 0]; }, p: function (t) { return [.32 + .04 * Math.cos(t), .04 * Math.sin(t), 0, 0]; } },
+      teaching:       { fam: 9, ph: [.30, .42, .62], phL: [.95, .65, .45], esc: 1, view: function (t) { return [0, 0, 1.25 + .08 * Math.sin(t / 2), .1 * Math.sin(t / 2)]; }, p: function (t) { var a = TAU * (.34 + .05 * Math.sin(t)), r = .992, mr = r * Math.cos(a), mi = r * Math.sin(a); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } },
+      cv:             { fam: 8, ph: [.05, .12, .25], phL: [.6, .8, 0], esc: 1, view: function (t) { return [0, 0, 1.3 + .1 * Math.sin(t / 2), .12 * t]; }, p: function (t) { return [.0006 * Math.cos(t), .0006 * Math.sin(t), 0, 0]; } },
+      contact:        { fam: 10, ph: [.45, .55, .72], phL: [.95, .65, .45], view: function (t) { return [.15 * Math.cos(t), .15 * Math.sin(t), 1.5 + .12 * Math.sin(t / 2), .15 * Math.sin(t / 2)]; }, p: function (t) { return [1.35 + .22 * Math.sin(t), 0, 0, 0]; } }
     };
     var C = CFG[page] || { fam: 9, ph: [.9, .05, .2], esc: 1, view: function (t) { return [0, 0, 1.3, 0]; },
       p: function (t) { var a = TAU * (.25 + .15 * Math.sin(t)), mr = .99 * Math.cos(a), mi = .99 * Math.sin(a); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } };
@@ -233,7 +249,8 @@ const GOATCOUNTER = "sayantan-math";
         if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         var t = TAU * ((window.__hdrT != null ? window.__hdrT : now - t0) / 40000), v = C.view(t), p = C.p(t);
         gl.viewport(0, 0, w, h); gl.uniform2f(U.res, w, h); gl.uniform4f(U.view, v[0], v[1], v[2], v[3] || 0); gl.uniform4f(U.P, p[0], p[1], p[2], p[3]);
-        gl.uniform1f(U.lite, document.documentElement.dataset.theme === "light" ? 1 : 0);
+        var lt = document.documentElement.dataset.theme === "light", pp = window.__hdrPh || (lt && C.phL) || C.ph;
+        gl.uniform1f(U.lite, lt ? 1 : 0); gl.uniform3f(U.ph, pp[0], pp[1], pp[2]);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         if (!ph.classList.contains("live")) ph.classList.add("live");
       }
