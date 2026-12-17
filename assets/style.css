@@ -601,3 +601,7 @@ html[data-theme=light] .vpair .vdesc{color:#3b352b}
 html[data-theme=light] .vmore{color:#7a5a12;border-color:rgba(122,90,18,.45)}
 .note h3{font-size:1.45rem;margin:34px 0 10px}
 .vpair .vdesc{order:2}.vpair .vacts{order:3;margin-top:12px}
+/* ===== v43: Notes use the full width on large screens ===== */
+.wrap.notes{max-width:1380px;grid-template-columns:230px 1fr;gap:56px}
+.notebody{max-width:none}
+@media (max-width:860px){.wrap.notes{grid-template-columns:1fr;gap:24px}}

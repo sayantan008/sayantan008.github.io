@@ -96,6 +96,21 @@ const GOATCOUNTER = "sayantan-math";
     });
   }
 
+  // links like notes.html#sg-newton: the maths (KaTeX) and fonts finish after the browser has jumped, and Safari has no
+  // scroll anchoring, so the target can drift away. Jump again once everything has settled, unless the reader has moved.
+  if (location.hash.length > 1) {
+    var tgt = null; try { tgt = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
+    if (tgt) {
+      var moved = false, stop = function () { moved = true; };
+      ["touchstart", "wheel", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, stop, { passive: true, once: true }); });
+      var rv = tgt.closest(".reveal"); if (rv) rv.classList.add("in");
+      var fix = function () { if (moved) return; var pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 84; window.scrollTo(0, Math.max(0, tgt.getBoundingClientRect().top + window.pageYOffset - pad)); };
+      var later = function () { fix(); setTimeout(fix, 350); setTimeout(fix, 1200); setTimeout(fix, 2500); };
+      if (document.readyState === "complete") later(); else window.addEventListener("load", later);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setTimeout(fix, 50); });
+    }
+  }
+
   // reading progress bar
   var bar = document.querySelector(".progress");
   function prog() { if (!bar) return; var h = document.documentElement; var m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? (h.scrollTop / m) * 100 : 0) + "%"; }
