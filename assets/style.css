@@ -663,3 +663,16 @@ html[data-theme=light] .nmed img{box-shadow:0 10px 30px rgba(60,40,10,.25)}
 .vplayer.pv .vprev{opacity:1}
 .vplayer .vplay,.vplayer .vnum{z-index:1}
 .vplayer:hover .vprev{filter:brightness(.95)}
+/* Gallery sections */
+.gnav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 34px}
+.gnav a{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border:1px solid var(--line);border-radius:999px;color:var(--ink);font-size:.86rem;text-decoration:none!important;background:rgba(255,255,255,.02);transition:border-color .2s,color .2s,background .2s}
+.gnav a:hover{border-color:var(--gold);color:var(--gold2);background:rgba(217,182,107,.08)}
+.gnav small{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.gsec{scroll-margin-top:90px;padding:6px 0 46px}
+.gsec+.gsec{padding-top:30px}
+.gsec-h{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:6px 22px;margin:0 0 20px}
+.gsec-h h2{margin:0;font-size:clamp(1.6rem,2.6vw,2.2rem)}
+.gsec-h p{margin:0}
+.gsec-n{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);white-space:nowrap}
+@media (max-width:760px){.gsec-h{grid-template-columns:1fr}.gsec-n{order:-1}.gnav{gap:6px}.gnav a{padding:6px 12px;font-size:.8rem}}
+#explore,#rays,#tandelbrot-explorer{scroll-margin-top:80px}
