@@ -586,3 +586,18 @@ p .katex,li .katex{line-height:1.2}
 .rp-src{font-size:.85rem;margin-top:14px}
 [data-play].on{border-color:var(--gold);color:var(--gold2)}
 @media (max-width:900px){.rp-grid{grid-template-columns:1fr}.rp-stage{height:72vw;min-height:280px}.rp-side{border-left:0;border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:150px 1fr;align-items:start}.rp-d{grid-row:span 3}.rp-th{text-align:left}}
+
+/* ===== v42: secant pair, Know more links, note sub-headings ===== */
+.vsubhead{margin:80px 0 26px;max-width:780px}
+.vsubhead h3{font-size:1.8rem;margin:0 0 8px}
+.vsubhead .muted{margin:0}
+.vpair{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.vpair .vt{font-size:1.45rem}
+.vpair .vdesc{font-size:.95rem;color:#d4d7df}
+html[data-theme=light] .vpair .vdesc{color:#3b352b}
+@media (max-width:860px){.vpair{grid-template-columns:1fr;gap:50px}.vsubhead{margin-top:60px}}
+.vmore{color:var(--gold2);white-space:nowrap;font-weight:500;text-decoration:none;border-bottom:1px solid rgba(217,182,107,.45)}
+.vmore:hover{border-color:var(--gold2)}
+html[data-theme=light] .vmore{color:#7a5a12;border-color:rgba(122,90,18,.45)}
+.note h3{font-size:1.45rem;margin:34px 0 10px}
+.vpair .vdesc{order:2}.vpair .vacts{order:3;margin-top:12px}
