@@ -31,3 +31,15 @@
 .hp-lab span.z button{font:inherit;font-size:.8rem;color:#e8e3d4;background:rgba(217,182,107,.08);border:1px solid rgba(217,182,107,.3);border-radius:8px;padding:1px 9px;margin-left:4px;cursor:pointer}
 .rl canvas{width:100%;aspect-ratio:16/9;display:block;border-radius:10px;cursor:grab;touch-action:pan-y;background:#070b18}
 @media(max-width:700px){.hp-two{grid-template-columns:1fr}.lab3{padding:8px}}
+.livefig .lf-bits{font-size:.84rem;color:#b9b3a3;padding:2px 4px 4px;font-variant-numeric:tabular-nums}
+.livefig .lf-bits .d{display:inline-block;width:.85em;text-align:center;font-style:normal;font-weight:600;border-radius:3px}
+.livefig .lf-bits .d.g{color:#f0c46a}.livefig .lf-bits .d.b{color:#6ea8f0}
+.livefig .lf-bits .d.now{background:rgba(255,255,255,.18);color:#fff}.livefig .lf-bits .d.later{opacity:.55}
+.livefig .lf-cap b{color:#e8e3d4;font-weight:600}
+/* light theme: the live figures and labs stay dark windows */
+html[data-theme=light] .livefig,html[data-theme=light] .lab3{
+  --bg:#070b18; --bg2:#0d1328; --card:#111a33; --line:rgba(255,255,255,.09);
+  --ink:#ece8dd; --muted:#9aa3b8; --gold:#d9b66b; --gold2:#f1d9a0;
+  color:#e8e3d4; background:#0a0f20; border-color:rgba(160,122,44,.45); box-shadow:0 24px 60px -30px rgba(40,25,5,.55)}
+html[data-theme=light] .note .livefig p,html[data-theme=light] .livefig .lf-cap,html[data-theme=light] .lab3 .lc,html[data-theme=light] .lab3 p{color:#b9b3a3}
+html[data-theme=light] .livefig .lf-read,html[data-theme=light] .lab3 .lr{color:#e8e3d4}
