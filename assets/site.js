@@ -45,7 +45,7 @@ const GOATCOUNTER = "sayantan-math";
   // fade-in on scroll
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { threshold: 0.12 }) : null;
+  }, { threshold: 0, rootMargin: "0px 0px -10% 0px" }) : null;
   document.querySelectorAll(".reveal").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
 
   // background video: the self-hosted Tandelbrot loop. It must always play: no reduced-motion / data-saver opt-out,
@@ -175,6 +175,7 @@ const GOATCOUNTER = "sayantan-math";
     var ph = document.querySelector(".phead"), cv = ph && ph.querySelector(".pjulia");
     if (!cv) return;
     var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
+    if (location.pathname.indexOf("/notes/") === 0) page = "notes";
     var TAU = 2 * Math.PI, PI = Math.PI;
     // fam: 0 λe^z, 1 λ sin z, 4 Newton sin z, 5 Chebyshev sin z, 6 Schroeder sin z, 8 z²+λ/z³, 9 z^d+c, 10 relaxed Newton z³−1
     // view(t) = [centre x, centre y, half-height, rotation]; p(t) = parameters. t runs once round every 40 s.
