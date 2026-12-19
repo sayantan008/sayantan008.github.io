@@ -698,3 +698,7 @@ html[data-theme=light] .toc a.cur{color:#7a5a12}
 .notenav .nn-all{align-self:center;padding:8px 18px;border:1px solid var(--line);border-radius:999px;font-family:Inter,system-ui,sans-serif;font-size:.86rem}
 @media (max-width:860px){.notepage .toc{order:2}.notepage .notebody{order:1}.notenav{grid-template-columns:1fr 1fr}.notenav .nn-all{grid-column:1/-1;grid-row:2;justify-self:center}}
 .nph h1{font-size:clamp(2rem,4.2vw,3.3rem);line-height:1.1;text-wrap:balance}
+/* v60: every video in the alternating rows the same size (rev rows used to put the video in the narrow column) */
+.vcard.vrow{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.vcard.vrow.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+@media (max-width:860px){.vcard.vrow,.vcard.vrow.rev{grid-template-columns:1fr}}
