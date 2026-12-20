@@ -5,6 +5,7 @@
   var lo = V.querySelector(".gv-lo"), hi = V.querySelector(".gv-hi"), T = V.querySelector(".gv-t"), F = V.querySelector(".gv-f"),
       N = V.querySelector(".gv-n"), K = V.querySelector(".gv-k"), DL = V.querySelector(".gv-dl"), stage = V.querySelector(".gv-stage");
   var cur = 0, opener = null, n = items.length;
+  var VID = document.createElement("a"); VID.className = "gv-dl gv-vid"; VID.hidden = true; DL.parentNode.insertBefore(VID, DL.nextSibling);   // link to the picture's video
   function show(i, dir) {
     if (typeof closeFrame === "function" && job) closeFrame(); cur = (i + n) % n; var a = items[cur];
     lo.src = a.querySelector("img").src; hi.classList.remove("ok"); hi.removeAttribute("src");
@@ -12,13 +13,18 @@
     hi.alt = a.querySelector("img").alt;
     K.textContent = (cur + 1) + " / " + n; T.textContent = a.dataset.t; F.textContent = a.dataset.f; N.textContent = a.dataset.n;
     if (window.renderMathInElement) renderMathInElement(V.querySelector(".gv-cap"), { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false });
+    if (a.dataset.v) { VID.href = a.dataset.v; VID.textContent = a.dataset.vl || "Watch the video ▶"; VID.hidden = false; } else VID.hidden = true;
+    var num = src.replace(/^.*\/(g\d+)\.webp$/, "$1"); try { history.replaceState(null, "", "#" + num); } catch (e) {}
     DL.href = src; DL.setAttribute("download", "fractal-" + (cur + 1) + "-" + a.dataset.t.replace(/\$/g, "").replace(/\\([a-z]+)/g, "$1").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".webp");
     stage.classList.remove("in-l", "in-r"); void stage.offsetWidth; if (dir) stage.classList.add(dir > 0 ? "in-r" : "in-l");
     var nx = new Image(); nx.src = items[(cur + 1) % n].getAttribute("href");   // warm the next one
   }
   function open(i) { opener = document.activeElement; V.hidden = false; document.documentElement.classList.add("gv-open"); show(i, 0); V.querySelector(".gv-x").focus(); }
-  function close() { closeFrame(); menu.hidden = true; V.hidden = true; document.documentElement.classList.remove("gv-open"); if (opener) opener.focus(); }
+  function close() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} closeFrame(); menu.hidden = true; V.hidden = true; document.documentElement.classList.remove("gv-open"); if (opener) opener.focus(); }
   items.forEach(function (a, i) { a.addEventListener("click", function (e) { e.preventDefault(); open(i); }); });
+  // gallery.html#g106 opens the viewer on that picture (links from the video cards)
+  function fromHash() { var m = /^#(g\d+)$/.exec(location.hash); if (!m) return; for (var i = 0; i < n; i++) if (items[i].getAttribute("href") === "/assets/gallery/" + m[1] + ".webp") { if (V.hidden) { items[i].scrollIntoView({ block: "center" }); open(i); } else show(i, 0); return; } }
+  window.addEventListener("hashchange", fromHash); fromHash();
   V.querySelector(".gv-x").addEventListener("click", close);
   V.querySelector(".gv-prev").addEventListener("click", function () { show(cur - 1, -1); });
   V.querySelector(".gv-next").addEventListener("click", function () { show(cur + 1, 1); });

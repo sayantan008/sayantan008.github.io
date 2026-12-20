@@ -64,7 +64,7 @@
   var VS = "attribute vec3 p;attribute vec3 n;attribute vec3 c;attribute float s;uniform mat4 M;varying vec3 vn;varying vec3 vc;varying float vs;varying vec3 vp;" +
     "void main(){vn=n;vc=c;vs=s;vp=p;gl_Position=M*vec4(p,1.);}"
   var FS = (DER ? "#extension GL_OES_standard_derivatives : enable\n" : "") +
-    "precision highp float;varying vec3 vn;varying vec3 vc;varying float vs;varying vec3 vp;uniform vec3 E;uniform float HT;" +
+    "precision highp float;varying vec3 vn;varying vec3 vc;varying float vs;varying vec3 vp;uniform vec3 E;uniform float HT;uniform float FK;" +
     "void main(){vec3 N=normalize(vn);vec3 V=normalize(E-vp);" +
     "vec3 l1=normalize(vec3(-.45,.8,.4));vec3 l2=normalize(vec3(.6,.35,-.7));" +
     "float d=max(dot(N,l1),0.),d2=max(dot(N,l2),0.);" +
@@ -73,14 +73,14 @@
     /* one thin contour per Newton step: the n-th line encloses the points that need at most n steps */
     (DER ? "float f=abs(fract(vs+.5)-.5)/max(fwidth(vs),1e-4);float line=1.-smoothstep(.4,1.4,f);col=mix(col,col*.35+vec3(.06,.05,.03),line*.55*(1.-smoothstep(10.,15.,vs)));" : "") +
     "float glow=smoothstep(.86,1.,vp.y/HT);col+=vec3(1.,.8,.45)*glow*.35;" +
-    "float fog=smoothstep(2.2,6.5,length(E-vp));col=mix(col,vec3(.03,.045,.1),fog*.85);" +
+    "float fog=smoothstep(2.6*FK,7.5*FK,length(E-vp));col=mix(col,vec3(.03,.045,.1),fog*.85);" +
     "gl_FragColor=vec4(col,1.);}"
   function sh(t, src) { var o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && window.console) console.warn(gl.getShaderInfoLog(o)); return o }
   var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr)
   function attr(name, b, k) { var a = gl.getAttribLocation(pr, name); if (a < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, k, gl.FLOAT, false, 0, 0) }
   attr("p", buf(pos, gl.ARRAY_BUFFER), 3); attr("n", buf(nor, gl.ARRAY_BUFFER), 3); attr("c", buf(col, gl.ARRAY_BUFFER), 3); attr("s", buf(stp, gl.ARRAY_BUFFER), 1)
   buf(idx, gl.ELEMENT_ARRAY_BUFFER)
-  var uM = gl.getUniformLocation(pr, "M"), uE = gl.getUniformLocation(pr, "E"), uHT = gl.getUniformLocation(pr, "HT")
+  var uM = gl.getUniformLocation(pr, "M"), uE = gl.getUniformLocation(pr, "E"), uHT = gl.getUniformLocation(pr, "HT"), uFK = gl.getUniformLocation(pr, "FK")
   gl.uniform1f(uHT, HM * HZ)
 
   /* overlay: labels for roots and walls, the hovered orbit, a readout */
@@ -129,15 +129,17 @@
     if (cv.width !== Math.round(W * D) || cv.height !== Math.round(Hh * D)) { cv.width = Math.round(W * D); cv.height = Math.round(Hh * D) }
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST)
     var asp = cv.width / cv.height, f = 1 / Math.tan(0.42), nr = 0.05, fr = 40
+    /* stand a little further back, and further still on tall (phone) screens, so the whole landscape fits */
+    var Kf = Math.pow(Math.max(1, 1.78 / asp), 0.9), De = dist * 1.15 * Kf, Te = TY * Kf
     var P = new Float32Array([f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (fr + nr) / (nr - fr), -1, 0, 0, 2 * fr * nr / (nr - fr), 0])
     var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch)
     var Ry = new Float32Array([cy, 0, -sy, 0, 0, 1, 0, 0, sy, 0, cy, 0, 0, 0, 0, 1]), Rx = new Float32Array([1, 0, 0, 0, 0, cp, sp, 0, 0, -sp, cp, 0, 0, 0, 0, 1])
-    var T = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -TY, -dist, 1])
+    var T = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, -Te, -De, 1])
     M = mul(P, mul(T, mul(Rx, Ry)))
     /* eye position in world coordinates: undo the rotations applied to (0, TY, dist) */
-    var ey = TY, ez = dist, y1 = cp * ey + sp * ez, z1 = -sp * ey + cp * ez
+    var ey = Te, ez = De, y1 = cp * ey + sp * ez, z1 = -sp * ey + cp * ez
     EYE = [sy * z1, y1, cy * z1]; gl.uniform3f(uE, EYE[0], EYE[1], EYE[2])
-    gl.uniformMatrix4fv(uM, false, M); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0)
+    gl.uniform1f(uFK, De / 3.45); gl.uniformMatrix4fv(uM, false, M); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_INT, 0)
     labs.forEach(function (l) { var h = hAt(l[1], l[2]), wy = (h < 0 ? 0 : h) * HZ + 0.03, p = proj(l[1] * SC, wy, -l[2] * SC); if (!p || hidden(l[1] * SC, wy, -l[2] * SC) || p[0] < 0 || p[0] > W || p[1] < 0 || p[1] > Hh) { l[0].style.display = "none"; return } l[0].style.display = ""; l[0].style.left = p[0] + "px"; l[0].style.top = p[1] + "px" })
     drawOrbit()
   }
