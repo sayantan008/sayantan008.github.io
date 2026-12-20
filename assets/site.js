@@ -302,3 +302,24 @@ const GOATCOUNTER = "sayantan-math";
     });
   });
 })();
+
+// Keep a comma, full stop or bracket on the same line as a short formula before it
+(function () {
+  function glue() {
+    var ks = document.querySelectorAll(".katex");
+    for (var i = 0; i < ks.length; i++) {
+      var k = ks[i]; if (k.closest(".katex-display") || k.closest(".mglue")) continue;
+      var w = k, p = k.parentElement;
+      if (!k.nextSibling && p && p.tagName === "SPAN" && p.children.length === 1 && !p.className) w = p;
+      var n = w.nextSibling;
+      if (!n || n.nodeType !== 3) continue;
+      var m = /^[,.;:)!?\u2019\u201d]+/.exec(n.nodeValue); if (!m) continue;
+      var wd = k.getBoundingClientRect().width, an = k.querySelector("annotation");
+      if (wd > 200 || (!wd && an && an.textContent.length > 24)) continue; // long formulas may still break inside
+      var s = document.createElement("span"); s.className = "mglue"; s.style.whiteSpace = "nowrap";
+      w.parentNode.insertBefore(s, w); s.appendChild(w); s.appendChild(document.createTextNode(m[0]));
+      n.nodeValue = n.nodeValue.slice(m[0].length);
+    }
+  }
+  if (document.readyState === "complete") glue(); else window.addEventListener("load", glue);
+})();

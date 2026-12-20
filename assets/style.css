@@ -702,3 +702,8 @@ html[data-theme=light] .toc a.cur{color:#7a5a12}
 .vcard.vrow{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 .vcard.vrow.rev{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 @media (max-width:860px){.vcard.vrow,.vcard.vrow.rev{grid-template-columns:1fr}}
+
+/* v64: small phones (<=400px): keep the menu button on screen */
+@media (max-width:400px){.nav .wrap{gap:12px;padding:0 16px}.brand{font-size:1.12rem}.themebtn{width:40px;height:40px}}
+/* v64: display maths a touch smaller on phones so most formulas fit */
+@media (max-width:480px){.katex-display>.katex{font-size:1em}}
