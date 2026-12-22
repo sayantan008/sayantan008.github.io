@@ -156,8 +156,48 @@ const GOATCOUNTER = "sayantan-math";
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", lite ? "#f6f1e6" : "#070b18");
   }
   setThemeUI();
+
+  // ---------- guard: a dark-mode tool repainting the light theme ----------
+  // Extensions such as Dark Reader or Noir rewrite a light page's colours: the paper turns brown, gradient text goes
+  // dark. The site has a dark theme of its own, so when that happens we show it instead, for this tab only; the saved
+  // choice is kept. Nothing here runs unless the computed colours differ from the ones in style.css.
+  function repainted() {
+    if (root.dataset.theme !== "light" || !document.body) return false;
+    if (window.matchMedia && window.matchMedia("(forced-colors: active)").matches) return false;
+    var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(getComputedStyle(document.body).backgroundColor);
+    return !m || Math.abs(m[1] - 246) > 8 || Math.abs(m[2] - 241) > 8 || Math.abs(m[3] - 230) > 8;   // --bg is #f6f1e6
+  }
+  function fixName() {   // the hero name is gradient text; if a tool darkened the gradient, use a solid colour
+    var h = document.querySelector(".hero h1"); if (!h || h.dataset.solid) return;
+    var cs = getComputedStyle(h), bi = cs.backgroundImage || "";
+    if (bi.indexOf("244, 239, 226") < 0 && bi.indexOf("f4efe2") < 0 && /rgba\(\d+, \d+, \d+, 0\)|transparent/.test(cs.color)) {
+      h.dataset.solid = "1"; h.style.setProperty("background", "none", "important"); h.style.setProperty("color", "#f4efe2", "important");
+      h.style.setProperty("-webkit-text-fill-color", "#f4efe2", "important");
+    }
+  }
+  function rcNote() {
+    var n = document.createElement("div"); n.setAttribute("role", "status");
+    n.textContent = "A dark-mode extension is repainting this page, so the site is showing its own dark theme.";
+    n.style.cssText = "position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:9999;max-width:min(92vw,560px);padding:12px 18px;border-radius:12px;background:#111a33;color:#ece8dd;border:1px solid rgba(217,182,107,.45);font:500 .9rem/1.45 Inter,system-ui,sans-serif;box-shadow:0 18px 50px -18px rgba(0,0,0,.7);transition:opacity .5s";
+    document.body.appendChild(n); setTimeout(function () { n.style.opacity = "0"; }, 6500); setTimeout(function () { n.remove(); }, 7200);
+  }
+  function guard() {
+    if (repainted()) {
+      root.dataset.theme = "dark"; root.dataset.rc = "1"; setThemeUI();
+      try { sessionStorage.setItem("rc", "1"); } catch (e) {}
+      if (wantNote) { wantNote = false; rcNote(); }
+    }
+    fixName();
+  }
+  var wantNote = false;
+  guard(); [250, 800, 2000, 5000].forEach(function (t) { setTimeout(guard, t); }); window.addEventListener("load", guard);
+
   if (tb) tb.addEventListener("click", function () {
     var next = root.dataset.theme === "light" ? "dark" : "light";
+    if (next === "light") {   // try the light theme again; if it is still being repainted, come back and say why
+      delete root.dataset.rc; try { sessionStorage.removeItem("rc"); } catch (e) {}
+      wantNote = true; setTimeout(guard, 900); setTimeout(function () { guard(); wantNote = false; }, 2500);
+    }
     var flip = function () { root.dataset.theme = next; setThemeUI(); try { localStorage.setItem("theme", next); } catch (e) {} };
     if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // ink-drop reveal: the new theme spreads out in a circle from the button

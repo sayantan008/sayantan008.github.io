@@ -707,3 +707,14 @@ html[data-theme=light] .toc a.cur{color:#7a5a12}
 @media (max-width:400px){.nav .wrap{gap:12px;padding:0 16px}.brand{font-size:1.12rem}.themebtn{width:40px;height:40px}}
 /* v64: display maths a touch smaller on phones so most formulas fit */
 @media (max-width:480px){.katex-display>.katex{font-size:1em}}
+
+/* ===== v73: title picture runs evenly across the whole band (no blank left side) ===== */
+.phead.live .pjulia{-webkit-mask-image:none;mask-image:none}
+.phead.live::after{background:linear-gradient(0deg,var(--bg),rgba(7,11,24,.4) 45%,rgba(7,11,24,.4))}
+html[data-theme=light] .phead.live::after{background:linear-gradient(0deg,var(--bg),rgba(246,241,230,.4) 45%,rgba(246,241,230,.4))}
+.phead.live h1{text-shadow:0 2px 20px rgba(4,7,16,.95),0 0 4px rgba(4,7,16,.75)}
+.phead.live p,.phead.live .kicker{text-shadow:0 1px 12px rgba(4,7,16,.95),0 0 3px rgba(4,7,16,.9)}
+.phead.live p{color:#d3d8e4}
+html[data-theme=light] .phead.live h1{text-shadow:0 2px 20px rgba(246,241,230,.95),0 0 4px rgba(246,241,230,.8)}
+html[data-theme=light] .phead.live p,html[data-theme=light] .phead.live .kicker{text-shadow:0 1px 12px rgba(246,241,230,.95),0 0 3px rgba(246,241,230,.9)}
+html[data-theme=light] .phead.live p{color:#3b352b}
