@@ -1,0 +1,276 @@
+/* Root-finding lab (v76): seventeen root-finding methods, once as a WebGL2 shader (pictures) and once in plain
+   JavaScript double precision (statistics). Used by compare.js. Everything is kept inside RootLab. */
+var RootLab = (function () {
+// Shared engine: seventeen root-finding methods, once as a WebGL2 shader (pictures)
+// and once in plain JavaScript double precision (orbits, statistics).
+// Every method is written with u = f/f', L = f f''/f'^2 and ratios such as a = f(y)/f(z), so nothing overflows.
+"use strict";
+const PI = Math.PI;
+
+// ord: order for a general f; os: order for sin z, where f'' = 0 at the roots; ev: evaluations per step
+const METHODS = [
+  { n: "Newton", ord: 2, os: 3, ev: 2, tex: "z - \\frac{f}{f'}" },
+  { n: "Chebyshev", ord: 3, os: 3, ev: 3, tex: "z - \\left(1 + \\tfrac{L}{2}\\right)\\frac{f}{f'}" },
+  { n: "Schröder", ord: 2, os: 3, ev: 3, tex: "z - \\frac{1}{1 - L}\\,\\frac{f}{f'}" },
+  { n: "Halley", ord: 3, os: 3, ev: 3, tex: "z - \\frac{2}{2 - L}\\,\\frac{f}{f'}" },
+  { n: "Super-Halley", ord: 3, os: 3, ev: 3, tex: "z - \\left(1 + \\frac{L}{2(1-L)}\\right)\\frac{f}{f'}" },
+  { n: "Steffensen", ord: 2, os: 3, ev: 2, tex: "z - \\frac{f(z)^2}{f(z + f(z)) - f(z)}" },
+  { n: "Laguerre", ord: 3, os: 1, ev: 3, tex: "z - \\frac{n f}{f' \\pm \\sqrt{(n-1)^2 f'^2 - n(n-1) f f''}}" },
+  { n: "Potra–Pták", ord: 3, os: 5, ev: 3, tex: "z - \\frac{f(z) + f(y)}{f'(z)}" },
+  { n: "Weerakoon–Fernando", ord: 3, os: 3, ev: 3, tex: "z - \\frac{2 f(z)}{f'(z) + f'(y)}" },
+  { n: "Simpson–Newton", ord: 3, os: 5, ev: 4, tex: "z - \\frac{6 f(z)}{f'(z) + 4 f'(\\frac{z+y}{2}) + f'(y)}" },
+  { n: "Ostrowski", ord: 4, os: 5, ev: 3, tex: "y - \\frac{f(y)}{f'(z)}\\cdot\\frac{f(z)}{f(z) - 2f(y)}" },
+  { n: "King (β = 3)", ord: 4, os: 5, ev: 3, tex: "y - \\frac{f(y)}{f'(z)}\\cdot\\frac{f(z) + 3f(y)}{f(z) + f(y)}" },
+  { n: "Jarratt", ord: 4, os: 5, ev: 3, tex: "z - \\frac12\\cdot\\frac{3f'(y) + f'(z)}{3f'(y) - f'(z)}\\cdot\\frac{f(z)}{f'(z)}" },
+  { n: "Neta (α = −½)", ord: 6, os: 7, ev: 4, tex: "w - \\frac{f(w)}{f'(z)}\\cdot\\frac{f(z) - f(y)}{f(z) - 3f(y)}", pre: ["w = y - \\frac{f(y)}{f'(z)}\\cdot\\frac{f(z) - \\frac12 f(y)}{f(z) - \\frac52 f(y)}"] },
+  { n: "Kung–Traub", ord: 8, os: 11, ev: 4, pre: ["w = y - \\frac{f(z)^2 f(y)}{f'(z)\\,(f(z)-f(y))^2}"], tex: "w - \\frac{f(z)^2 f(y) f(w)}{f'(z)\\,(f(z)-f(y))^2}\\\\[4pt]&\\qquad\\cdot\\frac{f(z)^2 + f(y)\\,(f(y)-f(w))}{(f(z)-f(w))^2\\,(f(y)-f(w))}" },
+  { n: "Secant", ord: 1.618, os: 2, ev: 1, tex: "z_n - f(z_n)\\,\\frac{z_n - z_{n-1}}{f(z_n) - f(z_{n-1})}" },
+  { n: "Abbasbandy", ord: 3, os: 3, ev: 3, tex: "z - \\left(1 + \\tfrac{L}{2} + \\tfrac{L^2}{2}\\right)\\frac{f}{f'}" },
+];
+
+const C = (r, i = 0) => [r, i];
+const cube = (r, a = 0) => [0, 1, 2].map(k => { const t = (a + 2 * PI * k) / 3; return [r * Math.cos(t), r * Math.sin(t)]; });
+const g = (Math.sqrt(5) - 1) / 2;
+const FUNCS = [
+  { id: "sin", n: "sin z", sin: true, c: [PI / 2, 0], w: 3.2 },
+  { id: "z3", n: "z³ − 1", r: cube(1), c: [0, 0], w: 4 },
+  { id: "z4", n: "z⁴ − 1", r: [[1, 0], [0, 1], [-1, 0], [0, -1]], c: [0, 0], w: 4 },
+  { id: "trap", n: "z³ − 2z + 2", r: [[-1.7692923542386314, 0], [0.8846461771193157, 0.5897428050222055], [0.8846461771193157, -0.5897428050222055]], c: [0, 0], w: 4.4 },
+  { id: "z6", n: "z⁶ + z³ − 1", r: [...cube(Math.cbrt(g)), ...cube(Math.cbrt(1 / g), PI)], c: [0, 0], w: 4 },
+  { id: "drag", n: "Drag the roots", r: [[-1, 0.35], [0.9, 0.8], [0.35, -0.95]], c: [0, 0], w: 4.4, drag: true },
+];
+
+// colour = a + b cos(2 pi (t + d)), the same recipe as the videos
+const PALS = [
+  { n: "Cobalt and apricot", a: [.60, .55, .55], b: [.38, .32, .40], c: [1, 1, 1], d: [.55, .65, .85] },
+  { n: "Ember and ice", a: [.56, .50, .52], b: [.38, .34, .36], c: [1, 1, 1], d: [.05, .20, .45] },
+  { n: "Nebula", a: [.58, .50, .65], b: [.38, .35, .32], c: [1, .9, .8], d: [.70, .15, .35] },
+  { n: "Aqua and gold", a: [.58, .56, .52], b: [.38, .34, .32], c: [1, 1, 1], d: [.45, .25, .10] },
+  { n: "Aurora", a: [.56, .55, .55], b: [.42, .40, .40], c: [1, 1, 1], d: [0, .10, .20] },
+  { n: "Teal and magenta", a: [.50, .45, .55], b: [.45, .45, .45], c: [1, 1, 1], d: [.60, .25, .15] },
+  { n: "Glacier", a: [.55, .58, .62], b: [.35, .33, .30], c: [1, 1, 1], d: [.50, .30, .15] },
+  { n: "Copper and sky", a: [.55, .50, .48], b: [.40, .35, .38], c: [1, 1, 1], d: [0, .15, .30] },
+];
+
+/* ---------- double precision ---------- */
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]], sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], sc = (a, s) => [a[0] * s, a[1] * s];
+const div = (a, b) => { const m = Math.max(Math.abs(b[0]), Math.abs(b[1])) || 1e-300, x = b[0] / m, y = b[1] / m, d = (x * x + y * y) * m; return [(a[0] * x + a[1] * y) / d, (a[1] * x - a[0] * y) / d]; };
+const abs = a => Math.hypot(a[0], a[1]), one = [1, 0];
+const csqrt = a => { const m = abs(a), r = Math.sqrt((m + Math.abs(a[0])) / 2) || 0; if (!r) return [0, 0]; const s = a[1] / (2 * r); return a[0] >= 0 ? [r, s] : [Math.abs(s), a[1] < 0 ? -r : r]; };
+function evalF(F, z) {
+  if (F.sin) {
+    const y = Math.max(-300, Math.min(300, z[1])), ch = Math.cosh(y), sh = Math.sinh(y), s = Math.sin(z[0]), c = Math.cos(z[0]);
+    const f = [s * ch, c * sh]; return [f, [c * ch, -s * sh], [-f[0], -f[1]]];
+  }
+  const m = abs(z); if (m > 1e40) z = sc(z, 1e40 / m);
+  let p = [1, 0], d = [0, 0], s = [0, 0];
+  for (const r of F.r) { const t = sub(z, r); s = add(mul(s, t), sc(d, 2)); d = add(mul(d, t), p); p = mul(p, t); }
+  return [p, d, s];
+}
+const cap = a => { const m = abs(a); return m > 1e100 ? sc(a, 1e100 / m) : a; };
+function stepJS(m, F, z, prev) {
+  const [f, f1, f2] = evalF(F, z);
+  if (m === 15) { // f(z) - f(p) written without subtracting nearly equal numbers
+    if (F.sin) { const h = sc(sub(z, prev), .5); return sub(z, mul(f, div(h, mul(evalF(F, sc(add(z, prev), .5))[1], evalF(F, h)[0])))); }
+    let dd = [0, 0], pre = [1, 0]; const suf = [[1, 0]]; for (let i = F.r.length - 1; i >= 0; i--) suf.unshift(mul(suf[0], sub(prev, F.r[i])));
+    F.r.forEach((q, i) => { dd = add(dd, mul(pre, suf[i + 1])); pre = mul(pre, sub(z, q)); }); return sub(z, div(f, dd));
+  }
+  if (m === 5) {
+    if (F.sin) { const h = sc(f, .5), q = add(z, h); return sub(z, div(mul(f, f), sc(mul(evalF(F, q)[1], evalF(F, h)[0]), 2))); }
+    return sub(z, mul(f, div(f, sub(evalF(F, add(z, f))[0], f))));
+  }
+  const u = div(f, f1), L = mul(u, div(f2, f1));
+  if (m === 0) return sub(z, u);
+  if (m === 1) return sub(z, mul(u, add(one, sc(L, .5))));
+  if (m === 16) return sub(z, mul(u, add(one, sc(mul(L, add(one, L)), .5))));
+  if (m === 2) return sub(z, div(u, sub(one, L)));
+  if (m === 3) return sub(z, div(u, sub(one, sc(L, .5))));
+  if (m === 4) return sub(z, F.sin ? sc(add(u, mul(f, f1)), .5) : mul(u, add(one, div(L, sc(sub(one, L), 2)))));
+  if (m === 6) {
+    const n = F.sin ? .7 : F.r.length, r = csqrt(sub([(n - 1) * (n - 1), 0], sc(L, n * (n - 1))));
+    const p = add(one, r), q = sub(one, r); return sub(z, div(sc(u, n), abs(p) > abs(q) ? p : q));
+  }
+  const y = sub(z, sc(u, m === 12 ? 2 / 3 : 1)), Y = evalF(F, y);
+  if (m === 8) return sub(z, div(sc(u, 2), add(one, cap(div(Y[1], f1)))));
+  if (m === 9) return sub(z, div(sc(u, 6), add(one, add(cap(div(Y[1], f1)), sc(cap(div(evalF(F, sc(add(z, y), .5))[1], f1)), 4)))));
+  if (m === 12) { const c = sc(cap(div(Y[1], f1)), 3); return sub(z, sc(mul(u, div(add(c, one), sub(c, one))), .5)); }
+  const a = cap(div(Y[0], f)), ua = mul(u, a);
+  if (m === 7) return sub(y, ua);
+  if (m === 10) return sub(y, div(ua, sub(one, sc(a, 2))));
+  if (m === 11) return sub(y, mul(ua, div(add(one, sc(a, 3)), add(one, a))));
+  if (m === 13) {
+    const w = sub(y, mul(ua, div(sub(one, sc(a, .5)), sub(one, sc(a, 2.5))))), b = cap(div(evalF(F, w)[0], f));
+    return sub(w, mul(mul(u, b), div(sub(one, a), sub(one, sc(a, 3)))));
+  }
+  const q = sub(one, a), A = div(div(a, q), q), w = sub(y, mul(u, A)), b = cap(div(evalF(F, w)[0], f)), p = sub(one, b), B = div(div(b, p), p);
+  return sub(w, mul(mul(u, A), mul(B, div(add(one, mul(a, sub(a, b))), sub(a, b)))));
+}
+// far above or below the real axis most methods for sin z move by a fixed amount D towards the axis
+const WALK = METHODS.map((_, m) => [2, 4, 5, 15].includes(m) ? 0 : (() => { return 16 - stepJS(m, FUNCS[0], [.3, 16])[1]; })());
+const rootOf = (F, z) => {
+  if (F.sin) { const k = Math.round(z[0] / PI); return [k, Math.hypot(z[0] - k * PI, z[1])]; }
+  let b = 0, d = 1e9; F.r.forEach((r, i) => { const e = abs(sub(z, r)); if (e < d) { d = e; b = i; } }); return [b, d];
+};
+// One orbit, with the same rules as the pictures. For sin z, a point more than 12 from the real axis is moved by
+// whole far-field steps (each is a shift by D up to an error of order e^-24); methods with no such shift stop at 18.
+function orbitJS(m, F, z0, max = 200, eps = 1e-3) {
+  let z = z0, prev = [z0[0] + .1, z0[1]], steps = 0; const pts = [z0], D = F.sin ? WALK[m] : 0, far = F.sin && m === 16 ? 1e12 : 1e6; // Abbasbandy: every thrown point of sin z walks back
+  for (let i = 0; i < max; i++) {
+    const [k, d] = rootOf(F, z); if (d < eps) return { pts, root: k, steps };
+    if (F.sin && Math.abs(z[1]) > 12) {
+      if (D) { const j = Math.floor((Math.abs(z[1]) - 11) / D) + 1; z = [z[0], z[1] - Math.sign(z[1]) * j * D]; steps += j; pts.push(z); continue; }
+      if (Math.abs(z[1]) > 18) return { pts, root: null, steps, why: "far" };
+    }
+    const nz = stepJS(m, F, z, prev); prev = z; steps++;
+    if (!(abs(nz) < far)) return { pts, root: null, steps, why: "thrown" };
+    z = nz; pts.push(z);
+  }
+  return { pts, root: null, steps, why: "lost" };
+}
+// error e -> K e^p near a root: log(K)/(p-1), which makes the smooth step count continuous
+function errK(m, F, k) {
+  const p = F.sin ? METHODS[m].os : METHODS[m].ord; if (p === 1 || m === 15) return 0;
+  const r = F.sin ? [0, 0] : F.r[k], e = .03; let s = 0;
+  for (let j = 0; j < 4; j++) { const t = .4 + j * PI / 2, d = abs(sub(stepJS(m, F, [r[0] + e * Math.cos(t), r[1] + e * Math.sin(t)]), r)); s += Math.log(Math.max(d, 1e-300)) - p * Math.log(e); }
+  return Math.max(-3, Math.min(3, s / 4 / (p - 1)));
+}
+const rootName = (F, k) => F.sin ? (k === 0 ? "0" : (k === 1 ? "" : k === -1 ? "−" : String(k).replace("-", "−")) + "π") : fmt(F.r[k]);
+const fmt = (z, n = 3) => { const s = x => (Math.abs(x) < .5 * 10 ** -n ? 0 : x).toFixed(n).replace("-", "−"), i = s(Math.abs(z[1])); return Number(i) === 0 ? s(z[0]) : `${s(z[0])} ${z[1] < 0 ? "−" : "+"} ${i}i`; };
+
+/* ---------- shader ---------- */
+const FS = `#version 300 es
+precision highp float; precision highp int; out vec4 O;
+uniform vec2 ctr,off,full; uniform float wid,split,D[2],lord[2]; uniform int mode,met[2],aa,sinf,deg,N,raw; uniform vec2 rt[6]; uniform float lk[12]; uniform vec3 pa,pb,pc,pd;
+const float PI=3.14159265359; const vec2 I=vec2(1.,0.);
+vec2 mul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}
+vec2 dv(vec2 a,vec2 b){float m=max(abs(b.x),abs(b.y))+1e-30;b/=m;a/=m;return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/dot(b,b);}
+vec2 csq(vec2 a){float m=length(a),r=sqrt(.5*(m+abs(a.x)));if(r==0.)return vec2(0.);float s=a.y/(2.*r);return a.x>=0.?vec2(r,s):vec2(abs(s),a.y<0.?-r:r);}
+vec2 cap(vec2 a){a=clamp(a,-1e30,1e30);float m=max(abs(a.x),abs(a.y));return m>1e8?a*(1e8/m):a;}
+void F(vec2 z,out vec2 f,out vec2 g,out vec2 h){
+ if(sinf==1){float y=clamp(z.y,-40.,40.),c=cosh(y),s=abs(y)<.1?y*(1.+y*y/6.):sinh(y);float sx=sin(z.x),cx=cos(z.x);f=vec2(sx*c,cx*s);g=vec2(cx*c,-sx*s);h=-f;return;}
+ float m=max(abs(z.x),abs(z.y));if(m>1e6)z*=1e6/m;vec2 p=I,d=vec2(0.),s=vec2(0.);
+ for(int i=0;i<deg;i++){vec2 t=z-rt[i];s=mul(s,t)+2.*d;d=mul(d,t)+p;p=mul(p,t);}f=p;g=d;h=s;}
+vec2 step1(int m,vec2 z,vec2 pv){
+ vec2 f,f1,f2,p,q,r;F(z,f,f1,f2);
+ if(m==15){if(sinf==1){vec2 h=.5*(z-pv),s,c;F(h,s,q,r);F(.5*(z+pv),p,c,r);return z-mul(f,dv(h,mul(c,s)));}
+  vec2 dd=vec2(0.),pre=I,suf[7];suf[deg]=I;for(int i=deg-1;i>=0;i--)suf[i]=mul(suf[i+1],pv-rt[i]);
+  for(int i=0;i<deg;i++){dd+=mul(pre,suf[i+1]);pre=mul(pre,z-rt[i]);}return z-dv(f,dd);}
+ if(m==5){if(sinf==1){vec2 h=.5*f,c,s;F(z+h,p,c,r);F(h,s,q,r);return z-mul(dv(f,2.*s),dv(f,c));}vec2 w=z+f;if(max(abs(w.x),abs(w.y))>1e6){vec2 t=f;for(int i=0;i<deg;i++)t=dv(t,w);return z-mul(f,t);}F(w,p,q,r);return z-mul(f,dv(f,p-f));}
+ vec2 u=dv(f,f1),L=mul(u,dv(f2,f1));
+ if(m==0)return z-u; if(m==1)return z-mul(u,I+.5*L); if(m==16)return z-mul(u,I+.5*mul(L,I+L)); if(m==2)return z-dv(u,I-L); if(m==3)return z-dv(u,I-.5*L);
+ if(m==4)return sinf==1?z-.5*(u+mul(f,f1)):z-mul(u,I+dv(L,2.*(I-L)));
+ if(m==6){float n=sinf==1?.7:float(deg);r=csq(vec2((n-1.)*(n-1.),0.)-n*(n-1.)*L);p=I+r;q=I-r;return z-dv(n*u,length(p)>length(q)?p:q);}
+ vec2 y=z-u*(m==12?2./3.:1.),Y,Y1,t;F(y,Y,Y1,t);
+ if(m==8)return z-dv(2.*u,I+cap(dv(Y1,f1)));
+ if(m==9){F(.5*(z+y),p,q,r);return z-dv(6.*u,I+4.*cap(dv(q,f1))+cap(dv(Y1,f1)));}
+ if(m==12){vec2 c=3.*cap(dv(Y1,f1));return z-.5*mul(u,dv(c+I,c-I));}
+ vec2 a=cap(dv(Y,f)),ua=mul(u,a);
+ if(m==7)return y-ua; if(m==10)return y-dv(ua,I-2.*a); if(m==11)return y-mul(ua,dv(I+3.*a,I+a));
+ if(m==13){vec2 w=y-mul(ua,dv(I-.5*a,I-2.5*a));F(w,p,q,r);vec2 b=cap(dv(p,f));return w-mul(mul(u,b),dv(I-a,I-3.*a));}
+ vec2 e=I-a,A=dv(dv(a,e),e),w=y-mul(u,A);F(w,p,q,r);vec2 b=cap(dv(p,f)),g=I-b,B=dv(dv(b,g),g);
+ return w-mul(mul(u,A),mul(B,dv(I+mul(a,a-b),a-b)));}
+vec3 pal(float t){return clamp(pa+pb*cos(6.28318531*(pc*t+pd)),0.,1.);}
+vec3 lit(float h,vec3 c){float k=full.x/1280.;float gx=clamp(dFdx(h)*k*float(aa),-9.,9.),gy=clamp(-dFdy(h)*k*float(aa),-9.,9.);k=1./sqrt(1.+40.*(gx*gx+gy*gy));float l=clamp((-gx*4.+gy*4.)*k*.6+k,0.,1.3);return clamp(c*(.55+.45*l),0.,1.);}
+vec3 roots(vec2 z,int w){
+ int m=met[w];float n=0.,st=0.,ct=0.,k=0.,d=0.,dp=1.;int res=0;vec2 pv=z+vec2(.1,0.);
+ for(int i=0;i<N;i++){
+  if(sinf==1){if(abs(z.x)>30.){float s=6.*PI*floor(z.x/(6.*PI)+.5);z.x-=s;pv.x-=s;}
+   if(abs(z.y)>12.){if(D[w]>0.){float j=floor((abs(z.y)-11.)/D[w])+1.;z.y-=sign(z.y)*j*D[w];n+=log(1.+j);continue;}else if(abs(z.y)>18.){res=2;break;}}
+   k=floor(z.x/PI+.5);d=length(z-vec2(k*PI,0.));}
+  else{d=1e9;for(int j=0;j<deg;j++){float e=length(z-rt[j]);if(e<d){d=e;k=float(j);}}}
+  if(d<2e-3){res=1;if(lord[w]>0.){float q=lk[w*6+(sinf==1?0:int(k))],ld=log(max(d,1e-30));if(d<2e-5)ld=m==15?-10.8:min(-10.8,exp(lord[w])*log(dp)+q*(exp(lord[w])-1.));n+=clamp(1.-log(max(ld+q,-1e4)/-6.2146)/lord[w],-1.,2.);}else n+=clamp(1.-log(2e-3/max(d,1e-9))/.7732,0.,1.);break;}
+  dp=d;
+  vec2 f,g,h;F(z,f,g,h);st+=.5+.5*sin(3.*atan(f.y,f.x));ct+=1.;
+  vec2 y=step1(m,z,pv);pv=z;
+  if(!(length(y)<1e6)){res=2;break;}
+  z=y;n+=1.;}
+ if(raw==1)return vec3(float(res)/2.,(clamp(k,-100.,100.)+100.)/255.,0.);
+ float h=log(1.+n);st/=max(ct,1.);float M=sinf==1?3.:float(deg);
+ vec3 c=res==1?pal(.55*h+mod(k,M)/M+.1*st):res==2&&m==16&&sinf==1?pa:res==2?pal(.55*h+.1*st)*.45:vec3(.015,.015,.03);
+ vec3 s=lit(h*3.,c);return res==0?c:s;}
+vec3 mandel(vec2 c){vec2 z=vec2(0.);float q=length(c-vec2(.25,0.));
+ bool in1=c.x<q-2.*q*q+.25||dot(c+I,c+I)<.0625;
+ for(int i=0;i<N*4&&!in1;i++){z=mul(z,z)+c;float m=dot(z,z);if(m>1e4){float h=log(max(float(i)+2.-log2(.5*log(m)),1.));return pal(.45*h+.05)*smoothstep(-.6,2.6,h);}}
+ return vec3(.03,.045,.09);}
+void main(){vec3 s=vec3(0.);float A=float(aa);vec2 fc=gl_FragCoord.xy+off;
+ for(int i=0;i<aa;i++)for(int j=0;j<aa;j++){vec2 p=(fc-.5+(vec2(i,j)+.5)/A-.5*full)/full.x;vec2 z=ctr+p*wid;
+  s+=mode==1?mandel(z):roots(z,fc.x/full.x<split?0:1);}
+ O=vec4(s/(A*A),1.);}`;
+
+const GL = (() => {
+  const cv = document.createElement("canvas"), gl = cv.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+  if (!gl) return null;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, "#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}"));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(pr));
+  gl.useProgram(pr); const U = {}; const u = n => U[n] ??= gl.getUniformLocation(pr, n);
+  // draws one tile of a W x H picture; without a tile, the whole picture
+  return (s, W, H, aa, tile) => {
+    const [x, y, w, h] = tile || [0, 0, W, H];
+    if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
+    gl.viewport(0, 0, w, h); const F = FUNCS[s.f || 0], P = PALS[s.p], ms = [s.m || 0, s.m2 ?? s.m ?? 0];
+    gl.uniform2f(u("ctr"), ...s.c); gl.uniform2f(u("off"), x, H - y - h); gl.uniform2f(u("full"), W, H); gl.uniform1f(u("wid"), s.w);
+    gl.uniform1f(u("split"), s.split ?? 2); gl.uniform1i(u("mode"), s.mandel ? 1 : 0); gl.uniform1iv(u("met[0]"), ms);
+    gl.uniform1i(u("aa"), aa); gl.uniform1i(u("sinf"), F.sin ? 1 : 0); gl.uniform1i(u("N"), 160); gl.uniform1i(u("raw"), s.raw ? 1 : 0);
+    gl.uniform1fv(u("D[0]"), ms.map(m => WALK[m])); gl.uniform1fv(u("lord[0]"), ms.map(m => F.sin ? Math.log(METHODS[m].os) : Math.log(METHODS[m].ord)));
+    const K = new Float32Array(12); ms.forEach((m, i) => (F.r || [0]).forEach((_, k) => K[i * 6 + k] = errK(m, F, k))); gl.uniform1fv(u("lk[0]"), K);
+    if (F.r) { gl.uniform1i(u("deg"), F.r.length); gl.uniform2fv(u("rt[0]"), F.r.flat()); }
+    gl.uniform3f(u("pa"), ...P.a); gl.uniform3f(u("pb"), ...P.b); gl.uniform3f(u("pc"), ...P.c); gl.uniform3f(u("pd"), ...P.d);
+    gl.drawArrays(gl.TRIANGLES, 0, 3); return [cv, 0, cv.height - h, w, h];
+  };
+})();
+
+// A picture you can drag, pinch and click. s is its state; o.over(ctx, view) draws on top, o.tap(z) gets clicks.
+class View {
+  constructor(el, s, o = {}) {
+    this.el = el; this.s = s; this.o = o; this.home = { c: [...s.c], w: s.w };
+    this.cv = document.createElement("canvas"); this.ov = document.createElement("canvas"); this.ov.className = "ov"; el.prepend(this.cv, this.ov);
+    const io = new IntersectionObserver(e => { this.vis = e[e.length - 1].isIntersecting; if (this.vis && this.dirty) this.draw(); }, { rootMargin: "200px" }); io.observe(el);
+    const ro = new ResizeObserver(() => this.draw()); ro.observe(el); this.events();
+  }
+  get W() { return this.el.clientWidth; } get H() { return this.el.clientHeight; }
+  toZ(x, y) { const k = this.s.w / this.W; return [this.s.c[0] + (x - this.W / 2) * k, this.s.c[1] - (y - this.H / 2) * k]; }
+  toP(z) { const k = this.W / this.s.w; return [(z[0] - this.s.c[0]) * k + this.W / 2, this.H / 2 - (z[1] - this.s.c[1]) * k]; }
+  draw(fast) {
+    if (!GL || !this.W) return; if (!this.vis) { this.dirty = true; return; }
+    this.fast = fast; clearTimeout(this.tm); if (fast) this.tm = setTimeout(() => this.draw(), 180);
+    if (!this.raf) this.raf = requestAnimationFrame(() => { this.raf = 0; this.paint(); });
+  }
+  paint() {
+    this.dirty = false; const r = Math.min(devicePixelRatio || 1, 2) * (this.fast ? .5 : 1), W = Math.round(this.W * r), H = Math.round(this.H * r);
+    if (this.cv.width !== W || this.cv.height !== H) { this.cv.width = W; this.cv.height = H; }
+    this.cv.getContext("2d").drawImage(...GL(this.s, W, H, this.fast ? 1 : 2), 0, 0, W, H); this.overlay(); this.o.drawn?.(this.fast);
+  }
+  overlay() {
+    const r = Math.min(devicePixelRatio || 1, 2), W = Math.round(this.W * r), H = Math.round(this.H * r);
+    if (this.ov.width !== W || this.ov.height !== H) { this.ov.width = W; this.ov.height = H; }
+    const x = this.ov.getContext("2d"); x.setTransform(r, 0, 0, r, 0, 0); x.clearRect(0, 0, this.W, this.H); this.o.over?.(x, this);
+  }
+  zoom(k, x = this.W / 2, y = this.H / 2) {
+    const a = this.toZ(x, y); this.s.w = Math.max(this.s.mandel ? 2e-3 : 4e-3, Math.min(60, this.s.w * k)); const b = this.toZ(x, y);
+    this.s.c = [this.s.c[0] + a[0] - b[0], this.s.c[1] + a[1] - b[1]]; this.draw(true);
+  }
+  reset() { this.s.c = [...this.home.c]; this.s.w = this.home.w; this.draw(); }
+  events() {
+    const P = new Map(), e = this.ov; let moved = 0, dist = 0, grab = null;
+    const at = v => { const r = e.getBoundingClientRect(); return [v.clientX - r.left, v.clientY - r.top]; };
+    e.addEventListener("pointerdown", v => { const p = at(v); P.set(v.pointerId, p); e.setPointerCapture(v.pointerId); moved = P.size > 1 ? 99 : 0; grab = P.size === 1 ? this.o.grab?.(p, v.pointerType === "touch" ? 26 : 16) ?? null : null; if (P.size === 2) { const [a, b] = [...P.values()]; dist = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    e.addEventListener("pointermove", v => {
+      const p = at(v); if (!P.has(v.pointerId)) { if (this.o.grab) e.style.cursor = this.o.grab(p, 16) != null ? "grab" : ""; return; }
+      const q = P.get(v.pointerId), dx = p[0] - q[0], dy = p[1] - q[1]; moved += Math.abs(dx) + Math.abs(dy); P.set(v.pointerId, p);
+      if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); this.zoom(dist / d, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); dist = d; }
+      else if (grab != null) this.o.dragTo(grab, this.toZ(...p));
+      else if (moved > 5) { const k = this.s.w / this.W; this.s.c = [this.s.c[0] - dx * k, this.s.c[1] + dy * k]; this.draw(true); }
+    });
+    const up = v => { if (!P.has(v.pointerId)) return; const p = at(v); P.delete(v.pointerId); if (v.type === "pointerup" && moved <= 5 && grab == null) this.o.tap?.(this.toZ(...p)); };
+    e.addEventListener("pointerup", up); e.addEventListener("pointercancel", up);
+    e.addEventListener("wheel", v => { if (!v.ctrlKey && !v.metaKey) return; v.preventDefault(); this.zoom(Math.exp(v.deltaY * .01), ...at(v)); }, { passive: false });
+    e.addEventListener("dblclick", v => this.zoom(.5, ...at(v)));
+  }
+}
+
+return { PI: PI, METHODS: METHODS, FUNCS: FUNCS, PALS: PALS, GL: GL, View: View, orbitJS: orbitJS, stepJS: stepJS, evalF: evalF, rootOf: rootOf };
+})();
