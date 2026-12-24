@@ -217,44 +217,59 @@ const GOATCOUNTER = "sayantan-math";
     var page = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
     if (location.pathname.indexOf("/notes/") === 0) page = "notes";
     var TAU = 2 * Math.PI, PI = Math.PI;
-    // fam: 0 λe^z, 1 λ sin z, 4 Newton sin z, 5 Chebyshev sin z, 6 Schroeder sin z, 8 z²+λ/z³, 9 z^d+c, 10 relaxed Newton z³−1
+    // fam: 0 λe^z, 1 λ sin z, 2 the Mandelbrot set, 4 Newton, 5 Chebyshev, 6 Schröder, 7 Abbasbandy (all for sin z), 8 z²+λ/z³,
+    // 9 z^d+c, 10 Newton for z³−λ. ph is the accent colour of the page (phL in the light theme); navy and gold are shared.
     // view(t) = [centre x, centre y, half-height, rotation]; p(t) = parameters. t runs once round every 40 s.
+    // ks spreads the colours of the roots, sl says how many steps count as slow (slow points turn gold)
+    var S = Math.sin, O = Math.cos;
     var CFG = {
-      research:       { fam: 4, ks: .29, ph: [.08, .16, .3], phL: [.95, .65, .45], view: function (t) { return [1.5708 + .05 * Math.sin(t), .12 * Math.sin(t / 2), .42 + .1 * Math.sin(t), .1 * Math.sin(t / 2)]; } },
-      publications:   { fam: 6, ph: [.55, .68, .82], phL: [.55, .35, .15], view: function (t) { return [.89477 + .025 * Math.cos(t), 1.48643 + .02 * Math.sin(t), .2 + .05 * Math.sin(t / 2), .25 * Math.sin(t / 2)]; } },
-      visualisations: { fam: 5, ph: [.85, .02, .25], phL: [.3, .5, .7], view: function (t) { return [1.30351 + .03 * Math.cos(t), -.25137 + .025 * Math.sin(t), .13 + .03 * Math.sin(t / 2), .3 * Math.sin(t / 2)]; } },
-      gallery:        { fam: 9, ph: [.88, .02, .12], phL: [.95, .65, .45], esc: 1, view: function (t) { return [-.05 + .1 * Math.cos(t), .08 * Math.sin(t), 1.15 + .1 * Math.sin(t / 2), .08 * Math.sin(t / 2)]; }, p: function (t) { return [-.123 + .03 * Math.cos(t), .745 + .03 * Math.sin(t), 2, 0]; } },
-      notes:          { fam: 0, ph: [.58, .66, .80], phL: [.6, .8, 0], esc: 1, view: function (t) { return [1.9, .2 * Math.sin(t), 2.3 + .2 * Math.sin(t / 2), 0]; }, p: function (t) { return [.32 + .04 * Math.cos(t), .04 * Math.sin(t), 0, 0]; } },
-      teaching:       { fam: 9, ph: [.30, .42, .62], phL: [.95, .65, .45], esc: 1, view: function (t) { return [0, 0, 1.25 + .08 * Math.sin(t / 2), .1 * Math.sin(t / 2)]; }, p: function (t) { var a = TAU * (.34 + .05 * Math.sin(t)), r = .992, mr = r * Math.cos(a), mi = r * Math.sin(a); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } },
-      cv:             { fam: 8, ph: [.05, .12, .25], phL: [.6, .8, 0], esc: 1, view: function (t) { return [0, 0, 1.3 + .1 * Math.sin(t / 2), .12 * t]; }, p: function (t) { return [.0006 * Math.cos(t), .0006 * Math.sin(t), 0, 0]; } },
-      contact:        { fam: 10, ph: [.45, .55, .72], phL: [.95, .65, .45], view: function (t) { return [.15 * Math.cos(t), .15 * Math.sin(t), 1.5 + .12 * Math.sin(t / 2), .15 * Math.sin(t / 2)]; }, p: function (t) { return [1.35 + .22 * Math.sin(t), 0, 0, 0]; } }
+      // the picture of the common-boundaries paper: two basins of Newton's method for sin z and the pole between them
+      research: { fam: 4, ks: .5, ph: [.10, .36, .80], view: function (t) { return [1.5708 + .04 * S(t), .03 * S(t / 2), .46 + .05 * S(t), .1 * S(t / 2)]; } },
+      // Chebyshev's flower at a pole
+      visualisations: { fam: 5, ks: .5, ph: [.50, .16, .62], view: function (t) { return [1.52, .015 * S(t), .54 + .05 * S(t), .14 * S(t / 2)]; } },
+      // Abbasbandy's ten-spoke flower
+      "zoom-story": { fam: 7, ks: .5, ph: [.62, .22, .40], view: function (t) { return [1.40, .015 * S(t), .64 + .05 * S(t), .14 * S(t / 2)]; } },
+      explore: { fam: 2, sl: 2, ph: [.02, .50, .58], view: function (t) { return [-.6 + .03 * O(t), .03 * S(t), 1.2 + .06 * S(t / 2), .05 * S(t / 2)]; } },
+      // spirals of z² − 0.8 + 0.156i
+      gallery: { fam: 9, sl: 4, ph: [.72, .18, .36], view: function (t) { return [-.3, 0, 1.22 + .06 * S(t / 2), .1 * S(t / 2)]; }, p: function (t) { return [-.8 + .003 * O(t), .156 + .003 * S(t), 2, 0]; } },
+      // Douady's rabbit
+      notes: { fam: 9, ph: [.05, .48, .46], view: function (t) { return [-.05, .02 * S(t), 1.16 + .06 * S(t / 2), .1 * S(t / 2)]; }, p: function (t) { return [-.123 + .03 * O(t), .745 + .03 * S(t), 2, 0]; } },
+      // golden-mean rotation: just inside the main cardioid, next to a Siegel disc (c = μ/2 − μ²/4, |μ| = .975)
+      teaching: { fam: 9, ph: [.74, .32, .10], view: function (t) { return [0, 0, 1.24 + .06 * S(t / 2), .1 * S(t / 2)]; }, p: function (t) { var h = 2 * Math.PI * .618034 + .05 * S(t), r = .975; return [r * O(h) / 2 - r * r * O(2 * h) / 4, r * S(h) / 2 - r * r * S(2 * h) / 4, 2, 0]; } },
+      cv: { fam: 8, ph: [.16, .34, .66], view: function (t) { return [0, 0, 1.3 + .1 * S(t / 2), .12 * t]; }, p: function (t) { return [.0006 * O(t), .0006 * S(t), 0, 0]; } },
+      // the basilica: its pieces touch at single points
+      contact: { fam: 9, ph: [.38, .24, .70], view: function (t) { return [0, 0, 1.02 + .05 * S(t / 2), .1 * S(t / 2)]; }, p: function (t) { return [-1 + .08 * O(t), .08 * S(t), 2, 0]; } }
     };
-    var C = CFG[page] || { fam: 9, ph: [.9, .05, .2], esc: 1, view: function (t) { return [0, 0, 1.3, 0]; },
-      p: function (t) { var a = TAU * (.25 + .15 * Math.sin(t)), mr = .99 * Math.cos(a), mi = .99 * Math.sin(a); return [mr / 2 - (mr * mr - mi * mi) / 4, mi / 2 - mr * mi / 2, 2, 0]; } };
+    var C = CFG[page] || { fam: 9, sl: 3, ph: [.72, .34, .12], view: function (t) { return [0, 0, 1.08 + .05 * S(t / 2), .1 * S(t / 2)]; }, p: function (t) { return [-.7269 + .002 * O(t), .1889 + .002 * S(t), 2, 0]; } };
     if (!C.p) C.p = function () { return [0, 0, 0, 0]; };
     var gl, pr, U, ok = false;
     var VS = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
     function FS(deriv) { return [
       deriv ? "#extension GL_OES_standard_derivatives : enable" : "",
-      "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec4 view;uniform vec4 P;uniform int fam;uniform vec3 ph;uniform float lite;uniform float ks;",
+      "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec4 view;uniform vec4 P;uniform int fam;uniform vec3 ph;uniform float lite;uniform float ks;uniform float sl;",
       "vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}",
       "vec2 cd(vec2 a,vec2 b){float d=dot(b,b)+1e-30;return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}",
       "float sh(float y){float e=exp(clamp(y,-40.,40.));return .5*(e-1./e);}float ch(float y){float e=exp(clamp(y,-40.,40.));return .5*(e+1./e);}",
       "vec2 cexp(vec2 z){return exp(clamp(z.x,-80.,80.))*vec2(cos(z.y),sin(z.y));}",
       "vec2 csin(vec2 z){return vec2(sin(z.x)*ch(z.y),cos(z.x)*sh(z.y));}",
-      "vec2 ctan(vec2 z){if(abs(z.y)>20.)return vec2(0.,sign(z.y));float d=cos(2.*z.x)+ch(2.*z.y);return vec2(sin(2.*z.x),sh(2.*z.y))/d;}",
+      "vec2 ctan(vec2 z){if(abs(z.y)>20.)return vec2(0.,sign(z.y));float c=ch(z.y),h=sh(z.y);return cd(vec2(sin(z.x)*c,cos(z.x)*h),vec2(cos(z.x)*c,-sin(z.x)*h));}",
+      "vec2 K;",
       "vec2 F(vec2 z){vec2 l=P.xy;",
       " if(fam==0)return cm(l,cexp(z));if(fam==1)return cm(l,csin(z));if(fam==4)return z-ctan(z);",
       " if(fam==5){vec2 t=ctan(z);return z-cm(t,vec2(1.,0.)-.5*cm(t,t));}",
       " if(fam==6){vec2 s=csin(2.*z);return z-.5*s;}",
+      " if(fam==2)return cm(z,z)+K;",
+      " if(fam==7){vec2 t=ctan(z),q=cm(t,t);return z-cm(t,vec2(1.,0.)-.5*q+.5*cm(q,q));}",
       " if(fam==8){vec2 z2=cm(z,z);return z2+cd(l,cm(z2,z));}",
       " if(fam==9){vec2 w=cm(z,z);if(P.z>2.5)w=cm(w,z);return w+l;}",
       " vec2 z2=cm(z,z);return z-l.x*cd(cm(z2,z)-vec2(1.,0.),3.*z2);}",
-      "bool esc(vec2 z){if(fam==0)return z.x>50.;if(fam==1||fam==6)return abs(z.y)>30.;if(fam==8||fam==9)return dot(z,z)>1e6;return false;}",
-      "vec3 pal(float t){return .5+.5*cos(6.2832*(t+ph));}",
+      "bool esc(vec2 z){if(fam==0)return z.x>50.;if(fam==1||fam==6)return abs(z.y)>30.;if(fam==8||fam==9||fam==2)return dot(z,z)>1e6;return false;}",
+      "vec3 pal(float t){float a=.5-.5*cos(6.2832*(t+.12)),b=.5-.5*cos(6.2832*(t*1.6+.1));b=.12+.8*b*b;a=.6*pow(a,7.);",
+      " vec3 d=mix(mix(vec3(.035,.07,.2),ph,b),vec3(.88,.72,.4),a);if(lite<.5)return d;",
+      " vec3 p=vec3(.95,.92,.85);return mix(mix(p,mix(p,ph,.55),b),vec3(.83,.66,.36),a*.8);}",
       "void main(){vec2 q=(uv-vec2(.7,.5))*vec2(res.x/res.y,1.)*2.*view.z;float cr=cos(view.w),sr=sin(view.w);",
-      " vec2 z=view.xy+vec2(cr*q.x-sr*q.y,sr*q.x+cr*q.y);vec2 a=z;float n=0.;int k=0;float d2=1.;float tr=1e9;",
-      " for(int i=0;i<140;i++){a=z;z=F(z);n+=1.;tr=min(tr,dot(z,z));if(esc(z)){k=1;break;}if(fam>=4&&fam<=6){vec2 w=z-vec2(floor(z.x/3.14159265+.5)*3.14159265,0.);d2=dot(w,w);}else d2=dot(z-a,z-a);if(d2<1e-6){k=2;break;}}",
+      " vec2 z=view.xy+vec2(cr*q.x-sr*q.y,sr*q.x+cr*q.y);K=z;if(fam==2)z=vec2(0.);vec2 a=z;float n=0.;int k=0;float d2=1.;float tr=1e9;",
+      " for(int i=0;i<170;i++){a=z;z=F(z);n+=1.;tr=min(tr,dot(z,z));if(esc(z)){k=1;break;}if(fam>=4&&fam<=7){vec2 w=z-vec2(floor(z.x/3.14159265+.5)*3.14159265,0.);d2=dot(w,w);}else d2=dot(z-a,z-a);if(d2<1e-6){k=2;break;}}",
       // smooth height: escape uses the usual log-log; convergence uses the order of the root (3 for the sin z methods)
       " float s=n;",
       " if(k==1){float lz=(fam==0)?z.x:((fam==1||fam==6)?abs(z.y):.5*log(dot(z,z)));s=n-log2(max(lz,1.0001))/(fam==9&&P.z>2.5?1.585:1.);}",
@@ -266,8 +281,8 @@ const GOATCOUNTER = "sayantan-math";
       deriv ? " vec2 g=vec2(dFdx(h),dFdy(h));" : " vec2 g=vec2(0.);",
       " float gm=length(g);g=clamp(g,-3.,3.);vec3 nr=normalize(vec3(-g*2.2,1.));vec3 L=normalize(vec3(-.5,.6,.65));",
       " float dif=max(dot(nr,L),0.);float sp=pow(max(dot(nr,normalize(L+vec3(0.,0.,1.))),0.),30.);",
-      " float band=k==1?s*.07:(k==2?s*.04:.0);vec3 base=k==0?mix(vec3(.98,.88,.62),pal(.35+1.6*tq),.7):pal(id+band);",
-      " float slow=k==0?.08:clamp((s-(k==1?4.:3.))/(k==1?40.:22.),0.,1.);",           // near the Julia set orbits take longer
+      " float band=k==1?s*.07:(k==2?s*(fam==10?.012:.04):.0);vec3 base=k==0?mix(lite<.5?vec3(.03,.06,.17):vec3(.93,.9,.83),mix(ph,vec3(.9,.74,.42),.3),clamp(.1+1.15*tq,0.,.85)*(lite<.5?1.:.6)):pal(id+band);",
+      " float slow=k==0?.08:clamp((s-(k==1?4.:3.))/(sl*(k==1?40.:22.)),0.,1.);",           // near the Julia set orbits take longer
       " float rim=clamp(gm*.35,0.,1.);",
       " vec3 col=base*(.32+.78*dif)+sp*.55;",
       " vec3 gold=vec3(1.,.86,.55);col=mix(col,gold,clamp(slow*1.1+rim*.6,0.,1.)*.85);",
@@ -287,8 +302,8 @@ const GOATCOUNTER = "sayantan-math";
       gl.useProgram(pr);
       var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
       var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      U = {}; ["res", "view", "P", "fam", "ph", "lite", "ks"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-      gl.uniform1i(U.fam, C.fam); gl.uniform3f(U.ph, C.ph[0], C.ph[1], C.ph[2]); gl.uniform1f(U.ks, C.ks || .137);
+      U = {}; ["res", "view", "P", "fam", "ph", "lite", "ks", "sl"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
+      gl.uniform1i(U.fam, C.fam); gl.uniform3f(U.ph, C.ph[0], C.ph[1], C.ph[2]); gl.uniform1f(U.ks, C.ks || .137); gl.uniform1f(U.sl, C.sl || 1);
       return true;
     }
     ok = setup(); if (!ok) return;

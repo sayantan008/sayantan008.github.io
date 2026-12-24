@@ -1,7 +1,7 @@
-/* Root-finding lab (v76): seventeen root-finding methods, once as a WebGL2 shader (pictures) and once in plain
+/* Root-finding lab (v78): twenty-two root-finding methods, once as a WebGL2 shader (pictures) and once in plain
    JavaScript double precision (statistics). Used by compare.js. Everything is kept inside RootLab. */
 var RootLab = (function () {
-// Shared engine: seventeen root-finding methods, once as a WebGL2 shader (pictures)
+// Shared engine: twenty-two root-finding methods, once as a WebGL2 shader (pictures)
 // and once in plain JavaScript double precision (orbits, statistics).
 // Every method is written with u = f/f', L = f f''/f'^2 and ratios such as a = f(y)/f(z), so nothing overflows.
 "use strict";
@@ -26,6 +26,11 @@ const METHODS = [
   { n: "Kung–Traub", ord: 8, os: 11, ev: 4, pre: ["w = y - \\frac{f(z)^2 f(y)}{f'(z)\\,(f(z)-f(y))^2}"], tex: "w - \\frac{f(z)^2 f(y) f(w)}{f'(z)\\,(f(z)-f(y))^2}\\\\[4pt]&\\qquad\\cdot\\frac{f(z)^2 + f(y)\\,(f(y)-f(w))}{(f(z)-f(w))^2\\,(f(y)-f(w))}" },
   { n: "Secant", ord: 1.618, os: 2, ev: 1, tex: "z_n - f(z_n)\\,\\frac{z_n - z_{n-1}}{f(z_n) - f(z_{n-1})}" },
   { n: "Abbasbandy", ord: 3, os: 3, ev: 3, tex: "z - \\left(1 + \\tfrac{L}{2} + \\tfrac{L^2}{2}\\right)\\frac{f}{f'}" },
+  { n: "Exponential Newton", ord: 2, os: 2, ev: 2, tex: "z\\,\\exp\\left(-\\frac{f}{z f'}\\right)" },
+  { n: "Newton–secant", ord: 3, os: 5, ev: 3, tex: "z - \\frac{f(z)^2}{f'(z)\\,(f(z) - f(y))}" },
+  { n: "Midpoint Newton", ord: 3, os: 3, ev: 3, tex: "z - \\frac{f(z)}{f'\\left(z - \\frac{f(z)}{2f'(z)}\\right)}" },
+  { n: "Harmonic-mean Newton", ord: 3, os: 3, ev: 3, tex: "z - \\frac{f(z)}{2}\\left(\\frac{1}{f'(z)} + \\frac{1}{f'(y)}\\right)" },
+  { n: "Householder", ord: 4, os: 5, ev: 4, tex: "z - \\frac{6 f f'^2 - 3 f^2 f''}{6 f'^3 - 6 f f' f'' + f^2 f'''}" },
 ];
 
 const C = (r, i = 0) => [r, i];
@@ -61,16 +66,16 @@ const csqrt = a => { const m = abs(a), r = Math.sqrt((m + Math.abs(a[0])) / 2) |
 function evalF(F, z) {
   if (F.sin) {
     const y = Math.max(-300, Math.min(300, z[1])), ch = Math.cosh(y), sh = Math.sinh(y), s = Math.sin(z[0]), c = Math.cos(z[0]);
-    const f = [s * ch, c * sh]; return [f, [c * ch, -s * sh], [-f[0], -f[1]]];
+    const f = [s * ch, c * sh]; return [f, [c * ch, -s * sh], [-f[0], -f[1]], [-c * ch, s * sh]];
   }
   const m = abs(z); if (m > 1e40) z = sc(z, 1e40 / m);
-  let p = [1, 0], d = [0, 0], s = [0, 0];
-  for (const r of F.r) { const t = sub(z, r); s = add(mul(s, t), sc(d, 2)); d = add(mul(d, t), p); p = mul(p, t); }
-  return [p, d, s];
+  let p = [1, 0], d = [0, 0], s = [0, 0], q = [0, 0];
+  for (const r of F.r) { const t = sub(z, r); q = add(mul(q, t), sc(s, 3)); s = add(mul(s, t), sc(d, 2)); d = add(mul(d, t), p); p = mul(p, t); }
+  return [p, d, s, q];
 }
 const cap = a => { const m = abs(a); return m > 1e100 ? sc(a, 1e100 / m) : a; };
 function stepJS(m, F, z, prev) {
-  const [f, f1, f2] = evalF(F, z);
+  const [f, f1, f2, f3] = evalF(F, z);
   if (m === 15) { // f(z) - f(p) written without subtracting nearly equal numbers
     if (F.sin) { const h = sc(sub(z, prev), .5); return sub(z, mul(f, div(h, mul(evalF(F, sc(add(z, prev), .5))[1], evalF(F, h)[0])))); }
     let dd = [0, 0], pre = [1, 0]; const suf = [[1, 0]]; for (let i = F.r.length - 1; i >= 0; i--) suf.unshift(mul(suf[0], sub(prev, F.r[i])));
@@ -91,12 +96,17 @@ function stepJS(m, F, z, prev) {
     const n = F.sin ? .7 : F.r.length, r = csqrt(sub([(n - 1) * (n - 1), 0], sc(L, n * (n - 1))));
     const p = add(one, r), q = sub(one, r); return sub(z, div(sc(u, n), abs(p) > abs(q) ? p : q));
   }
-  const y = sub(z, sc(u, m === 12 ? 2 / 3 : 1)), Y = evalF(F, y);
+  if (m === 17) { const w = div(u, z), e = Math.exp(Math.max(-700, Math.min(700, -w[0]))); return mul(z, [e * Math.cos(w[1]), -e * Math.sin(w[1])]); }
+  if (m === 21) return sub(z, mul(u, div(sub([6, 0], sc(L, 3)), add(sub([6, 0], sc(L, 6)), mul(mul(u, u), div(f3, f1))))));
+  const y = sub(z, sc(u, m === 12 ? 2 / 3 : m === 19 ? .5 : 1)), Y = evalF(F, y);
+  if (m === 19) return sub(z, div(f, Y[1]));
+  if (m === 20) return sub(z, sc(mul(u, add(one, div(f1, Y[1]))), .5));
   if (m === 8) return sub(z, div(sc(u, 2), add(one, cap(div(Y[1], f1)))));
   if (m === 9) return sub(z, div(sc(u, 6), add(one, add(cap(div(Y[1], f1)), sc(cap(div(evalF(F, sc(add(z, y), .5))[1], f1)), 4)))));
   if (m === 12) { const c = sc(cap(div(Y[1], f1)), 3); return sub(z, sc(mul(u, div(add(c, one), sub(c, one))), .5)); }
   const a = cap(div(Y[0], f)), ua = mul(u, a);
   if (m === 7) return sub(y, ua);
+  if (m === 18) return sub(z, div(u, sub(one, a)));
   if (m === 10) return sub(y, div(ua, sub(one, sc(a, 2))));
   if (m === 11) return sub(y, mul(ua, div(add(one, sc(a, 3)), add(one, a))));
   if (m === 13) {
@@ -107,7 +117,15 @@ function stepJS(m, F, z, prev) {
   return sub(w, mul(mul(u, A), mul(B, div(add(one, mul(a, sub(a, b))), sub(a, b)))));
 }
 // far above or below the real axis most methods for sin z move by a fixed amount D towards the axis
-const WALK = METHODS.map((_, m) => [2, 4, 5, 15].includes(m) ? 0 : (() => { return 16 - stepJS(m, FUNCS[0], [.3, 16])[1]; })());
+const WALK = METHODS.map((_, m) => [2, 4, 5, 15, 17].includes(m) ? 0 : (() => { return 16 - stepJS(m, FUNCS[0], [.3, 16])[1]; })());
+// Exponential Newton far from the real axis: with q = -iz (above) or iz (below) a step is q -> q e^(-1/q), and
+// alpha(q) = -q - log(q)/2 - 1/(6q) + 1/(16q^2) - ... grows by exactly 1. So k steps are taken at once by solving for q.
+function fall(z) {
+  const up = z[1] > 0, q = up ? [z[1], -z[0]] : [-z[1], z[0]], k = Math.floor(q[0] - 9); if (k < 1) return [z, 0];
+  const al = q => { const i = div(one, q); return add([-.5 * Math.log(abs(q)), -.5 * Math.atan2(q[1], q[0])], mul(i, add([-1 / 6, 0], mul(i, add([1 / 16, 0], sc(i, -19 / 540)))))); };
+  const a = al(q), t = [q[0] - k, q[1]]; let p = t; for (let i = 0; i < 60; i++) { const n = add(t, sub(al(p), a)), e = abs(sub(n, p)); p = n; if (e < 1e-12 * (1 + abs(p))) break; }
+  return [up ? [-p[1], p[0]] : [p[1], -p[0]], k];
+}
 const rootOf = (F, z) => {
   if (F.sin) { const k = Math.round(z[0] / PI); return [k, Math.hypot(z[0] - k * PI, z[1])]; }
   let b = 0, d = 1e9; F.r.forEach((r, i) => { const e = abs(sub(z, r)); if (e < d) { d = e; b = i; } }); return [b, d];
@@ -115,12 +133,13 @@ const rootOf = (F, z) => {
 // One orbit, with the same rules as the pictures. For sin z, a point more than 12 from the real axis is moved by
 // whole far-field steps (each is a shift by D up to an error of order e^-24); methods with no such shift stop at 18.
 function orbitJS(m, F, z0, max = 200, eps = 1e-3) {
-  let z = z0, prev = [z0[0] + .1, z0[1]], steps = 0; const pts = [z0], D = F.sin ? WALK[m] : 0, far = F.sin && m === 16 ? 1e12 : 1e6; // Abbasbandy: every thrown point of sin z walks back
+  let z = z0, prev = [z0[0] + .1, z0[1]], steps = 0; const pts = [z0], D = F.sin ? WALK[m] : 0, far = F.sin && m >= 16 ? 1e12 : 1e6; // from Abbasbandy on: every thrown point of sin z walks back
   for (let i = 0; i < max; i++) {
     const [k, d] = rootOf(F, z); if (d < eps) return { pts, root: k, steps };
     if (F.sin && Math.abs(z[1]) > 12) {
-      if (D) { const j = Math.floor((Math.abs(z[1]) - 11) / D) + 1; z = [z[0], z[1] - Math.sign(z[1]) * j * D]; steps += j; pts.push(z); continue; }
-      if (Math.abs(z[1]) > 18) return { pts, root: null, steps, why: "far" };
+      if (m === 17) { const [w, j] = fall(z); if (j) { z = w; steps += j; pts.push(z); continue; } }
+      else      if (D) { const j = Math.floor((Math.abs(z[1]) - 11) / D) + 1; z = [z[0], z[1] - Math.sign(z[1]) * j * D]; steps += j; pts.push(z); continue; }
+      if (m !== 17 && Math.abs(z[1]) > 18) return { pts, root: null, steps, why: "far" };
     }
     const nz = stepJS(m, F, z, prev); prev = z; steps++;
     if (!(abs(nz) < far)) return { pts, root: null, steps, why: "thrown" };
@@ -131,7 +150,8 @@ function orbitJS(m, F, z0, max = 200, eps = 1e-3) {
 // error e -> K e^p near a root: log(K)/(p-1), which makes the smooth step count continuous
 function errK(m, F, k) {
   const p = F.sin ? METHODS[m].os : METHODS[m].ord; if (p === 1 || m === 15) return 0;
-  const r = F.sin ? [0, 0] : F.r[k], e = .03; let s = 0;
+  /* Exponential Newton is only linear at 0, so measure it at pi */
+  const r = F.sin ? [m === 17 ? PI : 0, 0] : F.r[k], e = .03; let s = 0;
   for (let j = 0; j < 4; j++) { const t = .4 + j * PI / 2, d = abs(sub(stepJS(m, F, [r[0] + e * Math.cos(t), r[1] + e * Math.sin(t)]), r)); s += Math.log(Math.max(d, 1e-300)) - p * Math.log(e); }
   return Math.max(-3, Math.min(3, s / 4 / (p - 1)));
 }
@@ -151,6 +171,10 @@ void F(vec2 z,out vec2 f,out vec2 g,out vec2 h){
  if(sinf==1){float y=clamp(z.y,-40.,40.),c=cosh(y),s=abs(y)<.1?y*(1.+y*y/6.):sinh(y);float sx=sin(z.x),cx=cos(z.x);f=vec2(sx*c,cx*s);g=vec2(cx*c,-sx*s);h=-f;return;}
  float m=max(abs(z.x),abs(z.y));if(m>1e6)z*=1e6/m;vec2 p=I,d=vec2(0.),s=vec2(0.);
  for(int i=0;i<deg;i++){vec2 t=z-rt[i];s=mul(s,t)+2.*d;d=mul(d,t)+p;p=mul(p,t);}f=p;g=d;h=s;}
+vec2 F3(vec2 z,vec2 g){if(sinf==1)return -g;float m=max(abs(z.x),abs(z.y));if(m>1e6)z*=1e6/m;vec2 p=I,d=vec2(0.),s=d,q=d;for(int i=0;i<deg;i++){vec2 t=z-rt[i];q=mul(q,t)+3.*s;s=mul(s,t)+2.*d;d=mul(d,t)+p;p=mul(p,t);}return q;}
+vec2 clg(vec2 q){return vec2(log(length(q)),atan(q.y,q.x));}
+vec2 al(vec2 q){vec2 i=dv(I,q);return -.5*clg(q)+mul(i,vec2(-1./6.,0.)+mul(i,vec2(.0625,0.)-.035185*i));}
+float fall(inout vec2 z){bool up=z.y>0.;vec2 q=up?vec2(z.y,-z.x):vec2(-z.y,z.x);float k=floor(q.x-9.);if(k<1.)return 0.;vec2 t=vec2(q.x-k,q.y),a=al(q),p=t;for(int i=0;i<12;i++)p=t+al(p)-a;z=up?vec2(-p.y,p.x):vec2(p.y,-p.x);return k;}
 vec2 step1(int m,vec2 z,vec2 pv){
  vec2 f,f1,f2,p,q,r;F(z,f,f1,f2);
  if(m==15){if(sinf==1){vec2 h=.5*(z-pv),s,c;F(h,s,q,r);F(.5*(z+pv),p,c,r);return z-mul(f,dv(h,mul(c,s)));}
@@ -161,12 +185,15 @@ vec2 step1(int m,vec2 z,vec2 pv){
  if(m==0)return z-u; if(m==1)return z-mul(u,I+.5*L); if(m==16)return z-mul(u,I+.5*mul(L,I+L)); if(m==2)return z-dv(u,I-L); if(m==3)return z-dv(u,I-.5*L);
  if(m==4)return sinf==1?z-.5*(u+mul(f,f1)):z-mul(u,I+dv(L,2.*(I-L)));
  if(m==6){float n=sinf==1?.7:float(deg);r=csq(vec2((n-1.)*(n-1.),0.)-n*(n-1.)*L);p=I+r;q=I-r;return z-dv(n*u,length(p)>length(q)?p:q);}
- vec2 y=z-u*(m==12?2./3.:1.),Y,Y1,t;F(y,Y,Y1,t);
+ if(m==17){vec2 w=dv(u,z);float e=exp(clamp(-w.x,-80.,80.));return mul(z,e*vec2(cos(w.y),-sin(w.y)));}
+ if(m==21)return z-mul(u,dv(6.*I-3.*L,6.*I-6.*L+mul(mul(u,u),dv(F3(z,f1),f1))));
+ vec2 y=z-u*(m==12?2./3.:m==19?.5:1.),Y,Y1,t;F(y,Y,Y1,t);
+ if(m==19)return z-mul(u,dv(I,cap(dv(Y1,f1)))); if(m==20)return z-.5*mul(u,I+dv(I,cap(dv(Y1,f1))));
  if(m==8)return z-dv(2.*u,I+cap(dv(Y1,f1)));
  if(m==9){F(.5*(z+y),p,q,r);return z-dv(6.*u,I+4.*cap(dv(q,f1))+cap(dv(Y1,f1)));}
  if(m==12){vec2 c=3.*cap(dv(Y1,f1));return z-.5*mul(u,dv(c+I,c-I));}
  vec2 a=cap(dv(Y,f)),ua=mul(u,a);
- if(m==7)return y-ua; if(m==10)return y-dv(ua,I-2.*a); if(m==11)return y-mul(ua,dv(I+3.*a,I+a));
+ if(m==7)return y-ua; if(m==18)return z-dv(u,I-a); if(m==10)return y-dv(ua,I-2.*a); if(m==11)return y-mul(ua,dv(I+3.*a,I+a));
  if(m==13){vec2 w=y-mul(ua,dv(I-.5*a,I-2.5*a));F(w,p,q,r);vec2 b=cap(dv(p,f));return w-mul(mul(u,b),dv(I-a,I-3.*a));}
  vec2 e=I-a,A=dv(dv(a,e),e),w=y-mul(u,A);F(w,p,q,r);vec2 b=cap(dv(p,f)),g=I-b,B=dv(dv(b,g),g);
  return w-mul(mul(u,A),mul(B,dv(I+mul(a,a-b),a-b)));}
@@ -175,19 +202,20 @@ vec3 lit(float h,vec3 c){float k=full.x/1280.;float gx=clamp(dFdx(h)*k*float(aa)
 vec3 roots(vec2 z,int w){
  int m=met[w];float n=0.,st=0.,ct=0.,k=0.,d=0.,dp=1.;int res=0;vec2 pv=z+vec2(.1,0.);
  for(int i=0;i<N;i++){
-  if(sinf==1){if(abs(z.x)>30.){float s=6.*PI*floor(z.x/(6.*PI)+.5);z.x-=s;pv.x-=s;}
+  if(sinf==1&&m==17){if(abs(z.y)>12.){float j=fall(z);if(j>0.){n+=log(1.+j);continue;}}k=floor(z.x/PI+.5);d=length(z-vec2(k*PI,0.));}
+  else if(sinf==1){if(abs(z.x)>30.){float s=6.*PI*floor(z.x/(6.*PI)+.5);z.x-=s;pv.x-=s;}
    if(abs(z.y)>12.){if(D[w]>0.){float j=floor((abs(z.y)-11.)/D[w])+1.;z.y-=sign(z.y)*j*D[w];n+=log(1.+j);continue;}else if(abs(z.y)>18.){res=2;break;}}
    k=floor(z.x/PI+.5);d=length(z-vec2(k*PI,0.));}
   else{d=1e9;for(int j=0;j<deg;j++){float e=length(z-rt[j]);if(e<d){d=e;k=float(j);}}}
-  if(d<2e-3){res=1;if(lord[w]>0.){float q=lk[w*6+(sinf==1?0:int(k))],ld=log(max(d,1e-30));if(d<2e-5)ld=m==15?-10.8:min(-10.8,exp(lord[w])*log(dp)+q*(exp(lord[w])-1.));n+=clamp(1.-log(max(ld+q,-1e4)/-6.2146)/lord[w],-1.,2.);}else n+=clamp(1.-log(2e-3/max(d,1e-9))/.7732,0.,1.);break;}
+  if(d<2e-3){res=1;if(m==17&&sinf==1&&k==0.)n+=clamp(1.-log(2e-3/max(d,1e-30)),0.,1.);else if(lord[w]>0.){float q=lk[w*6+(sinf==1?0:int(k))],ld=log(max(d,1e-30));if(d<2e-5)ld=m==15?-10.8:min(-10.8,exp(lord[w])*log(dp)+q*(exp(lord[w])-1.));n+=clamp(1.-log(max(ld+q,-1e4)/-6.2146)/lord[w],-1.,2.);}else n+=clamp(1.-log(2e-3/max(d,1e-9))/.7732,0.,1.);break;}
   dp=d;
   vec2 f,g,h;F(z,f,g,h);st+=.5+.5*sin(3.*atan(f.y,f.x));ct+=1.;
   vec2 y=step1(m,z,pv);pv=z;
-  if(!(length(y)<1e6)){res=2;break;}
+  if(!(length(y)<(m==17?3e4:1e6))){res=2;break;}
   z=y;n+=1.;}
  if(raw==1)return vec3(float(res)/2.,(clamp(k,-100.,100.)+100.)/255.,0.);
  float h=log(1.+n);st/=max(ct,1.);float M=sinf==1?3.:float(deg);
- vec3 c=res==1?pal(.55*h+mod(k,M)/M+.1*st):res==2&&m==16&&sinf==1?pa:res==2?pal(.55*h+.1*st)*.45:vec3(.015,.015,.03);
+ vec3 c=res==1?pal(.55*h+mod(k,M)/M+.1*st):res==2&&m>=16&&sinf==1?pa:res==2?pal(.55*h+.1*st)*.45:vec3(.015,.015,.03);
  vec3 s=lit(h*3.,c);return res==0?c:s;}
 vec3 mandel(vec2 c){vec2 z=vec2(0.);float q=length(c-vec2(.25,0.));
  bool in1=c.x<q-2.*q*q+.25||dot(c+I,c+I)<.0625;
@@ -272,5 +300,67 @@ class View {
   }
 }
 
-return { PI: PI, METHODS: METHODS, FUNCS: FUNCS, PALS: PALS, GL: GL, View: View, orbitJS: orbitJS, stepJS: stepJS, evalF: evalF, rootOf: rootOf };
+return { PI: PI, METHODS: METHODS, FUNCS: FUNCS, PALS: PALS, GL: GL, View: View, orbitJS: orbitJS, stepJS: stepJS, evalF: evalF, rootOf: rootOf, fall: fall };
+})();
+/* Compare two methods (v76): one window, two root-finding methods, a divider to drag.
+   The picture and the arithmetic come from rootlab.js. */
+(function () {
+  "use strict";
+  var root = document.querySelector("[data-duo]"); if (!root) return;
+  var L = window.RootLab; if (!L || !L.GL) { root.classList.add("nogl"); return; }
+  var $ = function (q) { return root.querySelector(q); }, M = L.METHODS, F5 = L.FUNCS.slice(0, 5), PI = Math.PI;
+  var TEX = ["\\sin z", "z^3 - 1", "z^4 - 1", "z^3 - 2z + 2", "z^6 + z^3 - 1"];
+  var s = { m: 0, m2: 10, f: 0, p: 1, c: [PI / 2, 0], w: 3.2, split: .5 }, timer;
+  var stage = $(".duo-stage"), bar = $(".duo-bar");
+
+  function dot(x, p) { x.beginPath(); x.arc(p[0], p[1], 4.5, 0, 7); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 2; x.strokeStyle = "#04060d"; x.stroke(); }
+  function roots(x, v) {
+    var F = L.FUNCS[s.f], R = F.r || Array.from({ length: 41 }, function (_, i) { return [(i - 20) * PI, 0]; });
+    R.forEach(function (r) { var p = v.toP(r); if (p[0] > -10 && p[1] > -10 && p[0] < v.W + 10 && p[1] < v.H + 10) dot(x, p); });
+  }
+  var view = new L.View(stage, s, { drawn: function () { clearTimeout(timer); timer = setTimeout(stats, 200); }, over: roots });
+
+  // 40 x 40 starting points across the window, each followed in double precision
+  function stats() {
+    var F = L.FUNCS[s.f], h = s.w * view.H / view.W;
+    [[s.m, ".duo-ca", ".duo-cas", ".duo-ta"], [s.m2, ".duo-cb", ".duo-cbs", ".duo-tb"]].forEach(function (q) {
+      var m = q[0], a = [], ok;
+      for (var i = 0; i < 40; i++) for (var j = 0; j < 40; j++) {
+        var o = L.orbitJS(m, F, [s.c[0] + s.w * ((i + .5) / 40 - .5), s.c[1] + h * ((j + .5) / 40 - .5)]);
+        if (o.root != null) a.push(o.steps);
+      }
+      // a few points next to a pole are thrown very far and need thousands of steps, so give the middle value, not the average
+      ok = a.length; a.sort(function (x, y) { return x - y; });
+      var at = function (p) { return a[Math.ceil(p * ok) - 1]; }, n = at(.5), n9 = at(.9), e = M[m].ev;
+      $(q[3]).textContent = M[m].n;
+      $(q[1]).textContent = ok ? n + (n === 1 ? " step" : " steps") : "No roots found";
+      $(q[2]).textContent = e + " evaluation" + (e > 1 ? "s" : "") + " per step" + (ok ? ", so " + n * e + " in all. Nine points in ten need at most " + n9 + (n9 === 1 ? " step. " : " steps. ") : ". ") + (ok / 16).toFixed(ok === 1600 ? 0 : 1) + "% of points reach a root.";
+    });
+  }
+
+  function split(x) {
+    s.split = Math.max(.02, Math.min(.98, x)); bar.style.left = s.split * 100 + "%";
+    bar.setAttribute("aria-valuenow", Math.round(s.split * 100)); view.draw(true);
+  }
+  bar.addEventListener("pointerdown", function (e) { bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener("pointermove", function (e) { if (e.buttons) { var r = stage.getBoundingClientRect(); split((e.clientX - r.left) / r.width); } });
+  bar.addEventListener("keydown", function (e) { var d = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (d) { e.preventDefault(); split(s.split + d); } });
+
+  [["#duo-a", "m"], ["#duo-b", "m2"]].forEach(function (q) {
+    var sel = $(q[0]); [0, 17, 1, 16, 2, 3, 21, 4, 5, 6, 19, 20, 18, 7, 8, 9, 10, 11, 12, 13, 14, 15].forEach(function (i) { sel.add(new Option(M[i].n, i)); }); sel.value = s[q[1]];
+    sel.addEventListener("change", function () { s[q[1]] = +sel.value; view.draw(); });
+  });
+
+  var box = $(".duo-f"), btns = F5.map(function (F, i) {
+    var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", F.n);
+    if (window.katex) { try { window.katex.render(TEX[i], b, { throwOnError: false }); } catch (e) { b.textContent = F.n; } } else b.textContent = F.n;
+    b.addEventListener("click", function () { pick(i); s.f = i; s.c = F.c.slice(); s.w = F.w; view.home = { c: F.c.slice(), w: F.w }; view.draw(); });
+    box.appendChild(b); return b;
+  });
+  function pick(i) { btns.forEach(function (b, j) { b.classList.toggle("on", i === j); b.setAttribute("aria-pressed", i === j); }); }
+  pick(0);
+
+  root.querySelectorAll("[data-duo-act]").forEach(function (b) {
+    b.addEventListener("click", function () { var a = b.dataset.duoAct; if (a === "zin") view.zoom(.6); else if (a === "zout") view.zoom(1 / .6); else view.reset(); });
+  });
 })();

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore | Sayantan Chakraborty</title>
+<meta name="description" content="Every live explorer in one place: root-finding fractals for sin z, internal rays, the Newton landscape, the Tandelbrot set, Mandelbrot and Julia sets and a deep zoom.">
+<link rel="canonical" href="https://sayantanchakrabortycomplexmath.com/explore.html">
+<meta name="theme-color" content="#070b18">
+<meta name="color-scheme" content="dark light">
+<meta name="darkreader-lock">
+<script>try{var t=localStorage.getItem("theme");if(sessionStorage.getItem("rc")){t="dark";document.documentElement.dataset.rc="1"}if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<meta name="view-transition" content="same-origin">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Sayantan Chakraborty"><meta property="og:title" content="Explore | Sayantan Chakraborty"><meta property="og:description" content="Every live explorer in one place: root-finding fractals for sin z, internal rays, the Newton landscape, the Tandelbrot set, Mandelbrot and Julia sets and a deep zoom."><meta property="og:url" content="https://sayantanchakrabortycomplexmath.com/explore.html"><meta property="og:image" content="https://sayantanchakrabortycomplexmath.com/assets/img/og-card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Sayantan Chakraborty, complex dynamics: a Newton-type fractal flower"><meta name="twitter:image" content="https://sayantanchakrabortycomplexmath.com/assets/img/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/cg-3.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-1.woff2" crossorigin>
+<style>.vsubhead[id]{scroll-margin-top:24px}@font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url(/assets/fonts/cg-0.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; } @font-face { font-family: 'Cormorant Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url(/assets/fonts/cg-1.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; } @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/cg-2.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; } @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/cg-3.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; } @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url(/assets/fonts/cg-2.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; } @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 500; font-display: swap; src: url(/assets/fonts/cg-3.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; } @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/cg-2.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; } @font-face { font-family: 'Cormorant Garamond'; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/cg-3.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; } @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/inter-0.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; } @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400; font-display: swap; src: url(/assets/fonts/inter-1.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; } @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url(/assets/fonts/inter-0.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; } @font-face { font-family: 'Inter'; font-style: normal; font-weight: 500; font-display: swap; src: url(/assets/fonts/inter-1.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; } @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/inter-0.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; } @font-face { font-family: 'Inter'; font-style: normal; font-weight: 600; font-display: swap; src: url(/assets/fonts/inter-1.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; } </style>
+<link rel="stylesheet" href="/assets/style.css?v=41">
+<link rel="stylesheet" href="/assets/livefig.css?v=2"><link rel="stylesheet" href="/assets/duo.css?v=3"><link rel="stylesheet" href="/assets/katex/katex.min.css" media="print" onload="this.media='all'">
+<script defer src="/assets/katex/katex.min.js"></script>
+<script defer src="/assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<link rel="preload" as="image" href="/assets/img/header.webp" fetchpriority="high">
+</head>
+<body id="top">
+<div class="progress" aria-hidden="true"></div>
+<header class="nav always"><div class="wrap"><a class="brand" href="/">Sayantan <span>Chakraborty</span></a><nav class="links" aria-label="Main"><a href="/">Home</a><a href="/research.html">Research</a><a href="/visualisations.html">Visualisations</a><a href="/explore.html" class="active" aria-current="page">Explore</a><a href="/gallery.html">Gallery</a><a href="/notes.html">Notes</a><a href="/teaching.html">Teaching</a><a href="/cv.html">CV</a><a href="/contact.html">Contact</a></nav><button class="themebtn" type="button" aria-label="Switch to light mode" title="Light / dark"><span class="ic-sun" aria-hidden="true">☀</span><span class="ic-moon" aria-hidden="true">☾</span></button><button class="burger" aria-label="Menu" aria-expanded="false">☰</button></div></header>
+<div class="phead" data-seed="0.33"><div class="bgimg"></div><canvas class="pjulia" aria-hidden="true"></canvas><div class="wrap"><p class="kicker">Sayantan Chakraborty</p><h1>Explore</h1><p>Every live explorer in one place. Each one is computed in your browser while you play.</p></div></div>
+<main><section class="exindex"><div class="wrap"><nav class="exgrid" aria-label="Explorers on this page"><a href="#newton"><img src="/assets/img/ex-newton.webp" alt="" width="560" height="350" decoding="async"><b>Root-finding methods</b></a><a href="#compare"><img src="/assets/img/ex-compare.webp" alt="" width="560" height="350" decoding="async"><b>Compare two methods</b></a><a href="#rays"><img src="/assets/img/ex-rays.webp" alt="" width="560" height="350" decoding="async"><b>Internal rays</b></a><a href="#landscape"><img src="/assets/img/ex-landscape.webp" alt="" width="560" height="350" decoding="async"><b>Newton landscape</b></a><a href="#newton-plane"><img src="/assets/img/ex-newton-plane.webp" alt="" width="560" height="350" decoding="async"><b>Newton parameter plane</b></a><a href="#tandelbrot-explorer"><img src="/assets/img/ex-tandelbrot-explorer.webp" alt="" width="560" height="350" decoding="async"><b>Tandelbrot set</b></a><a href="#explore"><img src="/assets/img/ex-explore.webp" alt="" width="560" height="350" decoding="async"><b>Mandelbrot and Julia sets</b></a><a href="#deep"><img src="/assets/img/ex-deep.webp" alt="" width="560" height="350" decoding="async"><b>Deep zoom</b></a></nav></div></section>
+<section id="newton" class="nwsec"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Root-finding for $\sin z$, live</h2></div><p class="muted">The picture behind two of my papers and the fractals in the videos, computed in your browser. Twenty-two methods, and every point is coloured by the root $k\pi$ it falls into. A point stays nearly black if it finds no root within 300 steps. For Newton’s method the big basins meet exactly along the gold lines $\operatorname{Re} z = \frac{\pi}{2} + k\pi$: that is the common-boundary theorem. Pick another method to see what it does with the same starting points, jump to the spots the videos dive into, and zoom as far as your graphics card allows.</p></div>
+<div class="newton" data-newton>
+<div class="ex-panel nw-panel">
+<div class="ex-bar"><b>Root-finding methods for $\sin z$</b><span>colour = which root $k\pi$ a point flows to · brightness = how fast · scroll to zoom, drag to pan, click for an orbit</span></div>
+<div class="ex-stage nw-stage"><canvas class="nw-c" aria-label="Basins of attraction of a root-finding method for sin z"></canvas><canvas class="nw-o" aria-hidden="true"></canvas>
+<div class="ex-read"><b class="nw-p">$N(z) = z - \tan z$</b><span class="nw-r">click a point to follow its orbit</span><span class="ex-zz">zoom <b class="nw-z">×1</b></span></div>
+<div class="ex-tools"><button data-nact="zin" aria-label="Zoom in">+</button><button data-nact="zout" aria-label="Zoom out">−</button><button data-nact="reset" aria-label="Reset view">⟲</button><button data-nact="clear" aria-label="Clear orbit">○</button></div>
+</div></div>
+<div class="ex-controls">
+<p class="nw-about" aria-live="polite"></p>
+<div class="ex-themes"><span>Method</span><button data-method="0" class="on">Newton</button><button data-method="17">Exponential Newton</button><button data-method="2">Chebyshev</button><button data-method="5">Abbasbandy</button><button data-method="1">Schröder</button><button data-method="3">Halley</button><button data-method="21">Householder</button><button data-method="6">Super-Halley</button><button data-method="4">Steffensen</button><button data-method="7">Laguerre</button><button data-method="16">Secant</button></div>
+<div class="ex-themes"><span>Multi-step</span><button data-method="19">Midpoint Newton</button><button data-method="20">Harmonic-mean Newton</button><button data-method="18">Newton–secant</button><button data-method="8">Potra–Pták</button><button data-method="9">Weerakoon–Fernando</button><button data-method="10">Simpson–Newton</button><button data-method="11">Ostrowski</button><button data-method="12">King</button><button data-method="13">Jarratt</button><button data-method="14">Neta</button><button data-method="15">Kung–Traub</button></div>
+<div class="ex-presets"><span>Go to</span><button data-view="0,0,7.5">Whole picture</button><button data-target>Where this method’s guided zoom ends</button><button data-view="1.5708,0,0.6">The pole $\frac{\pi}{2}$</button><button data-view="1.5708,0.45,0.1,0">Bubbles on the line</button><button data-view="1.30351,-0.25137,0.02,2">Chebyshev flowers ✿</button><button data-view="0.89477,1.48643,0.05,1">Schröder rosary ❖</button><button data-view="1.55243,0.92078,0.08,3">Halley buds</button><button data-view="1.12061,0,0.5,4">Steffensen pole</button></div>
+<div class="ex-themes"><span>Style</span><button data-gloss="1" class="on">Glossy</button><button data-gloss="0">Classic</button><button data-lines class="on" title="A point on these lines stays on them, so it never reaches a root. True for every method here except exponential Newton, Steffensen and the secant method.">Lines $\operatorname{Re} z = \frac{\pi}{2} + k\pi$</button></div><div class="ex-themes"><span>Colours</span><button data-ntheme="0" class="on">Jewel</button><button data-ntheme="1">Ember</button><button data-ntheme="2">Bloom</button></div>
+</div>
+<p class="ex-nogl">Your browser can’t run the live explorer (it needs WebGL).</p>
+</div>
+<div class="vsubhead reveal" id="compare"><h3>Compare two methods</h3><p class="muted">One region, two methods. Drag the white handle across the picture. Under each side is what that method costs in this window. Why some need fewer steps is in <a href="/notes/convergence.html">Note 11</a>.</p></div>
+<div class="duo" data-duo>
+<div class="duo-pick"><div><label for="duo-a">Left</label><select id="duo-a"></select></div><div><label for="duo-b">Right</label><select id="duo-b"></select></div></div>
+<div class="ex-themes duo-f"><span>Function</span></div>
+<div class="ex-panel"><div class="ex-stage duo-stage"><button class="duo-bar" type="button" role="slider" aria-label="Divider between the two methods" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i aria-hidden="true">⇆</i></button><span class="duo-tag duo-ta"></span><span class="duo-tag duo-tb"></span>
+<div class="ex-tools"><button type="button" data-duo-act="zin" aria-label="Zoom in">+</button><button type="button" data-duo-act="zout" aria-label="Zoom out">−</button><button type="button" data-duo-act="reset" aria-label="Reset view">⟲</button></div>
+</div></div>
+<div class="duo-res"><div><b class="duo-ca"></b><span class="duo-cas"></span></div><div><b class="duo-cb"></b><span class="duo-cbs"></span></div></div>
+<p class="duo-hint muted">The white dots are the roots. $1600$ starting points are spread evenly across the window, and each is followed until it comes within $0.001$ of a root. The number of steps is the middle value: half of the points that reach a root need at most that many. An evaluation is one value of $f$, $f'$, $f''$ or $f'''$. Drag to move; pinch or use the buttons to zoom.</p>
+<p class="ex-nogl">Your browser can’t run the live comparison (it needs WebGL 2).</p>
+</div>
+</div></section>
+<section id="rays" class="rpsec alt"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Play with a theorem</p><h2>Where do the rays land?</h2></div><p class="muted">In the Böttcher coordinate of the basin <span style="white-space:nowrap">$\mathcal U_0$,</span> Newton’s map $N(z) = z - \tan z$ is just $w \mapsto w^3$. The internal ray $R(\theta)$ is the curve that this coordinate straightens into the radius at angle $\theta$. Our paper works out exactly which rays land at the same point. Drag the dot round the disc and watch $R(\theta)$ find its landing point, live.</p></div>
+<div class="rays reveal" data-rays>
+<div class="ex-panel rp-panel">
+<div class="ex-bar"><b>Internal rays of $\mathcal U_0$ for $N(z) = z - \tan z$</b><span>gold = the basin $\mathcal U_0$ · dashed = the walls $\operatorname{Re} z = \pm\frac{\pi}{2}$ · faint grid = rays and equipotentials of the Böttcher coordinate · $N$ sends each ring to the next one in</span></div>
+<div class="rp-grid">
+<div class="rp-stage"><canvas class="rp-c" aria-label="The immediate basin of 0 for Newton's method for sin z, with the selected internal ray"></canvas></div>
+<div class="rp-side">
+<canvas class="rp-d" tabindex="0" aria-label="Angle disc: drag to choose the ray angle, or use the arrow keys"></canvas>
+<p class="rp-th">$\theta$</p>
+<p class="rp-out" aria-live="polite"></p>
+<p class="rp-key"><i class="k1"></i>angles landing on $\operatorname{Re} z = \frac{\pi}{2}$ <i class="k2"></i>on $\operatorname{Re} z = -\frac{\pi}{2}$ <i class="k3"></i>pairs that land together</p>
+</div></div></div>
+<div class="ex-controls">
+<div class="ex-presets"><span>Try</span><button data-th="0/1">$R(0), R(\frac12)$: infinity</button><button data-th="1/6">$R(\frac16), R(\frac13)$: the pole</button><button data-th="1/18">$R(\frac1{18}), R(\frac19)$: a prepole</button><button data-th="1/8">$R(\frac18)$: the wall</button><button data-th="1/4">$R(\frac14)$: $x^*$</button></div>
+<div class="ex-themes"><span>Move</span><button data-times3>Apply $N$, so $\theta \mapsto 3\theta$</button><button data-play>▶ Spin</button></div>
+</div>
+<p class="muted rp-src">This is Theorem 2.3 of <a href="/research.html">Common boundaries and internal rays of the immediate basins of Newton’s method for $\sin z$</a>: two rays land together exactly when their angles are $\{0, \frac12\}$ or $\{\frac{m}{2\cdot 3^n}, \frac{m+1}{2\cdot 3^n}\}$ with $m \equiv 1 \pmod 3$, and the rays reaching the wall $\operatorname{Re} z = \frac{\pi}{2}$ have angles in $\frac12 C$, where $C$ is the middle-thirds Cantor set.</p>
+</div></div></section>
+<section id="landscape"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>The Newton landscape of $\sin z$</h2></div><p class="muted">Every point of the plane, lifted by how many steps of $N(z) = z - \tan z$ it needs to reach a root. Each root $k\pi$ sits at the bottom of a smooth valley, one colour per basin, and the Julia set rises into ridges: the walls $\operatorname{Re} z = \frac{\pi}{2} + k\pi$ and the strings of bubbles along them. Point anywhere to watch that orbit roll downhill to its root; drag to turn the landscape, pinch to move closer.</p></div>
+<div class="lab3 rl" data-relief><canvas aria-label="3D relief of the Newton basins of sin z"></canvas><p class="lc">Height: how many Newton steps a point needs to reach a root (log scale); each thin contour is one more step. Colour: which root it reaches: $-\pi$ rose, $0$ gold, $\pi$ blue, and roots further out repeat these three colours. The ridges along $\operatorname{Re} z = \pm\frac{\pi}{2}$ and the strings of peaks beside them are the Julia set, where the number of steps blows up.</p></div>
+</div></section>
+<section id="newton-plane" class="alt"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>A parameter plane for Newton’s method</h2></div><p class="muted">Shift the sine by a constant: $f_a(z) = \sin z + a$, with Newton map $N_a(z) = z - \frac{\sin z + a}{\cos z}$. Besides the roots, $N_a$ has free critical points at $z = k\pi$. Since $N_a$ commutes with $z \mapsto z + 2\pi$ and $z \mapsto \pi - z$, they all share one fate, so the orbit of $0$ alone decides. Left: each point is a value of $a$, coloured by the root the orbit of $0$ finds, and dark when it finds none. There an attracting cycle that is not a root takes over, and Newton’s method fails on a whole open set; little Mandelbrot sets appear. Right: the basins of the roots for the $a$ you pick. This is the family of the <a href="/visualisations.html#v-newton-sinc">parameter-plane video</a>, with $a$ in place of $c$.</p></div>
+<div class="lab3" data-hplane><div class="hp-two"><div><p class="hp-lab"><span>Parameter plane of $a$ · click to pick</span><span class="z"><button data-zm="in" data-p="0" aria-label="Zoom in">+</button><button data-zm="out" data-p="0" aria-label="Zoom out">−</button><button data-zm="reset" data-p="0" aria-label="Reset">⟲</button></span></p><canvas aria-label="Parameter plane of a"></canvas></div><div><p class="hp-lab"><span>Basins of $N_a$</span><span class="z"><button data-zm="in" data-p="1" aria-label="Zoom in">+</button><button data-zm="out" data-p="1" aria-label="Zoom out">−</button><button data-zm="reset" data-p="1" aria-label="Reset">⟲</button></span></p><canvas aria-label="Basins of the Newton map"></canvas></div></div>
+<p class="lr hp-read"></p><div class="lbar"><span class="lk">Try</span><button data-h="0,0">$a = 0$, plain $\sin z$</button><button data-h="1.6,0.35">$a = 1.6 + 0.35i$</button><button data-h="-2.19,0">$a = -2.19$, a trap</button><button data-h="0,1.2">$a = 1.2i$</button></div>
+<p class="lc">Scroll on either picture to zoom. A dark point on the left means the orbit of $0$ found no root within 400 steps.</p></div>
+</div></section>
+<section id="tandelbrot-explorer" class="tbsec"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Explore the Tandelbrot set</h2></div><p class="muted">The Tandelbrot set lives in the parameter plane of $T_\alpha(z) = \dfrac{e^{\rho(\alpha-1)z} - 1}{\alpha e^{\rho(\alpha-1)z} - 1}$ with $\rho = \frac{1}{8}$. The fixed point $0$ always attracts; a parameter $\alpha$ lies outside the set when the free asymptotic value $\frac{1}{\alpha}$ falls into $0$ too. Zoom into the set on the left, click any $\alpha$, and its dynamical plane appears on the right.</p></div>
+<div class="explorer tandel" data-tandel data-t="3">
+<div class="ex-panel">
+<div class="ex-bar"><b>Parameter plane</b><span>the Tandelbrot set · scroll to zoom, drag to pan, click to pick $\alpha$</span></div>
+<div class="ex-stage"><canvas class="tb-p" aria-label="The Tandelbrot set: zoom, pan, and click to choose alpha"></canvas>
+<div class="ex-read"><span class="ex-zz">zoom <b class="tb-pz">×1</b></span></div>
+<div class="ex-tools"><button data-tact="pin" aria-label="Zoom in">+</button><button data-tact="pout" aria-label="Zoom out">−</button><button data-tact="preset" aria-label="Whole set">⟲</button></div>
+</div></div>
+<div class="ex-panel">
+<div class="ex-bar"><b>Dynamical plane</b><span>the map $T_\alpha$ for your $\alpha$ · click a point for its orbit</span></div>
+<div class="ex-stage"><canvas class="tb-j" aria-label="Dynamical plane of the chosen map"></canvas><canvas class="tb-o ex-o" aria-hidden="true"></canvas>
+<div class="ex-read"><span class="ex-k tb-k">…</span><span>$\alpha$ = <b class="tb-a">…</b></span><span class="ex-zz">zoom <b class="tb-z">×1</b></span></div>
+<div class="ex-tools"><button data-tact="zin" aria-label="Zoom in">+</button><button data-tact="zout" aria-label="Zoom out">−</button><button data-tact="reset" aria-label="Reset view">⟲</button><button data-tact="clear" aria-label="Clear orbit">○</button></div>
+</div></div>
+<div class="ex-controls">
+<div class="ex-presets"><span>Visit</span><button data-tv="-0.0108,0,0.046">Whole set</button><button data-tv="-0.0108,0,0.046,-0.012,0">Main shell component</button><button data-tv="-0.0108,0,0.046,-0.0142,0.0151">A period-two bulb</button><button data-tv="-0.0009,0,0.0045,-0.0012,0.0004">Cusps at the virtual centre $0$</button><button data-tv="-0.020788,0.00826,0.0006,-0.020788,0.00826">Spirals (the video’s target)</button></div>
+<div class="ex-themes"><span>Palette</span><button data-ttheme="0" class="on">Ember</button><button data-ttheme="1">Flowers</button><button data-ttheme="2">Ice</button><button data-ttheme="3">Jewel</button></div>
+</div>
+<p class="ex-nogl">Your browser can’t run the live explorer (it needs WebGL). Try a recent Chrome, Safari or Firefox.</p>
+</div>
+</div></section>
+<section id="explore" class="alt"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Explore the quadratic family</h2></div><p class="muted">The Mandelbrot set lives in the parameter plane of $z\mapsto z^2+c$. Each point $c$ you touch chooses the Julia set drawn in the dynamical plane. Inside the Mandelbrot set the Julia set is connected; outside it falls apart into Cantor dust. Scroll on the Julia set to zoom.</p></div>
+<div class="explorer" data-explorer data-t="3">
+<div class="ex-panel">
+<div class="ex-bar"><b>Parameter plane</b><span>the Mandelbrot set · hover to preview, click to pick $c$</span></div>
+<div class="ex-stage"><canvas class="ex-m" aria-label="Mandelbrot set: hover or click to choose c"></canvas></div>
+</div>
+<div class="ex-panel ex-big">
+<div class="ex-bar"><b>Dynamical plane</b><span>Julia set of $z^2 + c$ · scroll to zoom, drag to pan, click for an orbit</span></div>
+<div class="ex-stage"><canvas class="ex-j" aria-label="Julia set for the chosen c"></canvas><canvas class="ex-o" aria-hidden="true"></canvas>
+<div class="ex-read"><span class="ex-k">…</span><span>$c$ = <b class="ex-c">…</b></span><span class="ex-zz">zoom <b class="ex-z">×1</b></span></div>
+<div class="ex-tools"><button data-act="zin" aria-label="Zoom in">+</button><button data-act="zout" aria-label="Zoom out">−</button><button data-act="reset" aria-label="Reset view">⟲</button><button data-act="clear" aria-label="Clear orbit">○</button></div>
+</div></div>
+<div class="ex-controls">
+<div class="ex-presets"><span>Visit</span><button data-c="-0.1226,0.7449">Douady rabbit</button><button data-c="-0.7269,0.1889">Spiral galaxy</button><button data-c="-0.3905,-0.5868">Siegel disc</button><button data-c="-0.8,0.156">Dragon</button><button data-c="-1.7549,0">Airplane</button><button data-c="0,1">Dendrite, c = i</button><button data-c="-0.7454,0.1130">Seahorse valley</button><button data-c="0.3,0.5">Cantor dust</button><button data-act="drift">✦ Drift</button></div>
+<div class="ex-themes"><span>Palette</span><button data-theme="3" class="on">Ember rosary</button><button data-theme="4">Nested flowers</button><button data-theme="5">Jewel</button><button data-theme="6">Ice</button><button data-theme="0">Gold</button><button data-theme="1">Fire</button><button data-theme="2">Aurora</button></div>
+</div>
+<p class="ex-nogl">Your browser can’t run the live explorer (it needs WebGL). Try a recent Chrome, Safari or Firefox.</p>
+</div>
+</div></section>
+<section id="deep"><div class="wrap">
+<div class="playhead reveal"><div><p class="kicker">Interactive</p><h2>Deep zoom, past $10^{-30}$</h2></div><p class="muted">Ordinary explorers use 64-bit numbers and turn to mush near $10^{-14}$. This one computes a single reference orbit exactly, with as many bits as the zoom needs, and draws every pixel as a tiny offset from it (perturbation theory). It opens at width $3 \times 10^{-30}$ near a point where the orbit of $0$ lands on a repelling cycle, so the same spirals keep coming back at every scale. Click or tap to zoom in four times.</p></div>
+<div class="lab3 dz" data-deep data-re="-0.6849450645034784841356543223238218676084" data-im="0.3801014649815613197950745223066108242017" data-w="3" data-we="-30"><canvas aria-label="Deep zoom into the Mandelbrot set: click to zoom in"></canvas><p class="lr dz-read"></p>
+<div class="lbar"><span class="lk">Jump to</span><button data-go="-0.75,0,3,0">Whole set</button><button data-go="-0.6849450645034784841356543223238218676084,0.3801014649815613197950745223066108242017,3,-6">$\times 10^{6}$</button><button data-go="-0.6849450645034784841356543223238218676084,0.3801014649815613197950745223066108242017,3,-14">$\times 10^{14}$</button><button data-go="-0.6849450645034784841356543223238218676084,0.3801014649815613197950745223066108242017,3,-22">$\times 10^{22}$</button><button data-go="-0.6849450645034784841356543223238218676084,0.3801014649815613197950745223066108242017,3,-30">$\times 10^{30}$</button><button data-zo>− Zoom out</button></div></div>
+</div></section>
+</main>
+<footer><div class="wrap"><div class="sig">Sayantan Chakraborty</div><a href="/research.html">Papers</a><a href="https://arxiv.org/search/?query=Sayantan+Chakraborty&searchtype=author">arXiv</a><a href="#" data-orcid>ORCID</a><a href="#" data-scholar>Google Scholar</a><a href="https://github.com/sayantan008">GitHub</a><a href="https://linkedin.com/in/sayantan-chakraborty-a48a26401">LinkedIn</a><a href="#" data-email>Email</a><span>© 2026 · Kolkata, India · Updated December 2026</span><a href="#top" class="totop" aria-label="Back to top">↑</a></div></footer>
+<script src="/assets/explorer.js?v=26" defer></script>
+<script src="/assets/tandel.js?v=1" defer></script>
+<script src="/assets/rootlab.js?v=2" defer></script>
+<script src="/assets/newton.js?v=30" defer></script>
+<script src="/assets/deepzoom.js?v=1" defer></script>
+<script src="/assets/hplane.js?v=1" defer></script>
+<script src="/assets/relief.js?v=3" defer></script>
+<script src="/assets/site.js?v=35" defer></script>
+<script src="/assets/rays.js?v=4" defer></script>
+<script>if(/^#ray=/.test(location.hash))addEventListener("load",function(){document.getElementById("rays").scrollIntoView()});</script>
+</body>
+</html>
