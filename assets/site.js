@@ -358,7 +358,7 @@ const GOATCOUNTER = "sayantan-math";
   });
 })();
 
-// Keep a comma, full stop or bracket on the same line as a short formula before it
+// Keep a comma, full stop or bracket on the same line as the formula before it
 (function () {
   function glue() {
     var ks = document.querySelectorAll(".katex");
@@ -369,12 +369,43 @@ const GOATCOUNTER = "sayantan-math";
       var n = w.nextSibling;
       if (!n || n.nodeType !== 3) continue;
       var m = /^[,.;:)!?\u2019\u201d]+/.exec(n.nodeValue); if (!m) continue;
-      var wd = k.getBoundingClientRect().width, an = k.querySelector("annotation");
-      if (wd > 200 || (!wd && an && an.textContent.length > 24)) continue; // long formulas may still break inside
       var s = document.createElement("span"); s.className = "mglue"; s.style.whiteSpace = "nowrap";
       w.parentNode.insertBefore(s, w); s.appendChild(w); s.appendChild(document.createTextNode(m[0]));
       n.nodeValue = n.nodeValue.slice(m[0].length);
     }
   }
   if (document.readyState === "complete") glue(); else window.addEventListener("load", glue);
+})();
+
+// One formula, one line (style.css forbids breaks inside a formula). A formula wider than its column is made
+// smaller until it fits; under 55% of its size a displayed one scrolls sideways and one in a sentence may break.
+(function () {
+  var MIN = 0.55;
+  function fit() {
+    var ks = document.querySelectorAll(".katex"), jobs = [];
+    for (var i = 0; i < ks.length; i++) { ks[i].style.fontSize = ""; ks[i].style.whiteSpace = ""; }
+    for (i = 0; i < ks.length; i++) {
+      var k = ks[i], d = k.closest(".katex-display"), h = k.querySelector(".katex-html"), box, w = 0, cs, room;
+      if (!h || !h.getClientRects().length) continue;
+      if (d) { box = d; w = d.scrollWidth > d.clientWidth ? d.scrollWidth : 0; }
+      else { box = k.parentElement; while (box && getComputedStyle(box).display === "inline") box = box.parentElement; w = h.getBoundingClientRect().width; }
+      if (!box || !w) continue;
+      cs = getComputedStyle(box); room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (d) { w = 0; var c = h.querySelectorAll(":scope > .base"); for (var j = 0; j < c.length; j++) w += c[j].getBoundingClientRect().width; }
+      if (room > 40 && w > room + 0.5) jobs.push([k, d, room / w]);
+    }
+    jobs.forEach(function (j) {
+      var r = Math.floor(j[2] * 98) / 100, k = j[0];
+      if (r < MIN) { if (!j[1]) { k.style.whiteSpace = "normal"; return; } r = MIN; }
+      k.style.fontSize = (parseFloat(getComputedStyle(k).fontSize) * r).toFixed(2) + "px";
+    });
+  }
+  var t; function soon() { clearTimeout(t); t = setTimeout(fit, 80); }
+  function start() {
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    var W = innerWidth; addEventListener("resize", function () { if (innerWidth !== W) { W = innerWidth; soon(); } });
+    new MutationObserver(function (m) { m.forEach(function (x) { x.addedNodes.forEach(function (n) { if (n.nodeType === 1 && (n.classList.contains("katex") || n.querySelector(".katex")) && !n.classList.contains("mglue")) soon(); }); }); }).observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("toggle", soon, true);
+  }
+  if (document.readyState === "complete") start(); else window.addEventListener("load", start);
 })();

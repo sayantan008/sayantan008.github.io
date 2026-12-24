@@ -792,3 +792,5 @@ html[data-theme=light] .ncard:hover h2{color:#6b4c12}
 @media (min-width:641px) and (max-width:980px){.ngrid .ncard.wide:last-child{grid-column:auto;flex-direction:column}.ngrid .ncard.wide:last-child .nc-im{flex:none;min-height:0;aspect-ratio:16/10}.ngrid .ncard.wide:last-child .nc-tx{align-self:auto;padding:20px 22px 24px}.ngrid .ncard.wide:last-child h2{font-size:1.5rem;margin-bottom:8px}.ngrid .ncard.wide:last-child .nc-tx p:last-child{font-size:.95rem}}
 @media (max-width:640px){.ngrid{grid-template-columns:minmax(0,1fr);gap:18px}.ncard.wide{flex-direction:column}.ncard.wide .nc-im{flex:none;min-height:0;aspect-ratio:16/10}.ncard.wide .nc-tx{align-self:auto;padding:20px 22px 24px}.ncard.wide h2{font-size:1.7rem}}
 @media (prefers-reduced-motion:reduce){.nc-im img{transition:none}.ncard:hover img{transform:none}}
+/* v79: one formula, one line (site.js makes a formula smaller where the column is too narrow) */
+.katex{white-space:nowrap}
