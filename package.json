@@ -1,0 +1,9 @@
+{
+  "name": "amc8-practice",
+  "private": true,
+  "description": "Mathematics practice site: static pages plus one serverless function for adaptive AI problems",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.23.0",
+    "@supabase/supabase-js": "2.121.0"
+  }
+}

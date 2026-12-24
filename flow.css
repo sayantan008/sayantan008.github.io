@@ -1,0 +1,48 @@
+/* The flowchart solution (flow.js). Also linked by the printed worksheet, so every colour has a plain fallback. */
+.flowbox{margin-top:20px;border-top:1px solid var(--line,#ddd);padding-top:14px}
+.flowbox>summary{cursor:pointer;font-weight:600;color:var(--acc2,#1d2bd8);min-height:32px}
+.flow{--fl:var(--acc2,#1d2bd8);max-width:600px;margin:14px auto 6px;font-family:Spectral,Georgia,serif;font-size:1.0625em;line-height:1.55;color:var(--ink,#111)}
+.flow b{font:600 .72em/1.4 Outfit,Arial,sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.flow .katex{white-space:normal}
+.fl-goal,.fl-ask,.fl-step,.fl-case,.fl-end{overflow-wrap:break-word;min-width:0}
+.fl-goal,.fl-ask{margin:0 46px;padding:10px 22px 12px;text-align:center}
+.fl-goal>b,.fl-ask>b{display:block;color:var(--fl)}
+.fl-goal{border:1.5px solid var(--fl);border-radius:26px;background:var(--soft,#edefff)}
+.fl-ask{border:1.5px dashed var(--fl);border-radius:14px}
+.fl-loop{position:relative;padding:0 46px}
+.fl-step{position:relative;border:1.5px solid var(--line,#ccd);border-left:4px solid var(--fl);border-radius:12px;background:var(--paper2,#fafbff);padding:9px 16px 11px 50px}
+.fl-step>b{display:block;color:var(--mute,#595d80)}
+.fl-n{position:absolute;left:12px;top:11px;width:26px;height:26px;border-radius:50%;background:var(--acc,#1d2bd8);color:#fff;font:700 14px/26px Outfit,Arial,sans-serif;text-align:center}
+.fl-split{padding-bottom:9px}.fl-split .fl-n{top:4px}
+.fl-check{border-left-color:var(--sun,#ffc93c);padding-left:16px}
+.fl-cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:14px 10px;padding-top:14px}
+.fl-case{position:relative;border:1.5px solid var(--line,#ccd);border-radius:12px;padding:9px 12px;font-size:.94em;background:var(--paper,#fff)}
+.fl-case::before{content:'';position:absolute;left:50%;top:-15px;height:14px;border-left:2px solid var(--fl)}
+.fl-down{display:block;position:relative;width:2px;height:24px;margin:0 auto;background:var(--fl)}
+.fl-down::after{content:'';position:absolute;left:-4px;bottom:0;border:5px solid transparent;border-top:7px solid var(--fl);border-bottom:0}
+.fl-dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px) minmax(0,1fr);align-items:center}
+.fl-dia{position:relative;height:104px;display:grid;place-items:center;text-align:center;font:600 14px/1.3 Outfit,Arial,sans-serif}
+.fl-dia svg{position:absolute;inset:0;width:100%;height:100%}
+.fl-dia path{fill:var(--paper,#fff);stroke:var(--sun,#e0a800);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.fl-dia span{position:relative;max-width:150px;padding:0 6px}
+.fl-no{position:relative;border-top:2px dashed var(--mute,#777);margin-right:-24px}
+.fl-rail{position:absolute;right:22px;top:26px;bottom:51px;width:24px;border:2px dashed var(--mute,#777);border-left:0;border-bottom:0;border-top-right-radius:10px}
+.fl-rail::before{content:'';position:absolute;left:-1px;top:-6px;border:5px solid transparent;border-right:7px solid var(--mute,#777);border-left:0}
+.fl-no em,.fl-yes em{position:absolute;font:600 12px/1 Outfit,Arial,sans-serif;color:var(--mute,#595d80)}
+.fl-no em{right:28px;top:-17px}.fl-yes{height:32px}.fl-yes em{left:12px;top:7px;color:var(--ok,#0f7a43)}
+.fl-end{width:fit-content;max-width:calc(100% - 92px);margin:0 auto;padding:10px 26px;border-radius:30px;background:var(--okbg,#e4f7ec);border:1.5px solid var(--ok,#0f7a43);font:700 1.05em/1.5 Outfit,Arial,sans-serif;text-align:center}
+@media(max-width:560px){
+ .flow{font-size:1em}.fl-loop{padding:0 26px 0 0}.fl-goal,.fl-ask{margin:0 26px 0 0;padding:9px 14px 11px}.fl-loop~.fl-down,.fl-end,.flow>.fl-down{left:-13px}.fl-end{position:relative;max-width:calc(100% - 26px)}
+ .fl-step{padding:8px 11px 10px 44px}.fl-check{padding-left:12px}.fl-n{left:9px}.fl-dec{grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr)}.fl-rail{right:2px}.fl-no em{right:2px}
+}
+@media print{.flow{font-size:9.5pt;margin:0;max-width:none}.fl-loop{padding:0 26px 0 0}.fl-goal,.fl-ask{margin:0 26px 0 0;padding:5px 10px}.fl-step{padding:5px 10px 6px 38px}.fl-n{left:7px;top:7px;width:22px;height:22px;font-size:12px;line-height:22px}.fl-rail{right:2px}.fl-down{height:14px}.fl-dia{height:70px;font-size:11px}.fl-rail{bottom:34px}.fl-dec{grid-template-columns:minmax(0,1fr) 170px minmax(0,1fr)}}
+/* the Adaptive page while the next problem is on its way */
+.genbar{height:6px;border-radius:6px;background:var(--soft);overflow:hidden;margin-bottom:14px}
+.genbar i{display:block;height:100%;width:100%;border-radius:6px;background:linear-gradient(90deg,var(--acc2),var(--coral));transform-origin:0 50%;animation:genbar 1.2s cubic-bezier(.3,.6,.4,1) both}
+@keyframes genbar{from{transform:scaleX(.04)}}
+.genl{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:7px}
+.genl li{padding-left:28px;position:relative;animation:genl .3s both}
+.genl li:nth-child(2){animation-delay:.35s}.genl li:nth-child(3){animation-delay:.7s}
+.genl li::before{content:'✓';position:absolute;left:0;top:2px;width:19px;height:19px;border-radius:50%;background:var(--okbg);color:var(--ok);font:700 12px/19px Inter,sans-serif;text-align:center}
+@keyframes genl{from{opacity:0;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){.genbar i,.genl li{animation:none}}

@@ -1,0 +1,9 @@
+{
+  "functions": {
+    "api/generate.js": { "maxDuration": 300, "includeFiles": "{problems.js,adaptive.js,katex.js,banks/**}" },
+    "api/notify.js": { "maxDuration": 30, "includeFiles": "config.js" },
+    "api/schedule.js": { "maxDuration": 30, "includeFiles": "config.js" },
+    "api/request.js": { "maxDuration": 30, "includeFiles": "config.js" },
+    "api/boards.js": { "maxDuration": 30, "includeFiles": "{config.js,board-pdf.js}" }
+  }
+}
