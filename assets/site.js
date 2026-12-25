@@ -48,7 +48,7 @@ const GOATCOUNTER = "sayantan-math";
   }, { threshold: 0, rootMargin: "0px 0px -10% 0px" }) : null;
   document.querySelectorAll(".reveal").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
 
-  // background video: the self-hosted Tandelbrot loop. It must always play: no reduced-motion / data-saver opt-out,
+  // background video: the self-hosted Tandelbrot loop. The files start at the wanted frame and end with a cross-fade back to it, so the browser's own loop is enough and the script never jumps inside the video. It must always play: no reduced-motion / data-saver opt-out,
   // retries if the browser blocks autoplay (Low Power Mode etc.), stalls, errors or pauses it, and falls back to the smaller file.
   var v = document.querySelector(".hero video"), b = document.querySelector(".vidctl");
   if (v && v.dataset.hd) {
@@ -59,20 +59,6 @@ const GOATCOUNTER = "sayantan-math";
     var hls = v.canPlayType && v.canPlayType("application/vnd.apple.mpegurl");
     if (hls && v.dataset.hls) srcs.unshift(v.dataset.hls + (portrait ? "portrait.m3u8" : "landscape.m3u8"));
     if (portrait) { v.classList.add("pt"); v.poster = v.dataset.ptposter; }
-    // The loop runs from START to END (seconds in the file). Behind the video lies a still of the frame at START: at END
-    // the video fades out to that still, jumps back and fades in again, so no jump is seen.
-    var START = 11, END = 43.3, FADE = 1500, turning = 0, seeks = 0, still = document.querySelector(".hero .poster");
-    if (still) { var so = still.parentNode.querySelector("source"); if (so) so.remove(); still.src = portrait ? v.dataset.ptposter : v.getAttribute("poster"); still.classList.toggle("pt", !!portrait); }
-    v.removeAttribute("loop"); v.loop = false; v.style.opacity = .01; v.style.transition = "opacity " + FADE + "ms linear";
-    var toStart = function () { try { if (Math.abs(v.currentTime - START) > .05) v.currentTime = START; } catch (e) {} };
-    var show = function () { if (!turning && (v.currentTime >= START - .5 || seeks > 8)) v.style.opacity = 1; };   // seeks > 8: this browser cannot jump, play from the beginning
-    v.addEventListener("loadedmetadata", function () { if (v.currentTime < START - .5) toStart(); });
-    v.addEventListener("timeupdate", function () { if (v.currentTime < START - .5 && !v.seeking && !turning && seeks <= 8) { seeks++; toStart(); } else if (!v.paused) show(); });
-    setInterval(function () {
-      if (turning || v.paused || v.currentTime < END) return;
-      turning = Date.now(); v.style.opacity = .01;
-      setTimeout(function () { seeks = 0; toStart(); turning = 0; if (v.paused) go(); }, FADE + 60);
-    }, 100);
     v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("autoplay", ""); v.preload = "auto";
     v.src = srcs[0];
     var label = function (playing) { if (b) { b.textContent = playing ? "\u275a\u275a" : "\u25b6"; b.setAttribute("aria-label", (playing ? "Pause" : "Play") + " background video"); } };
@@ -85,7 +71,7 @@ const GOATCOUNTER = "sayantan-math";
     };
     v.addEventListener("playing", function () { v.classList.add("on"); label(true); });
     v.addEventListener("error", function () { setTimeout(next, 800); });
-    v.addEventListener("ended", function () { toStart(); go(); });
+    v.addEventListener("ended", function () { v.currentTime = 0; go(); });
     v.addEventListener("pause", function () { if (!v.dataset.user && !document.hidden) setTimeout(go, 400); });
     // any tap, click, key or scroll counts as permission to start, for browsers that refuse autoplay
     ["pointerdown", "touchend", "click", "keydown", "scroll"].forEach(function (ev) { window.addEventListener(ev, go, { passive: true }); });
@@ -93,14 +79,14 @@ const GOATCOUNTER = "sayantan-math";
     window.addEventListener("pageshow", go);
     // watchdog: while it should be playing, nudge it every 2 s if the picture is still; only if nothing at all has
     // happened for 10 s (no frames AND no data arriving) reload it, then try the next source. Slow links keep downloading.
-    var last = -1, act = Date.now();
+    var last = -1, act = Date.now(), seen = false;
     ["progress", "timeupdate", "loadeddata", "canplay", "playing"].forEach(function (ev) { v.addEventListener(ev, function () { act = Date.now(); }); });
     setInterval(function () {
       if (document.hidden || v.dataset.user) { act = Date.now(); return; }
       if (v.paused) { act = Date.now(); go(); return; }   // not started (autoplay refused): just ask again, no reloading
-      if (v.currentTime !== last) { last = v.currentTime; return; }
+      if (v.currentTime !== last) { if (last > 0) seen = true; last = v.currentTime; return; }
       go();
-      if (Date.now() - act > 10000) { act = Date.now(); next(); }
+      if (Date.now() - act > (seen ? 10000 : 6000)) { act = Date.now(); next(); }
     }, 2000);
     go();
     if (b) b.addEventListener("click", function (e) {
@@ -125,19 +111,27 @@ const GOATCOUNTER = "sayantan-math";
     }
   }
 
+  // the seal and the small mark in the menu: under the mouse they turn at one even speed; when the mouse leaves,
+  // they finish the turn at the same speed and come to rest upright
+  if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.querySelectorAll(".seal, .brand").forEach(function (el) {
+    var over = false, ring = el.querySelector(".s-ring") || el.querySelector("img"); if (!ring) return;
+    el.addEventListener("pointerenter", function () { over = true; el.classList.add("turn"); });
+    el.addEventListener("pointerleave", function () { over = false; });
+    ring.addEventListener("animationiteration", function () { if (!over) el.classList.remove("turn"); });
+  });
+
   // reading progress bar
   var bar = document.querySelector(".progress");
   function prog() { if (!bar) return; var h = document.documentElement; var m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? (h.scrollTop / m) * 100 : 0) + "%"; }
   window.addEventListener("scroll", prog, { passive: true }); prog();
 
-  // live zoom factor for the Tandelbrot video (the source zooms by 2^34.5 over 49 s; the file starts 2 s in)
+  // live zoom factor for the Tandelbrot video (the source zooms by 2^34.5 over 49 s; the file starts 13 s in and fades back after 32.3 s)
   var cv = document.getElementById("cval");
   if (v && cv) {
     var lastTxt = "";
     (function tick() {
-      var c = Math.max(11, v.currentTime || 0);
-      if (c > 43.3) c = 11 + 32.3 * Math.max(0, 1 - (c - 43.3) / 1.5);   // while it fades back to the start
-      var e = 34.5 * (c + 2) / 49 * Math.LOG10E * Math.LN2, txt;
+      var c = v.currentTime || 0; if (c > 32.3) c = 32.3 * Math.max(0, 1 - (c - 32.3) / 1.5);
+      var e = 34.5 * (c + 13) / 49 * Math.LOG10E * Math.LN2, txt;
       if (e < 3) txt = "zoom ×" + Math.round(Math.pow(10, e)).toLocaleString("en");
       else { var k = Math.floor(e), m = Math.pow(10, e - k); txt = "zoom ×" + m.toFixed(1) + "·10" + String(k).replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]; }); }
       if (txt !== lastTxt) { cv.textContent = txt; lastTxt = txt; }
