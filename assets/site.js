@@ -59,6 +59,20 @@ const GOATCOUNTER = "sayantan-math";
     var hls = v.canPlayType && v.canPlayType("application/vnd.apple.mpegurl");
     if (hls && v.dataset.hls) srcs.unshift(v.dataset.hls + (portrait ? "portrait.m3u8" : "landscape.m3u8"));
     if (portrait) { v.classList.add("pt"); v.poster = v.dataset.ptposter; }
+    // The loop runs from START to END (seconds in the file). Behind the video lies a still of the frame at START: at END
+    // the video fades out to that still, jumps back and fades in again, so no jump is seen.
+    var START = 11, END = 43.3, FADE = 1500, turning = 0, seeks = 0, still = document.querySelector(".hero .poster");
+    if (still) { var so = still.parentNode.querySelector("source"); if (so) so.remove(); still.src = portrait ? v.dataset.ptposter : v.getAttribute("poster"); still.classList.toggle("pt", !!portrait); }
+    v.removeAttribute("loop"); v.loop = false; v.style.opacity = .01; v.style.transition = "opacity " + FADE + "ms linear";
+    var toStart = function () { try { if (Math.abs(v.currentTime - START) > .05) v.currentTime = START; } catch (e) {} };
+    var show = function () { if (!turning && (v.currentTime >= START - .5 || seeks > 8)) v.style.opacity = 1; };   // seeks > 8: this browser cannot jump, play from the beginning
+    v.addEventListener("loadedmetadata", function () { if (v.currentTime < START - .5) toStart(); });
+    v.addEventListener("timeupdate", function () { if (v.currentTime < START - .5 && !v.seeking && !turning && seeks <= 8) { seeks++; toStart(); } else if (!v.paused) show(); });
+    setInterval(function () {
+      if (turning || v.paused || v.currentTime < END) return;
+      turning = Date.now(); v.style.opacity = .01;
+      setTimeout(function () { seeks = 0; toStart(); turning = 0; if (v.paused) go(); }, FADE + 60);
+    }, 100);
     v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("autoplay", ""); v.preload = "auto";
     v.src = srcs[0];
     var label = function (playing) { if (b) { b.textContent = playing ? "\u275a\u275a" : "\u25b6"; b.setAttribute("aria-label", (playing ? "Pause" : "Play") + " background video"); } };
@@ -71,7 +85,7 @@ const GOATCOUNTER = "sayantan-math";
     };
     v.addEventListener("playing", function () { v.classList.add("on"); label(true); });
     v.addEventListener("error", function () { setTimeout(next, 800); });
-    v.addEventListener("ended", function () { v.currentTime = 0; go(); });
+    v.addEventListener("ended", function () { toStart(); go(); });
     v.addEventListener("pause", function () { if (!v.dataset.user && !document.hidden) setTimeout(go, 400); });
     // any tap, click, key or scroll counts as permission to start, for browsers that refuse autoplay
     ["pointerdown", "touchend", "click", "keydown", "scroll"].forEach(function (ev) { window.addEventListener(ev, go, { passive: true }); });
@@ -116,13 +130,14 @@ const GOATCOUNTER = "sayantan-math";
   function prog() { if (!bar) return; var h = document.documentElement; var m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? (h.scrollTop / m) * 100 : 0) + "%"; }
   window.addEventListener("scroll", prog, { passive: true }); prog();
 
-  // live zoom factor for the Tandelbrot video (the source zooms by 2^34.5 over 49 s; the loop starts 2 s in)
+  // live zoom factor for the Tandelbrot video (the source zooms by 2^34.5 over 49 s; the file starts 2 s in)
   var cv = document.getElementById("cval");
   if (v && cv) {
     var lastTxt = "";
     (function tick() {
-      var t = (v.currentTime || 0) + 2, e = 34.5 * Math.min(t, 49) / 49 * Math.LOG10E * Math.LN2, txt;
-      if (t > 47) e = e * (49 - t) / 2;   // the last 2 s cross-fade back to the start
+      var c = Math.max(11, v.currentTime || 0);
+      if (c > 43.3) c = 11 + 32.3 * Math.max(0, 1 - (c - 43.3) / 1.5);   // while it fades back to the start
+      var e = 34.5 * (c + 2) / 49 * Math.LOG10E * Math.LN2, txt;
       if (e < 3) txt = "zoom ×" + Math.round(Math.pow(10, e)).toLocaleString("en");
       else { var k = Math.floor(e), m = Math.pow(10, e - k); txt = "zoom ×" + m.toFixed(1) + "·10" + String(k).replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]; }); }
       if (txt !== lastTxt) { cv.textContent = txt; lastTxt = txt; }

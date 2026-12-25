@@ -1,9 +1,11 @@
-/* Guided zoom stories (v78). The page scrolls, the picture dives. The buttons, a pinch and the keys + and - do the same:
+/* Guided zoom stories (v84). The page scrolls, the picture dives. The buttons, a pinch and the keys + and - do the same:
    they move the page to the matching place, so all of them can be mixed.
    Still k (0 ... 36) is 2^k times deeper than the opening view and keeps the end point at the same place on the
    screen. The 4K stills (3840 x 2160, each averaged from a 15360 x 8640 render) of one method sit one after the
    other in <slug>-4k.bin (two files if one would be too large), their 1920 x 1080 copies in <slug>-hd.bin (for phones, small screens, data saving and
-   low-memory devices); the zooms added in v78 keep both sizes in one file, <slug>.bin. The page asks the server only for the bytes of the stills it needs; if the server sends the
+   low-memory devices); the zooms added in v78 keep both sizes in one file, <slug>.bin; the 1920 x 1080 stills of the zooms added in v84 share the file dives-84-hd.bin, and their
+   4K stills are AVIF pictures in <slug>-4k.bin. If the 4K file is missing, or the browser cannot show its pictures, the page uses the
+   1920 x 1080 stills instead. The page asks the server only for the bytes of the stills it needs; if the server sends the
    whole file instead, that copy is used for all of them. */
 (function () {
   "use strict";
@@ -13,8 +15,9 @@
   var N = 36, AR = 16 / 9, FX = cfg.x, FY = cfg.y;                        // where the end point sits in every still
   var con = navigator.connection, dpr = function () { return Math.min(window.devicePixelRatio || 1, 2); };
   var big = !(con && con.saveData) && !(navigator.deviceMemory < 4) && Math.max(screen.width, screen.height * AR, innerWidth) * dpr() > 2100;
-  var pack = big ? cfg.big : cfg.small, off = [], file = [];               // where still k starts, and in which file
-  pack.files.forEach(function (f, j) { var at = f.at || 0; f.len.forEach(function (n) { file.push(j); off.push([at, at += n]); }); });
+  var pack, off, file;                                                     // where still k starts, and in which file
+  function use(p) { pack = p; off = []; file = []; p.files.forEach(function (f, j) { var at = f.at || 0; f.len.forEach(function (n) { file.push(j); off.push([at, at += n]); }); }); }
+  use(big ? cfg.big : cfg.small);
   var coarse = window.matchMedia && matchMedia("(pointer:coarse)").matches, keep = coarse ? 2 : 3;
   var im = [], blob = [], whole = [], stops = caps.map(function (c) { return +c.dataset.k; }),
     look = caps.map(function (c) { return c.dataset.x ? +c.dataset.x : FX; }), raf = 0, tries = [];
@@ -32,15 +35,15 @@
 
   function bytes(k) {                                                      // a promise of the k-th still as a blob
     if (blob[k]) return blob[k];
-    var j = file[k], a = off[k][0], z = off[k][1], cut = function (b) { return b.slice(a, z, "image/webp"); };
+    var j = file[k], a = off[k][0], z = off[k][1], type = pack.files[j].type || "image/webp", cut = function (b) { return b.slice(a, z, type); };
     var p = whole[j] ? whole[j].then(cut) : fetch(pack.files[j].url, { headers: { Range: "bytes=" + a + "-" + (z - 1) } }).then(function (r) {
       if (r.status === 206) return r.blob().then(function (b) {
-        if (b.size !== z - a) throw new Error("wrong length"); return b.slice(0, b.size, "image/webp"); });
-      if (!r.ok) throw new Error(r.status);
+        if (b.size !== z - a) throw new Error("wrong length"); return b.slice(0, b.size, type); });
+      if (!r.ok) { var bad = new Error(r.status); bad.gone = r.status === 404; throw bad; }
       if (whole[j]) { if (r.body && r.body.cancel) r.body.cancel(); } else whole[j] = r.blob();
       return whole[j].then(cut);
     });
-    blob[k] = p; p.catch(function () { blob[k] = null; whole[j] = null; }); return p;
+    blob[k] = p; p.catch(function () { if (blob[k] === p) { blob[k] = null; whole[j] = null; } }); return p;
   }
   function load(k) {
     if (k < 0 || k > N || im[k] != null || tries[k] > 3) return;
@@ -48,11 +51,16 @@
     bytes(k).then(function (b) {
       if (im[k] !== slot) return;
       var i = new Image(); i.decoding = "async"; slot.src = URL.createObjectURL(b);
-      i.onload = function () { slot.el = i; queue(); }; i.onerror = function () { fail(k, slot); }; i.src = slot.src;
-    }, function () { fail(k, slot); });
+      i.onload = function () { slot.el = i; queue(); }; i.onerror = function () { smaller(slot, k); }; i.src = slot.src;
+    }, function (e) { if (e && e.gone) smaller(slot, k); else fail(k, slot); });
+  }
+  function smaller(slot, k) {                                              // no 4K stills here: start again with the smaller ones
+    if (im[k] !== slot) return; if (pack === cfg.small) return fail(k, slot);
+    for (var i = 0; i <= N; i++) if (im[i]) drop(i);
+    blob = []; whole = []; tries = []; use(cfg.small); queue();
   }
   function fail(k, slot) {                                                 // try again a little later, three times at most
-    tries[k] = (tries[k] || 0) + 1; blob[k] = null;
+    if (im[k] !== slot) return; tries[k] = (tries[k] || 0) + 1; blob[k] = null;
     setTimeout(function () { if (im[k] === slot) drop(k); queue(); }, 800 * tries[k]);
   }
   function drop(k) { var s = im[k]; im[k] = null; if (s && s.src) URL.revokeObjectURL(s.src); }

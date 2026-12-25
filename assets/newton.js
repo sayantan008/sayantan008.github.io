@@ -1,5 +1,5 @@
 // Live explorer for root-finding methods applied to f(z) = sin z (WebGL).
-// All twenty-two methods of the site (v78). The first five are written out for sin z; the other seventeen use the same
+// All twenty-seven methods of the site (v84). The first five are written out for sin z; the other twenty-two use the same
 // formulas as rootlab.js, which also draws every orbit in double precision. rootlab.js has to load before this file.
 // Each point is coloured by the root k*pi its orbit converges to; brightness shows how fast.
 // Scroll / pinch to zoom toward the pointer, drag to pan, click to draw an orbit, double-click to reset.
@@ -10,7 +10,7 @@
   var outP = root.querySelector(".nw-p"), outZ = root.querySelector(".nw-z"), outR = root.querySelector(".nw-r");
 
   var VS = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
-  var FS = "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec2 ctr;uniform float zoom;const int method=0;const float WD=0.,CC=0.,LP=1.;uniform int theme;uniform float lines;uniform int glossy;" +
+  var FS = "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec2 ctr;uniform float zoom;const int method=0;const float WD=0.,WX=0.,CC=0.,LP=1.;uniform int theme;uniform float lines;uniform int glossy;" +
     "const float PI=3.14159265359;const float EPS=.04;" +
     "vec2 cmul(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}" +
     "vec2 cdiv(vec2 a,vec2 b){return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/(dot(b,b)+1e-30);}" +
@@ -26,7 +26,8 @@
     "vec2 t=ctan(z);if(method==2){vec2 t2=cmul(t,t);return z-cmul(vec2(1.,0.)-.5*t2,t);}return z-t;}" +
     // 5 Abbasbandy, 6 super-Halley, 7 Laguerre (n = .7), 8 Potra-Ptak, 9 Weerakoon-Fernando, 10 Simpson-Newton, 11 Ostrowski,
     // 12 King (beta = 3), 13 Jarratt, 14 Neta (alpha = -1/2), 15 Kung-Traub, 16 secant (the point before z0 is z0 + 0.1),
-    // 17 exponential Newton, 18 Newton-secant, 19 midpoint Newton, 20 harmonic-mean Newton, 21 Householder (order 4).
+    // 17 exponential Newton, 18 Newton-secant, 19 midpoint Newton, 20 harmonic-mean Newton, 21 Householder (order 4),
+    // 22 King-Werner (pv is its second point), 23 momentum 1/2, 24 Runge-Kutta with h = 5/2, 25 S-iteration, 26 Chebyshev-Halley with alpha = i/2.
     // u = f/f', L = f f''/f'^2, a = f(y)/f(z), b = f(w)/f(z): ratios only, so nothing overflows
     "const vec2 I=vec2(1.,0.);" +
     "vec2 csq(vec2 a){float m=length(a),r=sqrt(.5*(m+abs(a.x)));if(r==0.)return vec2(0.);float s=a.y/(2.*r);return a.x>=0.?vec2(r,s):vec2(abs(s),a.y<0.?-r:r);}" +
@@ -34,11 +35,15 @@
     "vec2 al(vec2 q){vec2 i=dv(I,q);return -.5*vec2(log(length(q)),atan(q.y,q.x))+cmul(i,vec2(-1./6.,0.)+cmul(i,vec2(.0625,0.)-.035185*i));}" +
     // exponential Newton far from the real axis: k steps at once (see fall in rootlab.js)
     "float fall(inout vec2 z){bool up=z.y>0.;vec2 q=up?vec2(z.y,-z.x):vec2(-z.y,z.x);float k=floor(q.x-9.);if(k<1.)return 0.;vec2 t=vec2(q.x-k,q.y),a=al(q),p=t;for(int i=0;i<12;i++)p=t+al(p)-a;z=up?vec2(-p.y,p.x):vec2(p.y,-p.x);return k;}" +
-    "vec2 stepX(vec2 z,vec2 pv){vec2 f,g,p,q,r;F(z,f,g);" +
+    "vec2 YN;vec2 soc(vec2 a,vec2 m){vec2 f,g,p,q;if(abs(a.y)>12.&&abs(m.y)>12.){float s=sign(a.y),e=exp(clamp(abs(a.y)-abs(m.y),-60.,60.)),t=sign(m.y)*m.x-s*a.x;return s*e*vec2(-sin(t),cos(t));}F(a,f,g);F(m,p,q);return dv(f,q);}" +
+    "vec2 stepX(vec2 z,vec2 pv){vec2 f,g,p,q,r;" +
+    "if(method==22){p=.5*(z+pv);q=z-soc(z,p);YN=clamp(q-soc(q,p),-1e6,1e6);return q;}if(method==23){p=z+.5*(z-pv);return p-ctan(p);}F(z,f,g);" +
     "if(method==16){vec2 h=.5*(z-pv),s,c;F(h,s,q);F(.5*(z+pv),p,c);return z-cmul(f,dv(h,cmul(c,s)));}" +
     "vec2 u=dv(f,g),L=-cmul(u,u);" +
     "if(method==5)return z-cmul(u,I+.5*cmul(L,I+L));if(method==6)return z-.5*(u+cmul(f,g));" +
     "if(method==7){r=csq(vec2(.09,0.)+.21*L);p=I+r;q=I-r;return z-dv(.7*u,length(p)>length(q)?p:q);}" +
+    "if(method==24){p=ctan(z-1.25*u);q=ctan(z-1.25*p);r=ctan(z-2.5*q);return z-.4166666667*(u+2.*p+2.*q+r);}" +
+    "if(method==25)return z-.5*u-cmul(vec2(.5),ctan(z-cmul(vec2(.5),u)));if(method==26)return z-cmul(u,I+dv(L,vec2(2.+L.y,-L.x)));" +
     "if(method==17){p=dv(u,z);float e=exp(clamp(-p.x,-80.,80.));return cmul(z,e*vec2(cos(p.y),-sin(p.y)));}" +
     "if(method==21){p=cmul(u,u);return z-cmul(u,dv(6.*I+3.*p,6.*I+5.*p));}" +
     "vec2 y=z-u*(method==13?2./3.:method==19?.5:1.),Y,Z;F(y,Y,Z);" +
@@ -53,13 +58,13 @@
     "return w-cmul(cmul(u,A),cmul(B,dv(I+cmul(a,a-b),a-b)));}" +
     // One orbit: x is kept near 0 by whole periods, and far from the real axis whole runs of equal steps WD are taken at once.
     // Returns the smooth number of steps, the root, the stripe average and whether a root was reached within 300 steps.
-    "vec4 orbitX(vec2 z,float eps){float n=0.,k=0.,ko=0.,d=1.,dp=1.,sa=0.,last=.5,c=0.;bool ok=false;vec2 pv=z+vec2(.1,0.);" +
-    "for(int i=0;i<300;i++){vec2 y=stepX(z,pv);pv=z;z=y;if(!(max(abs(z.x),abs(z.y))<1e6))break;if(method==17&&abs(z.y)>12.){n+=fall(z);}" +
+    "vec4 orbitX(vec2 z,float eps){float n=0.,k=0.,ko=0.,d=1.,dp=1.,sa=0.,last=.5,c=0.;bool ok=false;const bool tw=method==22||method==23;const vec2 st=vec2(0.,method==22?-.3615445:2.);vec2 pv=tw?z:z+vec2(.1,0.);" +
+    "for(int i=0;i<300;i++){vec2 y=stepX(z,pv);pv=method==22?YN:z;z=y;if(!(max(abs(z.x),abs(z.y))<1e6))break;if(method==17&&abs(z.y)>12.){n+=fall(z);}" +
     "if(method!=17&&abs(z.x)>30.){float s=floor(z.x/PI+.5);z.x-=s*PI;pv.x-=s*PI;ko+=s;}" +
-    "if(method!=17&&abs(z.y)>12.){if(WD>0.){float j=floor((abs(z.y)-11.)/WD)+1.;z.y-=sign(z.y)*j*WD;n+=j;}else if(abs(z.y)>40.)break;}" +
-    "if(n>299.)break;k=floor(z.x/PI+.5);vec2 w=z-vec2(k*PI,0.);d=length(w);last=d<2e-5?.5:.5+.5*sin(5.*atan(w.y,w.x));if(d<eps){ok=true;break;}dp=d;sa+=last;c+=1.;n+=1.;}" +
+    "if(method!=17&&abs(z.y)>12.){if(WD>0.&&(!tw||length(pv-z-sign(z.y)*st)<4e-3+4e-7*length(z))){float s=sign(z.y),j=floor((abs(z.y)-11.)/WD)+1.;z+=s*j*vec2(WX,-WD);if(tw)pv=z+s*st;n+=j;}else if(!tw&&abs(z.y)>40.)break;}" +
+    "if(n>299.)break;k=floor(z.x/PI+.5);vec2 w=z-vec2(k*PI,0.);d=length(w);last=d<2e-5?.5:.5+.5*sin(5.*atan(w.y,w.x));if(d<eps&&(!tw||length(z-pv)<.3)){ok=true;break;}dp=d;sa+=last;c+=1.;n+=1.;}" +
     "if(!ok)return vec4(n,0.,.5,0.);float f;" +
-    "if(LP==0.)f=-log(max(d,1e-9)/eps)/.7732;else if(method==17&&k==0.)f=-log(max(d,1e-30)/eps);" +
+    "if(LP==0.)f=-log(max(d,1e-9)/eps)/(method==24?.4331896:.7732);else if(method==17&&k==0.)f=-log(max(d,1e-30)/eps);" +
     "else{float ld=log(max(d,1e-30));if(d<2e-5)ld=method==16?-10.8:min(-10.8,exp(LP)*log(dp)+CC*(exp(LP)-1.));f=log((ld+CC)/(log(eps)+CC))/LP;}" +
     "float fr=1.-clamp(f,0.,1.);return vec4(n+(eps<EPS?0.:fr),k+ko,mix(sa/max(c,1.),(sa+last)/(c+1.),fr),1.);}" +
     "vec3 hue(float k){" +
@@ -122,21 +127,26 @@
     { id: 18, s: "newton-secant", v: [1.4096693016915782, -.015692782174924275], tex: "z - \\frac{\\sin^{2} z}{\\cos z\\,(\\sin z - \\sin y)},\\;\\; " + Y },
     { id: 19, s: "midpoint-newton", v: [1.4537097787277153, -.06109142809662274], tex: "z - \\frac{\\sin z}{\\cos y},\\;\\; y = z - \\tfrac12\\tan z" },
     { id: 20, s: "harmonic-newton", v: [1.227240084449866, -.004196303207390956], tex: "z - \\tfrac12\\tan z\\,\\Bigl(1 + \\frac{\\cos z}{\\cos y}\\Bigr),\\;\\; " + Y },
-    { id: 21, s: "householder", v: [1.546972213252638, -.0013627005946172715], tex: "z - \\frac{3\\tan z\\,(2 + \\tan^{2} z)}{6 + 5\\tan^{2} z}" }
+    { id: 21, s: "householder", v: [1.546972213252638, -.0013627005946172715], tex: "z - \\frac{3\\tan z\\,(2 + \\tan^{2} z)}{6 + 5\\tan^{2} z}" },
+    { id: 22, s: "king-werner", v: [1.8444500646755424, .1295363920185187], tex: "x' = x - \\frac{\\sin x}{\\cos\\frac{x+y}{2}},\\;\\; y' = x' - \\frac{\\sin x'}{\\cos\\frac{x+y}{2}}" },
+    { id: 23, s: "momentum-newton", v: [1.459561884974196, .010255025025250901], tex: "y - \\tan y,\\;\\; y = z_n + \\tfrac12(z_n - z_{n-1})" },
+    { id: 24, s: "rk4-newton-flow", v: [2.149609690511893, .3393786137250678], tex: "z + \\tfrac{5}{12}(k_1 + 2k_2 + 2k_3 + k_4),\\;\\; k = -\\tan" },
+    { id: 25, s: "s-iteration", v: [2.013720588074032, -.7706054889664355], tex: "z - \\tfrac12 t - \\tfrac{1+i}{2}\\tan\\bigl(z - \\tfrac{1+i}{2}t\\bigr),\\;\\; t = \\tan z" },
+    { id: 26, s: "chebyshev-halley-i2", v: [2.1335949324362318, -.4182258155837752], tex: "z - t\\,\\Bigl(1 - \\frac{t^2}{2 + i\\,t^2}\\Bigr),\\;\\; t = \\tan z" }
   ];
   // far from the real axis most methods move by a fixed amount towards it; the others throw orbits outwards
-  function walk(m) { return m === 1 || m === 4 || m === 6 || m === 16 || m === 17 || !LAB ? 0 : 16 - LAB.stepJS(M[m].id, SIN, [.3, 16])[1]; }
+  function walk(m) { return m === 1 || m === 4 || m === 6 || m === 16 || m === 17 || !LAB ? 0 : LAB.WALK[M[m].id]; }
   // near a root the error e becomes about K e^p; log(K) / (p - 1) makes the step count continuous
   function errK(m) {
-    var p = LAB.METHODS[M[m].id].os, t = 0; if (p === 1) return 0; if (m === 16) return -.5 * Math.log(6);
-    for (var j = 0; j < 4; j++) { var h = .4 + j * Math.PI / 2, r = m === 17 ? Math.PI : 0, w = LAB.stepJS(M[m].id, SIN, [r + .03 * Math.cos(h), .03 * Math.sin(h)]); t += Math.log(Math.hypot(w[0] - r, w[1])) - p * Math.log(.03); }
+    var p = LAB.METHODS[M[m].id].os, t = 0; if (p === 1) return 0; if (m === 23) return -.5 * Math.log(24); if (m === 16) return -.5 * Math.log(6);
+    for (var j = 0; j < 4; j++) { var h = .4 + j * Math.PI / 2, r = m === 17 ? Math.PI : 0, w = LAB.stepJS(M[m].id, SIN, [r + .03 * Math.cos(h), .03 * Math.sin(h)], [r, 0]); t += Math.log(Math.hypot(w[0] - r, w[1])) - p * Math.log(.03); }
     return t / 4 / (p - 1);
   }
   var PR = [], pr, U;
   function use(m) {
     if (!PR[m]) {
       var o = gl.createProgram(), g = function (x) { return x.toFixed(8); }, src = FS;
-      if (m > 4) src = src.replace("const float WD=0.,CC=0.,LP=1.;", "const float WD=" + g(walk(m)) + ",CC=" + g(errK(m)) + ",LP=" + g(Math.log(LAB.METHODS[M[m].id].os)) + ";");
+      if (m > 4) src = src.replace("const float WD=0.,WX=0.,CC=0.,LP=1.;", "const float WD=" + g(walk(m)) + ",WX=" + g(LAB.SIDE[M[m].id]) + ",CC=" + g(errK(m)) + ",LP=" + g(Math.log(LAB.METHODS[M[m].id].os)) + ";");
       gl.attachShader(o, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(o, sh(gl.FRAGMENT_SHADER, src.replace("const int method=0;", "const int method=" + m + ";")));
       gl.bindAttribLocation(o, 0, "p"); gl.linkProgram(o);
       if (!gl.getProgramParameter(o, gl.LINK_STATUS)) return false;
@@ -150,7 +160,7 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
   var HOME = { ctr: [0, 0], zoom: 7.5 };
   var S = { ctr: HOME.ctr.slice(), zoom: HOME.zoom, method: 0, theme: 0, lines: 1, glossy: 1, orbit: null };
-  function mirror() { return S.method !== 4 && S.method !== 16 && S.method !== 17; } // z -> pi - conj(z) commutes with the other nineteen
+  function mirror() { return S.method !== 4 && S.method !== 16 && S.method !== 17 && S.method < 25; } // z -> pi - conj(z) commutes with the other twenty-two
 
   function fit(c) { var r = c.getBoundingClientRect(), w = Math.round(r.width * DPR), h = Math.round(r.height * DPR); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return r; }
   function toPlane(e) { var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = .5 - (e.clientY - r.top) / r.height; return [S.ctr[0] + x * (r.width / r.height) * S.zoom, S.ctr[1] + y * S.zoom]; }
@@ -158,17 +168,17 @@
 
   // one orbit in double precision, with the same rules as the picture
   function follow(z) {
-    var m = S.method, D = walk(m), pts = [z], p = [z[0] + .1, z[1]], n = 0;
+    var m = S.method, D = walk(m), pts = [z], tw = LAB.two(M[m].id), p = tw ? z : [z[0] + .1, z[1]], n = 0;
     while (n < 300) {
-      var q = LAB.stepJS(M[m].id, SIN, z, p); p = z; z = q; n++;
+      var q = LAB.stepJS(M[m].id, SIN, z, p); p = q.q || z; z = q; n++;
       if (!(Math.hypot(z[0], z[1]) < 1e15)) return { pts: pts, res: "thrown far away" };
       if (m === 17) { var w = LAB.fall(z); z = w[0]; n += w[1]; }
       else if (Math.abs(z[1]) > 12) {
-        if (D) { var j = Math.floor((Math.abs(z[1]) - 11) / D) + 1; z = [z[0], z[1] - (z[1] < 0 ? -1 : 1) * j * D]; n += j; }
-        else if (Math.abs(z[1]) > 40) return { pts: pts, res: "thrown far away" };
+        if (D && (!tw || LAB.settled(m, z, p))) { var j = Math.floor((Math.abs(z[1]) - 11) / D) + 1, s = z[1] < 0 ? -1 : 1; z = [z[0] + s * j * LAB.SIDE[M[m].id], z[1] - s * j * D]; if (tw) p = [z[0], z[1] + s * (m === 22 ? -LAB.KWD : 2)]; n += j; }
+        else if (!tw && Math.abs(z[1]) > 40) return { pts: pts, res: "thrown far away" };
       }
       pts.push(z); var k = Math.round(z[0] / Math.PI);
-      if (Math.hypot(z[0] - k * Math.PI, z[1]) < 1e-6 && n <= 300) return { pts: pts, res: "→ " + (k === 0 ? "0" : k === 1 ? "π" : k === -1 ? "−π" : (k < 0 ? "−" : "") + Math.abs(k) + "π") + " in " + n + (n === 1 ? " step" : " steps") };
+      if (Math.hypot(z[0] - k * Math.PI, z[1]) < 1e-6 && (!tw || Math.hypot(z[0] - p[0], z[1] - p[1]) < .3) && n <= 300) return { pts: pts, res: "→ " + (k === 0 ? "0" : k === 1 ? "π" : k === -1 ? "−π" : (k < 0 ? "−" : "") + Math.abs(k) + "π") + " in " + n + (n === 1 ? " step" : " steps") };
     }
     return { pts: pts, res: "no root within 300 steps" };
   }
@@ -235,12 +245,12 @@
   var ab = root.querySelector(".nw-about");
   function about() {
     if (!ab || !LAB) return;
-    var m = S.method, L = LAB.METHODS[M[m].id], w = m === 16 ? "Order 1.618, and 2 for sin z" : m === 7 ? "Order 3 when n is the degree. With n = 0.7, as here, each step near a root only shrinks the distance to 6/13" : m === 4 ? "Order 2, and 3 for sin z (5 at odd multiples of π)" : m === 17 ? "Order 2, but at the root 0 each step only divides the distance by e" : "Order " + L.ord + (L.os === L.ord ? "" : ", and " + L.os + " for sin z");
+    var m = S.method, L = LAB.METHODS[M[m].id], w = m === 16 ? "Order 1.618, and 2 for sin z" : m === 7 ? "Order 3 when n is the degree. With n = 0.7, as here, each step near a root only shrinks the distance to 6/13" : m === 4 ? "Order 2, and 3 for sin z (5 at odd multiples of π)" : m === 17 ? "Order 2, but at the root 0 each step only divides the distance by e" : m === 23 ? "Order √2 ≈ 1.414 per step, and √3 ≈ 1.732 for sin z" : m === 22 ? "Order 1 + √2 ≈ 2.414, and 3 for sin z" : m === 24 ? "Order 1: near a root each step multiplies the distance by 83/128 ≈ 0.648" : "Order " + L.ord + (L.os === L.ord ? "" : ", and " + L.os + " for sin z");
     ab.innerHTML = "<b></b><span></span><a href='/visualisations.html#v-" + M[m].s + "'>Video</a><a href='/zoom/" + M[m].s + ".html'>Guided zoom</a><a href='/notes/sine-garden.html#sg-" + M[m].s + "'>The maths</a>";
     ab.firstChild.textContent = L.n; ab.childNodes[1].textContent = w + ". " + L.ev + (L.ev === 1 ? " evaluation" : " evaluations") + " per step.";
   }
   about();
-  function fromHash() { var h = /^#method=([a-z-]+)$/.exec(location.hash); if (!h) return; M.forEach(function (x, i) { if (x.s === h[1]) { pick(i); (document.getElementById("newton") || root).scrollIntoView(); } }); }
+  function fromHash() { var h = /^#method=([a-z0-9-]+)$/.exec(location.hash); if (!h) return; M.forEach(function (x, i) { if (x.s === h[1]) { pick(i); (document.getElementById("newton") || root).scrollIntoView(); } }); }
   if (!LAB) root.querySelectorAll("[data-method]").forEach(function (x) { if (+x.getAttribute("data-method") > 4) x.hidden = true; });
   window.addEventListener("hashchange", fromHash); window.addEventListener("load", fromHash);
   var lt = root.querySelector("[data-lines]");
