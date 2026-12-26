@@ -54,37 +54,42 @@ const GOATCOUNTER = "sayantan-math";
   var cvs = document.querySelector("canvas.dive"), b = document.querySelector(".vidctl"), cv = document.getElementById("cval");
   if (cvs && cvs.getContext) (function () {
     var N = 24, MARGIN = 1.15, RATE = 0.55, X0 = 519;      // doublings; the pictures are 15 % wider than the view; doublings per second; zoom of the first view
-    var small = Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth <= 860;
+    // big pictures (c..) are 16:9 with the target at 64 % of the width, so that it is not behind the words; small ones (b..) are 3:2, target in the middle
+    var small = Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth <= 860, FX = small ? .5 : .64;
     var ctx = cvs.getContext("2d", { alpha: false }) || cvs.getContext("2d"), pic = {}, u = 0, prev = 0, run = true, seen = true, drawn = false, txt = "";
     var ready = function (k) { return pic[k] && pic[k].full; };
-    function put(k, im) {   // keep the picture, and a copy with soft edges for its time inside the one before
-      var w = im.width, h = im.height, c = document.createElement("canvas"); c.width = w; c.height = h;
-      var g = c.getContext("2d"); g.drawImage(im, 0, 0); g.globalCompositeOperation = "destination-in";
-      [[w, 0], [0, h]].forEach(function (d) {
+    function put(k, im) { pic[k] = { full: im, w: im.width, h: im.height }; }
+    var pads = [];          // the picture inside the current one needs soft edges: two spare canvases are enough (one for the melt at the end)
+    function soft(k) {
+      var i, p = pic[k]; for (i = 0; i < pads.length; i++) if (pads[i].k === k) return pads[i].c;
+      if (pads.length < 2) pads.push({ c: document.createElement("canvas") }); else pads.push(pads.shift());
+      var s = pads[pads.length - 1], c = s.c, g; s.k = k; c.width = p.w; c.height = p.h; g = c.getContext("2d");
+      g.drawImage(p.full, 0, 0); g.globalCompositeOperation = "destination-in";
+      [[p.w, 0], [0, p.h]].forEach(function (d) {
         var q = g.createLinearGradient(0, 0, d[0], d[1]); q.addColorStop(0, "rgba(0,0,0,0)"); q.addColorStop(.06, "#000"); q.addColorStop(.94, "#000"); q.addColorStop(1, "rgba(0,0,0,0)");
-        g.fillStyle = q; g.fillRect(0, 0, w, h);
+        g.fillStyle = q; g.fillRect(0, 0, p.w, p.h);
       });
-      pic[k] = { full: im, soft: c, w: w, h: h };
+      return c;
     }
     function load(k) {
       if (pic[k]) return; pic[k] = {};
-      var url = cvs.dataset.src + (small ? "b" : "a") + ("0" + (k + 1)).slice(-2) + ".webp";
+      var url = cvs.dataset.src + (small ? "b" : "c") + ("0" + (k + 1)).slice(-2) + ".webp";
       var fail = function () { setTimeout(function () { delete pic[k]; }, 2000); };   // asked for again by the next frame that needs it
       var plain = function () { var im = new Image(); im.onload = function () { put(k, im); }; im.onerror = fail; im.src = url; };
       if (!window.createImageBitmap || !window.fetch) { plain(); return; }
       fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) { return createImageBitmap(f); }).then(function (im) { put(k, im); }).catch(plain);
     }
     function size() {
-      var r = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cvs.clientWidth * r), h = Math.round(cvs.clientHeight * r);
+      var r = Math.min(window.devicePixelRatio || 1, 2, 2600 / Math.max(1, cvs.clientWidth)), w = Math.round(cvs.clientWidth * r), h = Math.round(cvs.clientHeight * r);
       if (w && h && (cvs.width !== w || cvs.height !== h)) { cvs.width = w; cvs.height = h; if (drawn) paint(); }
     }
     function one(p, img, s) {
       var f = Math.max(cvs.width / p.w, cvs.height / p.h) * MARGIN * s, w = p.w * f, h = p.h * f;
-      ctx.drawImage(img, (cvs.width - w) / 2, (cvs.height - h) / 2, w, h);
+      ctx.drawImage(img, (cvs.width - w) * FX, (cvs.height - h) / 2, w, h);
     }
     function view(x) {      // the view after x doublings
       var k = Math.min(Math.floor(x), N), s = Math.pow(2, x - k); if (!ready(k)) return;
-      one(pic[k], pic[k].full, s); if (ready(k + 1)) one(pic[k + 1], pic[k + 1].soft, s / 2);
+      one(pic[k], pic[k].full, s); if (ready(k + 1)) one(pic[k + 1], soft(k + 1), s / 2);
     }
     function paint() {
       view(u); var a = u - (N - 1);
@@ -92,9 +97,9 @@ const GOATCOUNTER = "sayantan-math";
       if (cv) { var e = Math.log(X0) / Math.LN10 + u * Math.log(2) / Math.LN10, k = Math.floor(e), t = e < 3 ? "zoom ×" + Math.round(Math.pow(10, e)) : "zoom ×" + Math.pow(10, e - k).toFixed(1) + "·10" + String(k).replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]; }); if (t !== txt) { cv.textContent = t; txt = t; } }
     }
     function need() {       // the pictures for now and the next few seconds; the others are dropped
-      var k = Math.floor(u), want = [k, k + 1, k + 2, k + 3].filter(function (j) { return j <= N; });
-      if (k + 3 >= N) want.push(-1, 0, 1);
-      want.forEach(load); Object.keys(pic).forEach(function (j) { if (pic[j].full && want.indexOf(+j) < 0) { if (pic[j].full.close) pic[j].full.close(); pic[j].soft.width = 0; delete pic[j]; } });
+      var k = Math.floor(u), want = [k, k + 1, k + 2].filter(function (j) { return j <= N; });
+      if (k + 2 >= N) want.push(-1, 0, 1);
+      want.forEach(load); Object.keys(pic).forEach(function (j) { if (pic[j].full && want.indexOf(+j) < 0) { if (pic[j].full.close) pic[j].full.close(); delete pic[j]; } });
     }
     function step(now) {
       requestAnimationFrame(step); var dt = Math.min(.1, (now - prev) / 1000 || 0); prev = now; if (!seen && drawn) return;

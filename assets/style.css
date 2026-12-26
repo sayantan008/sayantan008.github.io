@@ -938,3 +938,11 @@ html[data-theme=light] .hero::after{background:linear-gradient(90deg,rgba(7,11,2
 
 /* v86: the dive (canvas) lies over its own first view */
 .hero .dive{opacity:0;display:block}.hero .dive.on{opacity:1}
+
+/* v87: like the page titles, the dive runs from edge to edge at every browser zoom. The dark ground follows the column of words
+   (--g = left edge of that column), and the picture comes back on its left when the window is wide. */
+@media (min-width:861px){.hero{--g:max(0px,calc((100vw - 1080px)/2))}
+.hero .poster,.hero .dive{left:0;right:0;width:100%;object-position:64% 50%}
+.hero::after,html[data-theme=light] .hero::after{background:
+linear-gradient(90deg,rgba(7,11,24,.0) 0,rgba(7,11,24,.88) var(--g),rgba(7,11,24,.88) calc(var(--g) + 430px),rgba(7,11,24,.66) calc(var(--g) + 580px),rgba(7,11,24,0) calc(var(--g) + 880px)),
+linear-gradient(180deg,rgba(7,11,24,.78),rgba(7,11,24,0) 130px),linear-gradient(0deg,#070b18 10px,rgba(7,11,24,0) 120px)}}
