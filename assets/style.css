@@ -28,7 +28,7 @@ img[width]{height:auto}
 
 /* hero */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden}
-.hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .dive,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,11,24,.88) 0%,rgba(7,11,24,.62) 45%,rgba(7,11,24,.12) 100%),linear-gradient(180deg,rgba(7,11,24,.2),rgba(7,11,24,.1) 60%,var(--bg))}
 .hero .wrap{position:relative;z-index:2;width:100%}
 .eyebrow{font-size:.8rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin:0 0 18px;font-weight:500}
@@ -133,7 +133,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--ink)}
   .grid2,.topic,.cvgrid{grid-template-columns:1fr;gap:32px}
   .topic.rev .txt{order:0}
   .paper{grid-template-columns:1fr}
-  .hero video,.hero .poster{object-position:28% center}
+  .hero .dive,.hero .poster{object-position:28% center}
   .hero::after{background:linear-gradient(180deg,rgba(7,11,24,.35),rgba(7,11,24,.7) 60%,var(--bg))}
   .paper .fig{min-height:0;max-height:260px}
   .facts,.cards3{grid-template-columns:1fr}
@@ -198,7 +198,7 @@ footer a{color:var(--muted)}footer a:hover{color:var(--ink)}
 @media print{
   :root{--bg:#fff;--ink:#111;--muted:#444;--gold:#7a5a12;--line:#ccc;--card:#fff;--bg2:#fff}
   body{background:#fff;color:#111;font-size:11pt;animation:none}
-  .nav,.progress,footer,.phead .bgimg,.btn,.hero video,.vidctl{display:none!important}
+  .nav,.progress,footer,.phead .bgimg,.btn,.hero .dive,.vidctl{display:none!important}
   .phead{padding:0 0 10px}.phead::after{display:none}
   section{padding:10px 0}.reveal{opacity:1;transform:none}
   a{color:#111}.tl .item::before{background:#fff}
@@ -568,7 +568,7 @@ html.gv-open,html.gv-open body{overflow:hidden}
 @media (min-width:861px) and (max-width:1080px){.links{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;gap:0;background:rgba(7,11,24,.96);border-bottom:1px solid var(--line)}.links.open{display:flex}.links a{padding:14px 28px;border-top:1px solid var(--line)}.links a.active{box-shadow:inset 3px 0 0 var(--gold)}.burger{display:block}html[data-theme=light] .links{background:rgba(246,241,230,.97)}}
 
 /* v25: portrait cut of the hero video is already framed */
-.hero video.tandel.pt{object-position:center}
+.hero .dive{object-position:center}
 /* LaTeX sizing: KaTeX next to Cormorant headings looks oversized, so match its size to the heading */
 h1 .katex,h2 .katex,h3 .katex,h4 .katex,.vt .katex,.gcap .katex,.gv-cap h2 .katex,.gv-cap h3 .katex{font-size:.9em}
 p .katex,li .katex{line-height:1.2}
@@ -914,7 +914,7 @@ html[data-theme=light] .hero::after{background:linear-gradient(90deg,rgba(7,11,2
 /* ---------- first screen, calm version: words on a quiet ground, the zoom clear beside them ---------- */
 .hero{background:#070b18}
 .hero::before{display:none}
-.hero .poster,.hero video{left:auto;right:0;width:64%;object-position:center}
+.hero .poster,.hero .dive{left:auto;right:0;width:64%;object-position:center}
 .hero::after,html[data-theme=light] .hero::after{background:linear-gradient(180deg,rgba(7,11,24,.72),rgba(7,11,24,0) 130px),linear-gradient(0deg,#070b18,rgba(7,11,24,0) 90px)}
 .hero h1,.hero .eyebrow{filter:none}
 .hero .hero-seal,.hero .hero-seal:hover{position:relative;right:auto;top:auto;transform:none;width:136px;margin:0 0 30px;box-shadow:0 14px 40px rgba(0,0,0,.5)}
@@ -924,7 +924,7 @@ html[data-theme=light] .hero::after{background:linear-gradient(90deg,rgba(7,11,2
 .hero .btn.quiet{background:none;border-color:transparent;padding-left:8px;padding-right:8px;text-decoration:underline;text-decoration-color:rgba(217,182,107,.6);text-underline-offset:6px}
 .hero .btn.quiet:hover{color:var(--gold2)}
 @media (max-width:860px){.hero,.hero:not(#x){display:block;padding:0 0 104px;min-height:0}
-.hero .poster,.hero .poster.pt,.hero video,.hero video.tandel.pt{left:0;width:100%;height:50svh;bottom:auto;object-position:center}
+.hero .poster,.hero .poster.pt,.hero .dive,.hero .dive{left:0;width:100%;height:50svh;bottom:auto;object-position:center}
 .hero .wrap{padding-top:calc(50svh - 74px)}
 .hero .hero-seal,.hero .hero-seal:hover{width:112px;margin:0 0 22px}
 .hero::after,html[data-theme=light] .hero::after{background:linear-gradient(180deg,rgba(7,11,24,.7),rgba(7,11,24,0) 110px),linear-gradient(180deg,rgba(7,11,24,0) 62%,#070b18) 0 0/100% calc(43svh + 1px) no-repeat}}
@@ -933,5 +933,8 @@ html[data-theme=light] .hero::after{background:linear-gradient(90deg,rgba(7,11,2
 @media (min-width:861px){.hero .hero-seal,.hero .hero-seal:hover{width:clamp(104px,18vh,176px);margin-bottom:clamp(16px,3vh,30px)}.hero .wrap > .btns{max-width:620px;flex-wrap:nowrap}.hero .btn{padding:13px 18px;white-space:nowrap}.hero .btn.quiet{padding-left:6px;padding-right:6px}
 .hero::after,html[data-theme=light] .hero::after{background:linear-gradient(90deg,#070b18 36.1%,rgba(7,11,24,.75) 45%,rgba(7,11,24,0) 60.3%),linear-gradient(180deg,rgba(7,11,24,.72),rgba(7,11,24,0) 130px),linear-gradient(0deg,#070b18 24px,rgba(7,11,24,0) 130px)}}
 @media (min-width:861px) and (max-height:720px){.hero{padding:76px 0 62px}.hero h1{font-size:2.9rem;margin-bottom:14px}.hero p.lede{font-size:1.12rem;margin-bottom:22px}.hero .eyebrow{margin-bottom:10px}.hero .btn{padding:10px 16px}}
-@media (max-width:860px){.hero .poster,.hero .poster.pt,.hero video,.hero video.tandel.pt{height:43svh}.hero .wrap{padding-top:calc(43svh - 74px)}}
+@media (max-width:860px){.hero .poster,.hero .poster.pt,.hero .dive,.hero .dive{height:43svh}.hero .wrap{padding-top:calc(43svh - 74px)}}
 @media (max-width:400px){.hero .eyebrow{font-size:.64rem;letter-spacing:.16em}}
+
+/* v86: the dive (canvas) lies over its own first view */
+.hero .dive{opacity:0;display:block}.hero .dive.on{opacity:1}

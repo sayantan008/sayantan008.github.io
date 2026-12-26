@@ -48,53 +48,70 @@ const GOATCOUNTER = "sayantan-math";
   }, { threshold: 0, rootMargin: "0px 0px -10% 0px" }) : null;
   document.querySelectorAll(".reveal").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
 
-  // background video: the self-hosted Tandelbrot loop. The files start at the wanted frame and end with a cross-fade back to it, so the browser's own loop is enough and the script never jumps inside the video. It must always play: no reduced-motion / data-saver opt-out,
-  // retries if the browser blocks autoplay (Low Power Mode etc.), stalls, errors or pauses it, and falls back to the smaller file.
-  var v = document.querySelector(".hero video"), b = document.querySelector(".vidctl");
-  if (v && v.dataset.hd) {
-    var portrait = window.innerHeight > window.innerWidth && v.dataset.pt;
-    var srcs = portrait ? [v.dataset.pt, v.dataset.sd] : [v.dataset.hd, v.dataset.sd], si = 0, tries = 0;
-    // Safari / iPhone / iPad: Apple's own streaming format (HLS, 4-second pieces, quality picked by connection speed).
-    // Safari waits to buffer much of a plain mp4 before it starts; with HLS it starts after the first piece.
-    var hls = v.canPlayType && v.canPlayType("application/vnd.apple.mpegurl");
-    if (hls && v.dataset.hls) srcs.unshift(v.dataset.hls + (portrait ? "portrait.m3u8" : "landscape.m3u8"));
-    if (portrait) { v.classList.add("pt"); v.poster = v.dataset.ptposter; }
-    v.muted = true; v.defaultMuted = true; v.setAttribute("muted", ""); v.setAttribute("playsinline", ""); v.setAttribute("autoplay", ""); v.preload = "auto";
-    v.src = srcs[0];
-    var label = function (playing) { if (b) { b.textContent = playing ? "\u275a\u275a" : "\u25b6"; b.setAttribute("aria-label", (playing ? "Pause" : "Play") + " background video"); } };
-    var go = function () { if (v.dataset.user) return; var p; try { p = v.play(); } catch (e) {} if (p && p.catch) p.catch(function () { label(false); }); };
-    var next = function () { // this file failed: try it once more, then the smaller one
-      if (tries < 1) { tries++; } else if (si < srcs.length - 1) { si++; tries = 0; } else { tries = 0; si = 0; }
-      var t = v.currentTime || 0; v.src = srcs[si]; v.load();
-      if (t > 0) v.addEventListener("loadedmetadata", function m() { v.removeEventListener("loadedmetadata", m); try { v.currentTime = t; } catch (e) {} });
-      go();
-    };
-    v.addEventListener("playing", function () { v.classList.add("on"); label(true); });
-    v.addEventListener("error", function () { setTimeout(next, 800); });
-    v.addEventListener("ended", function () { v.currentTime = 0; go(); });
-    v.addEventListener("pause", function () { if (!v.dataset.user && !document.hidden) setTimeout(go, 400); });
-    // any tap, click, key or scroll counts as permission to start, for browsers that refuse autoplay
-    ["pointerdown", "touchend", "click", "keydown", "scroll"].forEach(function (ev) { window.addEventListener(ev, go, { passive: true }); });
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) go(); });
-    window.addEventListener("pageshow", go);
-    // watchdog: while it should be playing, nudge it every 2 s if the picture is still; only if nothing at all has
-    // happened for 10 s (no frames AND no data arriving) reload it, then try the next source. Slow links keep downloading.
-    var last = -1, act = Date.now(), seen = false;
-    ["progress", "timeupdate", "loadeddata", "canplay", "playing"].forEach(function (ev) { v.addEventListener(ev, function () { act = Date.now(); }); });
-    setInterval(function () {
-      if (document.hidden || v.dataset.user) { act = Date.now(); return; }
-      if (v.paused) { act = Date.now(); go(); return; }   // not started (autoplay refused): just ask again, no reloading
-      if (v.currentTime !== last) { if (last > 0) seen = true; last = v.currentTime; return; }
-      go();
-      if (Date.now() - act > (seen ? 10000 : 6000)) { act = Date.now(); next(); }
-    }, 2000);
-    go();
-    if (b) b.addEventListener("click", function (e) {
-      e.stopPropagation();
-      if (v.paused) { delete v.dataset.user; go(); label(true); }
-      else { v.dataset.user = "1"; v.pause(); label(false); }
-    });
-  }
+  // home page zoom: no video. 26 computed pictures of the Tandelbrot set, each one twice as deep as the one before, are drawn
+  // on a canvas; the next picture sits in the middle of the current one, so a steady enlargement looks like one endless dive.
+  // Nothing here needs the browser's permission to play. Until the first pictures are there, the still (= first view) is shown.
+  var cvs = document.querySelector("canvas.dive"), b = document.querySelector(".vidctl"), cv = document.getElementById("cval");
+  if (cvs && cvs.getContext) (function () {
+    var N = 24, MARGIN = 1.15, RATE = 0.55, X0 = 519;      // doublings; the pictures are 15 % wider than the view; doublings per second; zoom of the first view
+    var small = Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth <= 860;
+    var ctx = cvs.getContext("2d", { alpha: false }) || cvs.getContext("2d"), pic = {}, u = 0, prev = 0, run = true, seen = true, drawn = false, txt = "";
+    var ready = function (k) { return pic[k] && pic[k].full; };
+    function put(k, im) {   // keep the picture, and a copy with soft edges for its time inside the one before
+      var w = im.width, h = im.height, c = document.createElement("canvas"); c.width = w; c.height = h;
+      var g = c.getContext("2d"); g.drawImage(im, 0, 0); g.globalCompositeOperation = "destination-in";
+      [[w, 0], [0, h]].forEach(function (d) {
+        var q = g.createLinearGradient(0, 0, d[0], d[1]); q.addColorStop(0, "rgba(0,0,0,0)"); q.addColorStop(.06, "#000"); q.addColorStop(.94, "#000"); q.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = q; g.fillRect(0, 0, w, h);
+      });
+      pic[k] = { full: im, soft: c, w: w, h: h };
+    }
+    function load(k) {
+      if (pic[k]) return; pic[k] = {};
+      var url = cvs.dataset.src + (small ? "b" : "a") + ("0" + (k + 1)).slice(-2) + ".webp";
+      var fail = function () { setTimeout(function () { delete pic[k]; }, 2000); };   // asked for again by the next frame that needs it
+      var plain = function () { var im = new Image(); im.onload = function () { put(k, im); }; im.onerror = fail; im.src = url; };
+      if (!window.createImageBitmap || !window.fetch) { plain(); return; }
+      fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) { return createImageBitmap(f); }).then(function (im) { put(k, im); }).catch(plain);
+    }
+    function size() {
+      var r = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cvs.clientWidth * r), h = Math.round(cvs.clientHeight * r);
+      if (w && h && (cvs.width !== w || cvs.height !== h)) { cvs.width = w; cvs.height = h; if (drawn) paint(); }
+    }
+    function one(p, img, s) {
+      var f = Math.max(cvs.width / p.w, cvs.height / p.h) * MARGIN * s, w = p.w * f, h = p.h * f;
+      ctx.drawImage(img, (cvs.width - w) / 2, (cvs.height - h) / 2, w, h);
+    }
+    function view(x) {      // the view after x doublings
+      var k = Math.min(Math.floor(x), N), s = Math.pow(2, x - k); if (!ready(k)) return;
+      one(pic[k], pic[k].full, s); if (ready(k + 1)) one(pic[k + 1], pic[k + 1].soft, s / 2);
+    }
+    function paint() {
+      view(u); var a = u - (N - 1);
+      if (a > 0 && ready(-1) && ready(0)) { ctx.globalAlpha = a * a * (3 - 2 * a); view(u - N); ctx.globalAlpha = 1; }   // the last doubling melts into the beginning
+      if (cv) { var e = Math.log(X0) / Math.LN10 + u * Math.log(2) / Math.LN10, k = Math.floor(e), t = e < 3 ? "zoom ×" + Math.round(Math.pow(10, e)) : "zoom ×" + Math.pow(10, e - k).toFixed(1) + "·10" + String(k).replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]; }); if (t !== txt) { cv.textContent = t; txt = t; } }
+    }
+    function need() {       // the pictures for now and the next few seconds; the others are dropped
+      var k = Math.floor(u), want = [k, k + 1, k + 2, k + 3].filter(function (j) { return j <= N; });
+      if (k + 3 >= N) want.push(-1, 0, 1);
+      want.forEach(load); Object.keys(pic).forEach(function (j) { if (pic[j].full && want.indexOf(+j) < 0) { if (pic[j].full.close) pic[j].full.close(); pic[j].soft.width = 0; delete pic[j]; } });
+    }
+    function step(now) {
+      requestAnimationFrame(step); var dt = Math.min(.1, (now - prev) / 1000 || 0); prev = now; if (!seen && drawn) return;
+      need(); var k = Math.floor(u); if (!ready(k)) return;
+      if (run) {
+        var v = u + dt * RATE, lim = k + 1;                // never run past a picture that has not arrived yet: wait there
+        if (k < N - 1 ? !ready(k + 1) : !(ready(-1) && ready(0) && ready(1) && ready(Math.min(k + 1, N)))) v = u;
+        else if (v >= lim && lim < N && !ready(lim + 1)) v = lim;
+        if (v >= N) v -= N; u = v;
+      } else if (drawn) return;
+      size(); paint(); if (!drawn) { drawn = true; cvs.classList.add("on"); }
+    }
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }).observe(cvs);
+    window.addEventListener("resize", size); size(); requestAnimationFrame(step);
+    if (b) { var lab = function () { b.textContent = run ? "\u275a\u275a" : "\u25b6"; b.setAttribute("aria-label", (run ? "Pause" : "Play") + " the zoom"); }; lab(); b.addEventListener("click", function (e) { e.stopPropagation(); run = !run; lab(); }); }
+    cvs.diveState = function () { return { u: u, run: run, have: Object.keys(pic).filter(ready).map(Number) }; };   // for tests
+  })();
 
   // links like notes.html#sg-newton: the maths (KaTeX) and fonts finish after the browser has jumped, and Safari has no
   // scroll anchoring, so the target can drift away. Jump again once everything has settled, unless the reader has moved.
@@ -124,20 +141,6 @@ const GOATCOUNTER = "sayantan-math";
   var bar = document.querySelector(".progress");
   function prog() { if (!bar) return; var h = document.documentElement; var m = h.scrollHeight - h.clientHeight; bar.style.width = (m > 0 ? (h.scrollTop / m) * 100 : 0) + "%"; }
   window.addEventListener("scroll", prog, { passive: true }); prog();
-
-  // live zoom factor for the Tandelbrot video (the source zooms by 2^34.5 over 49 s; the file starts 13 s in and fades back after 32.3 s)
-  var cv = document.getElementById("cval");
-  if (v && cv) {
-    var lastTxt = "";
-    (function tick() {
-      var c = v.currentTime || 0; if (c > 32.3) c = 32.3 * Math.max(0, 1 - (c - 32.3) / 1.5);
-      var e = 34.5 * (c + 13) / 49 * Math.LOG10E * Math.LN2, txt;
-      if (e < 3) txt = "zoom ×" + Math.round(Math.pow(10, e)).toLocaleString("en");
-      else { var k = Math.floor(e), m = Math.pow(10, e - k); txt = "zoom ×" + m.toFixed(1) + "·10" + String(k).replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]; }); }
-      if (txt !== lastTxt) { cv.textContent = txt; lastTxt = txt; }
-      setTimeout(function () { requestAnimationFrame(tick); }, 100);
-    })();
-  }
 
   // lightbox
   var lb = document.createElement("div"); lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Enlarged figure");
