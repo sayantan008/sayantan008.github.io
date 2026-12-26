@@ -49,7 +49,7 @@ html[data-theme=light] .vbar a.on{color:#7d5d16}
 .vsec{padding:0 0 84px}
 main .vsec::before{display:none!important}
 .vban{position:relative;overflow:hidden;margin-bottom:52px}
-.vban>img{position:absolute;top:0;right:0;width:59%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.55) 24%,#000 50%);mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.55) 24%,#000 50%)}
+.vban img{position:absolute;top:0;right:0;width:59%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.55) 24%,#000 50%);mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.55) 24%,#000 50%)}
 .vban .wrap{position:relative;z-index:1;display:flex;align-items:center;min-height:430px;padding-top:44px;padding-bottom:44px}
 .vban-t{width:41%}
 .vban-t h2{margin:6px 0 14px;font-size:clamp(2.2rem,4vw,3.3rem);line-height:1.04}
@@ -96,10 +96,26 @@ main>.zsec::before{display:none}
 .zsec-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 20px;margin:0 0 20px}
 .zsec-h h2,.zsec-h p{margin:0}
 .zsec-h h2{font-size:clamp(1.5rem,2.4vw,2rem)}
-@media (max-width:1000px){.how-t{grid-template-columns:1fr}.vidx.five{grid-template-columns:repeat(6,minmax(0,1fr))}.vidx.five a{grid-column:span 2}.vidx.five a:nth-child(n+4){grid-column:span 3}.vidx.five a:nth-child(n+4) img{aspect-ratio:3/2}.vban-t{width:52%}.vban>img{width:58%}}
+@media (max-width:1000px){.how-t{grid-template-columns:1fr}.vidx.five{grid-template-columns:repeat(6,minmax(0,1fr))}.vidx.five a{grid-column:span 2}.vidx.five a:nth-child(n+4){grid-column:span 3}.vidx.five a:nth-child(n+4) img{aspect-ratio:3/2}.vban-t{width:52%}.vban img{width:58%}}
 @media (max-width:860px){.vsec{padding-bottom:64px}.vsec .vlist+.vpair{margin-top:54px}.vsec .vcard.vrow{grid-template-columns:1fr}
-.vban{margin-bottom:38px}.vban>img{position:static;display:block;width:100%;height:auto;aspect-ratio:2/1;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%)}.vban .wrap{display:block;min-height:0;padding-top:6px;padding-bottom:0}.vban-t{width:auto}}
+.vban{margin-bottom:38px}.vban img{position:static;display:block;width:100%;height:auto;aspect-ratio:2/1;-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%)}.vban .wrap{display:block;min-height:0;padding-top:6px;padding-bottom:0}.vban-t{width:auto}}
 @media (max-width:560px){.how-i{width:200%;margin-left:-42%}.how-i line{stroke-width:5}.how-i em{font-size:.68rem;padding:2px 9px}.how-i i{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-width:1.5px}.hw-r{font-size:1rem;padding-top:11px}
 .vi-h{margin-top:56px}.vidx{gap:10px}.vidx.five{grid-template-columns:1fr 1fr}.vidx.five a:nth-child(n){grid-column:auto}.vidx.five a:first-child{grid-column:1/-1}.vidx.five a:nth-child(n) img{aspect-ratio:3/4}.vidx.five a:first-child img{aspect-ratio:3/2}.vidx.two{grid-template-columns:1fr}.vi-t{padding:64px 13px 13px}.vidx.two .vi-t{padding-top:40px}.vi-t b{font-size:1.24rem}.vi-t>span{font-size:.78rem}
 .vsec .vpair .vacts{margin-left:0}.vfact{font-size:.8rem}.vfact>span:not(:last-child)::after{margin:0 .4em}.vban .kicker{letter-spacing:.13em}}
-@media print{.vbar{position:static}.vban>img{position:static;width:100%;height:auto}}
+@media print{.vbar{position:static}.vban img{position:static;width:100%;height:auto}}
+
+/* v88: section pictures from edge to edge; the quiet ground follows the column of words (--g = its left edge) */
+@media (min-width:861px){.vban{--g:max(0px,calc((100vw - 1080px)/2));--q:7,11,24}
+html[data-theme=light] .vban{--q:246,241,230}
+.vban img{left:0;right:0;width:100%;object-position:50% 50%;-webkit-mask-image:none;mask-image:none}
+.vban::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--q),0) 0,rgba(var(--q),.9) var(--g),rgba(var(--q),.9) calc(var(--g) + 450px),rgba(var(--q),.62) calc(var(--g) + 580px),rgba(var(--q),0) calc(var(--g) + 840px))}
+.vban .wrap{min-height:clamp(430px,24vw,760px)}}
+@media (min-width:861px) and (max-width:1000px){.vban-t{width:46%}}
+
+/* v88: section pictures from edge to edge; the quiet ground follows the column of words (--g = its left edge) */
+@media (min-width:861px){.vban{--g:max(0px,calc((100vw - 1080px)/2));--q:7,11,24;--a:.9;--b:.62}
+html[data-theme=light] .vban{--q:246,241,230;--a:.95;--b:.72}
+.vban img{left:0;right:0;width:100%;object-position:50% 50%;-webkit-mask-image:none;mask-image:none}
+.vban::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(var(--q),0) 0,rgba(var(--q),var(--a)) var(--g),rgba(var(--q),var(--a)) calc(var(--g) + 450px),rgba(var(--q),var(--b)) calc(var(--g) + 580px),rgba(var(--q),0) calc(var(--g) + 840px))}
+.vban .wrap{min-height:clamp(430px,24vw,760px)}}
+@media (min-width:861px) and (max-width:1000px){.vban-t{width:46%}}
