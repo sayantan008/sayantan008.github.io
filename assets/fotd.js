@@ -1,6 +1,5 @@
-/* Fractal of the day: a different dynamical system each day, rendered live with WebGL.
-   Families follow the research: exponential, sine, cosine and tangent families, Newton / Schröder /
-   Chebyshev maps for sin z, Newton maps of cubics, McMullen maps, unicritical polynomials. */
+/* Fractal of the day: a different dynamical system each day. The pictures in /assets/fotd/ were computed beforehand,
+   one for each entry: fam = family, p = parameters, v = centre and half height of the view, pal = palette. */
 (function () {
   "use strict";
   // fam: 0 λe^z, 1 λ sin z, 2 λ cos z, 3 λ tan z, 4 Newton sin, 5 Schröder sin, 6 Chebyshev sin,
@@ -114,98 +113,14 @@
       n: "A zoom at the root $z = 1$ of $z^{8} + 15z^{4} - 16 = (z^{4} - 1)(z^{4} + 16)$. For a Newton map of a polynomial, every basin has the same boundary, so wherever two colours touch, all eight are there too." }
   ];
 
-  var VS = "attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}";
-  var FS = [
-    "precision highp float;varying vec2 uv;uniform vec2 res;uniform vec3 view;uniform int fam;uniform vec4 P;uniform int pal;uniform float lite;",
-    "vec2 cm(vec2 a,vec2 b){return vec2(a.x*b.x-a.y*b.y,a.x*b.y+a.y*b.x);}",
-    "vec2 cd(vec2 a,vec2 b){float d=dot(b,b)+1e-30;return vec2(a.x*b.x+a.y*b.y,a.y*b.x-a.x*b.y)/d;}",
-    "vec2 cexp(vec2 z){float e=exp(clamp(z.x,-80.,80.));return e*vec2(cos(z.y),sin(z.y));}",
-    "float sh(float y){float e=exp(clamp(y,-40.,40.));return .5*(e-1./e);}float ch(float y){float e=exp(clamp(y,-40.,40.));return .5*(e+1./e);}",
-    "vec2 csin(vec2 z){return vec2(sin(z.x)*ch(z.y),cos(z.x)*sh(z.y));}",
-    "vec2 ccos(vec2 z){return vec2(cos(z.x)*ch(z.y),-sin(z.x)*sh(z.y));}",
-    "vec2 ctan(vec2 z){if(abs(z.y)>20.)return vec2(0.,sign(z.y));float d=cos(2.*z.x)+ch(2.*z.y);return vec2(sin(2.*z.x),sh(2.*z.y))/d;}",
-    "vec2 cpow(vec2 z,int d){vec2 w=vec2(1.,0.);for(int i=0;i<8;i++){if(i>=d)break;w=cm(w,z);}return w;}",
-    "vec2 F(vec2 z){vec2 l=P.xy;",
-    " if(fam==0)return cm(l,cexp(z));",
-    " if(fam==1)return cm(l,csin(z));",
-    " if(fam==2)return cm(l,ccos(z));",
-    " if(fam==3)return cm(l,ctan(z));",
-    " if(fam==4)return z-ctan(z);",
-    " if(fam==5)return z-.5*csin(2.*z);",
-    " if(fam==6){vec2 t=ctan(z);return z-cm(vec2(1.,0.)-.5*cm(t,t),t);}",
-    " if(fam==7){vec2 z2=cm(z,z);vec2 p=cm(z2,z)+cm(P.xy,z)+P.zw;vec2 q=3.*z2+P.xy;return z-cd(p,q);}",
-    " if(fam==8){return cpow(z,int(P.z>0.?P.z:2.))+cd(l,cpow(z,int(P.w>0.?P.w:3.)));}",
-    " if(fam==11){vec2 z2=cm(z,z);return cm(l,cd(cm(z2,z-vec2(P.z,0.)),vec2(1.,0.)-P.z*z));}",
-    " if(fam==12){return z+vec2(1.,0.)+cexp(-z);}",
-    " if(fam==13){return cm(cm(z,z),z)+cm(P.zw,z)+l;}",
-    " if(fam==14){int d=int(P.x);vec2 zn1=cpow(z,d-1);vec2 f=cm(zn1,z)-vec2(1.,0.);vec2 f1=float(d)*zn1;vec2 f2=float(d*(d-1))*cpow(z,d-2);return z-cd(2.*cm(f,f1),2.*cm(f1,f1)-cm(f,f2));}",
-    " if(fam==15){vec2 z4=cm(cm(z,z),cm(z,z));vec2 f=cm(z4,z4)+15.*z4-vec2(16.,0.);vec2 f1=8.*cm(z4,cm(cm(z,z),z))+60.*cm(cm(z,z),z);return z-cd(f,f1);}",
-    " if(fam==9){return cpow(z,int(P.z))+l;}",
-    " vec2 z2=cm(z,z);return z-l.x*cd(cm(z2,z)-vec2(1.,0.),3.*z2);}",
-    "bool esc(vec2 z){if(fam==0)return z.x>50.;if(fam==12)return z.x>60.;if(fam==1||fam==2)return abs(z.y)>40.;if(fam==8||fam==9||fam==11||fam==13)return dot(z,z)>1e6;return false;}",
-    "vec3 ramp(float t,int k){t=clamp(t,0.,1.);vec3 c0=vec3(.015,.02,.06),c1=vec3(.07,.11,.28),c2=vec3(.42,.22,.2),c3=vec3(.88,.64,.3),c4=vec3(1.,.95,.82);",
-    " if(k==1){c1=vec3(.03,.18,.24);c2=vec3(.12,.45,.45);c3=vec3(.6,.82,.62);}",
-    " if(k==2){c1=vec3(.2,.05,.2);c2=vec3(.55,.15,.3);c3=vec3(.95,.55,.4);}",
-    " if(t<.3)return mix(c0,c1,t/.3);if(t<.6)return mix(c1,c2,(t-.3)/.3);if(t<.85)return mix(c2,c3,(t-.6)/.25);return mix(c3,c4,(t-.85)/.15);}",
-    "vec3 tone(float h){h=fract(h);",
-    " if(h<.1667)return vec3(.16,.42,.5);if(h<.3333)return vec3(.52,.16,.24);if(h<.5)return vec3(.22,.24,.58);if(h<.6667)return vec3(.62,.42,.14);if(h<.8333)return vec3(.24,.46,.3);return vec3(.46,.22,.52);}",
-    "vec3 gold=vec3(.96,.78,.42);",
-    "vec3 shadeAt(vec2 z,out float nn){",
-    " vec2 a1=z,a2=z,a3=z,a4=z;int kind=0;float n=0.;",
-    " for(int i=0;i<300;i++){a4=a3;a3=a2;a2=a1;a1=z;z=F(z);n+=1.;",
-    "  if(esc(z)){kind=1;break;}",
-    "  float dd=dot(z-a1,z-a1);if(dd<1e-9){kind=2;n-=clamp(log2(max(log(max(dd,1e-30))/log(1e-9),1.)),0.,1.);break;}",
-    "  if(i>4&&(dot(z-a2,z-a2)<1e-9||dot(z-a3,z-a3)<1e-9||dot(z-a4,z-a4)<1e-9)){kind=3;break;}}",
-    " vec3 col;",
-    " if(kind==1){float R=(fam==0)?50.:(fam==12?60.:((fam==1||fam==2)?40.:1000.));float fr=(fam==0||fam==12)?clamp(z.x/R-1.,0.,1.):(fam==1||fam==2)?clamp(abs(z.y)/R-1.,0.,1.):clamp(log(length(z))/log(R)-1.,0.,1.);",
-    "  float ns=max(n-fr,1.);float t=pow(clamp(log(ns)/log(60.),0.,1.),1.1);col=ramp(t,pal-3*(pal/3));nn=ns;}",
-    " else if(kind>=2){float h;",
-    "  if(fam>=4&&fam<=6)h=(floor(z.x/3.14159+.5)+.5)/6.;else if(fam==7||fam==10||fam==14||fam==15)h=dot(z,z)<1e-6?.58:atan(z.y,z.x)/6.2832+.11*float(pal);else h=.11+.1667*float(pal);",
-    "  if(kind==3)h=.58+.1667*float(pal);float lv=.5+.5*cos(n*.55);float band=.9+.1*cos(n*3.14159);",
-    "  col=tone(h)*(.45+.55*lv)*band*1.15;",
-    "  if(kind==3){col=mix(col,vec3(.62,.46,.18),.55);}nn=n+1000.*float(kind)+100.*h;}",
-    " else {col=vec3(.2,.16,.1)*(.8+.2*cos(length(z)*12.));nn=5000.;}",
-    " return col;}",
-    "void main(){vec2 px=vec2(res.x/res.y,1.)*2.*view.z/res;vec2 c0=view.xy+(uv-.5)*vec2(res.x/res.y,1.)*2.*view.z;",
-    " vec3 acc=vec3(0.);float lo=1e9,hi=-1e9,cnt=0.;",
-    " for(int j=0;j<3;j++){for(int i=0;i<3;i++){if(i>=SS||j>=SS)continue;",
-    "  vec2 o=(vec2(float(i),float(j))+.5)/float(SS)-.5;float nn;acc+=shadeAt(c0+o*px,nn);lo=min(lo,nn);hi=max(hi,nn);cnt+=1.;}}",
-    " vec3 col=acc/cnt;",
-    " float spread=clamp((hi-lo)/6.,0.,1.);",
-    " col=mix(col,gold,spread*.75);",
-    " gl_FragColor=vec4(col,1.);}"
-  ].join("\n");
-
-  function make(cv) {
-    var gl = cv.getContext("webgl", { antialias: false, preserveDrawingBuffer: false });
-    if (!gl) return null;
-    function sh(t, s) { var o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(o)); return o; }
-    var ss = (window.devicePixelRatio || 1) >= 2 || window.innerWidth < 700 ? 2 : 3;
-    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, "#define SS " + ss + "\n" + FS)); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return null;
-    gl.useProgram(pr);
-    var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    var U = {}; ["res", "view", "fam", "P", "pal", "lite"].forEach(function (k) { U[k] = gl.getUniformLocation(pr, k); });
-    return function draw(e) {
-      var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(2, Math.round(r.width * d)), h = Math.max(2, Math.round(r.height * d));
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      gl.viewport(0, 0, w, h);
-      gl.uniform2f(U.res, w, h); gl.uniform3f(U.view, e.v[0], e.v[1], e.v[2]); gl.uniform1i(U.fam, e.fam);
-      var p = e.p.concat([0, 0, 0, 0]); gl.uniform4f(U.P, p[0], p[1], p[2], p[3]); gl.uniform1i(U.pal, e.pal);
-      gl.uniform1f(U.lite, document.documentElement.dataset.theme === "light" ? 1 : 0);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    };
-  }
-  window.FOTD_make = make;
-
-  // the home-page card: a pre-rendered picture always shows; on desktops a live, full-resolution render replaces it
+  // The picture is drawn on a canvas and moves gently: a slow zoom in and out with a little drift and turn. The clock only
+  // counts frames that were really shown, so after a pause of the browser the picture goes on from where it was: it never jumps.
   var box = document.querySelector(".fotd"); if (!box) return;
   var cv = box.querySelector("canvas"), img = box.querySelector(".fotd-img"), T = box.querySelector(".fotd-t"), Fm = box.querySelector(".fotd-f"), N = box.querySelector(".fotd-n"), D = box.querySelector(".fotd-d");
   var now = new Date(), day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
-  var idx = ((day * 7) % E.length + E.length) % E.length, draw = null, lost = false;
-  // touch devices (iPhone, iPad) get the pictures only: heavy shaders there risk a GPU reset
-  var live = !window.matchMedia("(hover: none)").matches && !(navigator.connection && navigator.connection.saveData);
+  var idx = ((day * 7) % E.length + E.length) % E.length, ctx = cv && cv.getContext && cv.getContext("2d");
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ROUND = 56, ZOOM = .2, FADE = .6;      // seconds for in and out again; 20 % closer at the deepest point; seconds from one picture to the next
   if (D) D.textContent = now.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });
   // formulas are LaTeX between $ signs, typeset with the site's KaTeX
   function tex(el) {
@@ -213,27 +128,44 @@
     if (window.renderMathInElement) go(); else window.addEventListener("load", go);
   }
   function pic(i) { return "/assets/fotd/" + (i < 10 ? "0" : "") + i + ".webp?v=1"; }
-  function show(i) {
-    var e = E[i]; T.textContent = e.t; Fm.textContent = e.f; N.textContent = e.n; tex(box);
-    if (img) { img.alt = "Fractal of the day: " + e.t.replace(/\$/g, ""); img.src = pic(i); }
-    box.classList.remove("drawn");
-    if (draw && !lost) {
-      try { draw(e); requestAnimationFrame(function () { if (!lost) box.classList.add("drawn"); }); } catch (x) { lost = true; }
-    }
+  var cur = null, old = null, seen = false, going = false, prev = 0, ask = 0;
+  // the picture once in just the size that is needed, so that every frame only enlarges or reduces it very little (no shimmer)
+  function fit(p) {
+    var w = Math.round(cv.width * (1 + ZOOM)), h = Math.round(w * p.im.naturalHeight / p.im.naturalWidth); if (p.w === w) return;
+    p.w = w; p.src = p.im; if (w >= p.im.naturalWidth) return;
+    var c = document.createElement("canvas"), g; c.width = w; c.height = h; g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(p.im, 0, 0, w, h); p.src = c;
   }
-  function start() {
-    if (live) {
-      cv.addEventListener("webglcontextlost", function (ev) { ev.preventDefault(); lost = true; box.classList.remove("drawn"); });
-      try { draw = make(cv); } catch (x) { draw = null; }
-    }
-    show(idx);
-    var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { if (draw && !lost) show(idx); }, 200); });
+  function one(p) {
+    fit(p); var a = p.t * 2 * Math.PI / ROUND, q = (1 - Math.cos(a)) / 2, W = cv.width, H = cv.height, s = Math.max(W / p.im.naturalWidth, H / p.im.naturalHeight) * (1 + ZOOM * q);
+    var w = p.im.naturalWidth * s, h = p.im.naturalHeight * s;
+    ctx.setTransform(1, 0, 0, 1, W / 2 + .012 * W * q * Math.sin(a), H / 2 - .012 * H * q); ctx.rotate(.016 * q * Math.sin(a)); ctx.drawImage(p.src, -w / 2, -h / 2, w, h); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  function paint() {
+    var d = Math.min(window.devicePixelRatio || 1, 2), w = Math.round(cv.clientWidth * d), h = Math.round(cv.clientHeight * d);
+    if (!w || !h) return; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    if (old) one(old);
+    var f = old ? Math.min(1, cur.t / FADE) : 1; ctx.globalAlpha = f * f * (3 - 2 * f); one(cur); ctx.globalAlpha = 1; if (f >= 1) old = null;
+    box.classList.add("drawn");
+  }
+  function step(t) {
+    if (!seen || !cur) { going = false; return; }
+    var dt = prev ? Math.max(0, Math.min(.034, (t - prev) / 1000)) : 0; prev = t; cur.t += dt; if (old) old.t += dt; paint();
+    if (still && !old) { going = false; return; } requestAnimationFrame(step);
+  }
+  function kick() { if (!going && seen && cur) { going = true; prev = 0; requestAnimationFrame(step); } }
+  function words(i) { var e = E[i]; T.textContent = e.t; Fm.textContent = e.f; N.textContent = e.n; if (img) img.alt = "Fractal of the day: " + e.t.replace(/\$/g, ""); tex(box); }
+  function show(i) {      // words and picture change together, once the new picture has arrived
+    var n = ++ask, im = new Image(), done = false;
+    var on = function () { if (done || n !== ask) return; done = true; words(i); if (ctx && im.naturalWidth) { old = cur; cur = { im: im, t: 0 }; kick(); } else if (img) img.src = im.src; new Image().src = pic((i + 1) % E.length); };
+    im.src = pic(i); if (im.decode) im.decode().then(on, on); else { im.onload = on; im.onerror = on; }
   }
   var more = box.querySelector(".fotd-more");
   if (more) more.addEventListener("click", function () { idx = (idx + 1) % E.length; show(idx); });
-  if (img) img.src = pic(idx);
+  if (img) img.src = pic(idx); words(idx);
+  function start() { show(idx); window.addEventListener("resize", function () { if (cur && ctx) paint(); }); }
+  box.fotdState = function () { return { t: cur && cur.t, going: going, idx: idx }; };   // for tests
   if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: "200px" });
-    io.observe(box);
-  } else start();
+    var begun = false;
+    new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen && !begun) { begun = true; start(); } kick(); }, { rootMargin: "200px" }).observe(box);
+  } else { seen = true; start(); }
 })();
