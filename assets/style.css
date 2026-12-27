@@ -943,3 +943,14 @@ html[data-theme=light] .hero::after{background:linear-gradient(90deg,rgba(7,11,2
 .hero::after,html[data-theme=light] .hero::after{background:
 linear-gradient(90deg,rgba(7,11,24,.0) 0,rgba(7,11,24,.88) var(--g),rgba(7,11,24,.88) calc(var(--g) + 430px),rgba(7,11,24,.66) calc(var(--g) + 580px),rgba(7,11,24,0) calc(var(--g) + 880px)),
 linear-gradient(180deg,rgba(7,11,24,.78),rgba(7,11,24,0) 130px),linear-gradient(0deg,#070b18 10px,rgba(7,11,24,0) 120px)}}
+
+/* v92: the top bar on phones. The small sizes used to stop at 400 px, so on 401 to 430 px wide phones the menu button was pushed off the screen */
+.burger{flex:none}
+@media (max-width:480px){
+.nav .wrap{gap:10px;padding:0 6px 0 16px}
+.brand{gap:9px;flex:0 1 auto;min-width:0;font-size:clamp(.98rem,4.75vw,1.3rem)}
+.brand img{width:32px;height:32px}
+.themebtn{width:40px;height:40px}
+.burger{width:44px;height:44px;padding:0;display:grid;place-items:center;line-height:1}
+}
+@media (max-width:480px){.hero .eyebrow{font-size:clamp(.53rem,2.72vw,.72rem);letter-spacing:.16em}}

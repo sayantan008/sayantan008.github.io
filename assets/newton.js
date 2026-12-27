@@ -1,5 +1,5 @@
 // Live explorer for root-finding methods applied to f(z) = sin z (WebGL).
-// All twenty-seven methods of the site (v84). The first five are written out for sin z; the other twenty-two use the same
+// All thirty-one methods of the site (v91). The first five are written out for sin z; the other twenty-six use the same
 // formulas as rootlab.js, which also draws every orbit in double precision. rootlab.js has to load before this file.
 // Each point is coloured by the root k*pi its orbit converges to; brightness shows how fast.
 // Scroll / pinch to zoom toward the pointer, drag to pan, click to draw an orbit, double-click to reset.
@@ -27,7 +27,8 @@
     // 5 Abbasbandy, 6 super-Halley, 7 Laguerre (n = .7), 8 Potra-Ptak, 9 Weerakoon-Fernando, 10 Simpson-Newton, 11 Ostrowski,
     // 12 King (beta = 3), 13 Jarratt, 14 Neta (alpha = -1/2), 15 Kung-Traub, 16 secant (the point before z0 is z0 + 0.1),
     // 17 exponential Newton, 18 Newton-secant, 19 midpoint Newton, 20 harmonic-mean Newton, 21 Householder (order 4),
-    // 22 King-Werner (pv is its second point), 23 momentum 1/2, 24 Runge-Kutta with h = 5/2, 25 S-iteration, 26 Chebyshev-Halley with alpha = i/2.
+    // 22 King-Werner (pv is its second point), 23 momentum 1/2, 24 Runge-Kutta with h = 5/2, 25 S-iteration, 26 Chebyshev-Halley with alpha = i/2,
+    // 27 Stirling, 28 inverse quadratic interpolation (pv, PW: the two points before), 29 Ehrlich-Aberth (pv, PW: the other two finders), 30 heavy ball i/2.
     // u = f/f', L = f f''/f'^2, a = f(y)/f(z), b = f(w)/f(z): ratios only, so nothing overflows
     "const vec2 I=vec2(1.,0.);" +
     "vec2 csq(vec2 a){float m=length(a),r=sqrt(.5*(m+abs(a.x)));if(r==0.)return vec2(0.);float s=a.y/(2.*r);return a.x>=0.?vec2(r,s):vec2(abs(s),a.y<0.?-r:r);}" +
@@ -35,8 +36,19 @@
     "vec2 al(vec2 q){vec2 i=dv(I,q);return -.5*vec2(log(length(q)),atan(q.y,q.x))+cmul(i,vec2(-1./6.,0.)+cmul(i,vec2(.0625,0.)-.035185*i));}" +
     // exponential Newton far from the real axis: k steps at once (see fall in rootlab.js)
     "float fall(inout vec2 z){bool up=z.y>0.;vec2 q=up?vec2(z.y,-z.x):vec2(-z.y,z.x);float k=floor(q.x-9.);if(k<1.)return 0.;vec2 t=vec2(q.x-k,q.y),a=al(q),p=t;for(int i=0;i<12;i++)p=t+al(p)-a;z=up?vec2(-p.y,p.x):vec2(p.y,-p.x);return k;}" +
-    "vec2 YN;vec2 soc(vec2 a,vec2 m){vec2 f,g,p,q;if(abs(a.y)>12.&&abs(m.y)>12.){float s=sign(a.y),e=exp(clamp(abs(a.y)-abs(m.y),-60.,60.)),t=sign(m.y)*m.x-s*a.x;return s*e*vec2(-sin(t),cos(t));}F(a,f,g);F(m,p,q);return dv(f,q);}" +
+    "vec2 YN,WN,PW;vec2 slope(vec2 z,vec2 p){vec2 h=.5*(z-p),s,c,q;F(h,s,q);F(.5*(z+p),q,c);return max(abs(h.x),abs(h.y))<1e-3?c:dv(cmul(c,s),h);}" +
+    "vec2 sec(vec2 u,vec2 v){vec2 f,g,p,q;F(u,f,q);F(v,g,q);if(dot(g,g)<dot(f,f)){p=u;u=v;v=p;f=g;}return u-dv(f,slope(u,v));}" +
+    "vec2 iq(vec2 A,vec2 B,vec2 z){float a=abs(A.y),b=abs(B.y),c=abs(z.y),mx=max(a,max(b,c)),mn=min(a,min(b,c)),md=a+b+c-mx-mn;if(md>14.&&md-mn>14.)return mn==a?A:mn==b?B:z;if(mx>14.&&mx-md>14.)return mx==a?sec(z,B):mx==b?sec(z,A):sec(B,A);" +
+    "vec2 f,g,q,r;if(length(z-A)<length(z-B)){q=A;A=B;B=q;}F(z,f,q);F(B,g,q);q=dv(I,slope(z,B));r=dv(I,slope(B,A));return z-cmul(f,q)+cmul(dv(cmul(q-r,f),cmul(slope(z,A),z-A)),g);}" +
+    "vec2 inv(vec2 d){return dv(I,dot(d,d)<1e-16?vec2(1e-8,0.):d);}vec2 ea(vec2 v,vec2 a,vec2 b){vec2 f,g;F(v,f,g);return v-dv(f,g-cmul(f,inv(v-a)+inv(v-b)));}" +
+    // Ehrlich-Aberth with the first finder far away: k steps at once (see fallE in rootlab.js)
+    "vec2 aE(vec2 x,float D){vec2 i=dv(I,x);return 2.*vec2(log(length(x)),atan(x.y,x.x))+cmul(i,I+cmul(i,vec2(D+.8333333,0.)+(.5555556-D)*i));}" +
+    "float fallE(inout vec2 v,vec2 p,vec2 q){float r1=PI*floor(p.x/PI+.5),r2=PI*floor(q.x/PI+.5);if(length(p-vec2(r1,0.))>.02||length(q-vec2(r2,0.))>.02)return 0.;bool up=v.y>0.;float m=.5*(r1+r2),D=.25*(r1-r2)*(r1-r2),E=16.+sqrt(D);" +
+    "vec2 x=vec2(abs(v.y),up?m-v.x:v.x-m);float k=floor(x.x-E+2.*log(length(vec2(E,x.y))/length(x)));if(k<1.)return 0.;vec2 t=vec2(x.x-k,x.y),a=aE(x,D),w=t;for(int i=0;i<14;i++)w=t+aE(w,D)-a;v=vec2(up?m-w.y:m+w.y,up?w.x:-w.x);return k;}" +
+    "vec2 soc(vec2 a,vec2 m){vec2 f,g,p,q;if(abs(a.y)>12.&&abs(m.y)>12.){float s=sign(a.y),e=exp(clamp(abs(a.y)-abs(m.y),-60.,60.)),t=sign(m.y)*m.x-s*a.x;return s*e*vec2(-sin(t),cos(t));}F(a,f,g);F(m,p,q);return dv(f,q);}" +
     "vec2 stepX(vec2 z,vec2 pv){vec2 f,g,p,q,r;" +
+    "if(method==28){YN=z;WN=pv;return clamp(iq(PW,pv,z),-1e30,1e30);}if(method==29){YN=clamp(ea(pv,z,PW),-1e5,1e5);WN=clamp(ea(PW,z,pv),-1e5,1e5);return ea(z,pv,PW);}if(method==30){p=.5*(z-pv);return z-ctan(z)+vec2(-p.y,p.x);}" +
+    "if(method==27){F(z,f,g);F(z-f,p,q);return z-dv(f,q);}" +
     "if(method==22){p=.5*(z+pv);q=z-soc(z,p);YN=clamp(q-soc(q,p),-1e6,1e6);return q;}if(method==23){p=z+.5*(z-pv);return p-ctan(p);}F(z,f,g);" +
     "if(method==16){vec2 h=.5*(z-pv),s,c;F(h,s,q);F(.5*(z+pv),p,c);return z-cmul(f,dv(h,cmul(c,s)));}" +
     "vec2 u=dv(f,g),L=-cmul(u,u);" +
@@ -58,14 +70,14 @@
     "return w-cmul(cmul(u,A),cmul(B,dv(I+cmul(a,a-b),a-b)));}" +
     // One orbit: x is kept near 0 by whole periods, and far from the real axis whole runs of equal steps WD are taken at once.
     // Returns the smooth number of steps, the root, the stripe average and whether a root was reached within 300 steps.
-    "vec4 orbitX(vec2 z,float eps){float n=0.,k=0.,ko=0.,d=1.,dp=1.,sa=0.,last=.5,c=0.;bool ok=false;const bool tw=method==22||method==23;const vec2 st=vec2(0.,method==22?-.3615445:2.);vec2 pv=tw?z:z+vec2(.1,0.);" +
-    "for(int i=0;i<300;i++){vec2 y=stepX(z,pv);pv=method==22?YN:z;z=y;if(!(max(abs(z.x),abs(z.y))<1e6))break;if(method==17&&abs(z.y)>12.){n+=fall(z);}" +
-    "if(method!=17&&abs(z.x)>30.){float s=floor(z.x/PI+.5);z.x-=s*PI;pv.x-=s*PI;ko+=s;}" +
-    "if(method!=17&&abs(z.y)>12.){if(WD>0.&&(!tw||length(pv-z-sign(z.y)*st)<4e-3+4e-7*length(z))){float s=sign(z.y),j=floor((abs(z.y)-11.)/WD)+1.;z+=s*j*vec2(WX,-WD);if(tw)pv=z+s*st;n+=j;}else if(!tw&&abs(z.y)>40.)break;}" +
-    "if(n>299.)break;k=floor(z.x/PI+.5);vec2 w=z-vec2(k*PI,0.);d=length(w);last=d<2e-5?.5:.5+.5*sin(5.*atan(w.y,w.x));if(d<eps&&(!tw||length(z-pv)<.3)){ok=true;break;}dp=d;sa+=last;c+=1.;n+=1.;}" +
+    "vec4 orbitX(vec2 z,float eps){float n=0.,k=0.,ko=0.,d=1.,dp=1.,sa=0.,last=.5,c=0.;bool ok=false;const bool tw=method==22||method==23||method==28||method==30;const vec2 st=method==22?vec2(0.,-.3615445):method==28?vec2(0.,.8341152):method==30?vec2(-.4,.8):vec2(0.,2.);vec2 pv=tw?z:z+vec2(.1,0.);if(method==28){PW=z-vec2(.5,0.);pv=z+vec2(.5,0.);}if(method==29){vec2 e=z-vec2(.5*PI,0.);pv=vec2(.5*PI,0.)+cmul(e,vec2(-.5,.8660254));PW=vec2(.5*PI,0.)+cmul(e,vec2(-.5,-.8660254));}" +
+    "for(int i=0;i<300;i++){vec2 y=stepX(z,pv);pv=method==22||method==28||method==29?YN:z;if(method>27)PW=WN;z=y;if(!(max(abs(z.x),abs(z.y))<1e6)&&!(method==28&&abs(z.y)>30.))break;if(method==29&&abs(z.y)>18.)n+=fallE(z,pv,PW);if(method==17&&abs(z.y)>12.){n+=fall(z);}" +
+    "if(method!=17&&abs(z.x)>30.){float s=floor(z.x/PI+.5);z.x-=s*PI;pv.x-=s*PI;PW.x-=s*PI;ko+=s;}" +
+    "if(method!=17&&abs(z.y)>12.){if(WD>0.&&(!tw||(length(pv-z-sign(z.y)*st)<4e-3+4e-7*length(z)&&(method!=28||length(PW-pv-sign(z.y)*st)<4e-3+4e-7*length(z))))){float s=sign(z.y),j=floor((abs(z.y)-11.)/WD)+1.;z+=s*j*vec2(WX,-WD);if(tw){pv=z+s*st;PW=z+2.*s*st;}n+=j;}else if(!tw&&method!=29&&abs(z.y)>(method==27?12.:40.))break;}" +
+    "if(n>299.)break;k=floor(z.x/PI+.5);vec2 w=z-vec2(k*PI,0.);d=length(w);last=d<2e-5?.5:.5+.5*sin(5.*atan(w.y,w.x));if(d<eps&&(!tw||length(z-pv)<(method==30?3.*eps:.3))){ok=true;break;}dp=d;sa+=last;c+=1.;n+=1.;}" +
     "if(!ok)return vec4(n,0.,.5,0.);float f;" +
-    "if(LP==0.)f=-log(max(d,1e-9)/eps)/(method==24?.4331896:.7732);else if(method==17&&k==0.)f=-log(max(d,1e-30)/eps);" +
-    "else{float ld=log(max(d,1e-30));if(d<2e-5)ld=method==16?-10.8:min(-10.8,exp(LP)*log(dp)+CC*(exp(LP)-1.));f=log((ld+CC)/(log(eps)+CC))/LP;}" +
+    "if(LP==0.)f=-log(max(d,1e-9)/eps)/(method==24?.4331896:method==30?.091678:.7732);else if(method==17&&k==0.)f=-log(max(d,1e-30)/eps);" +
+    "else{float cc=CC,ld=log(max(d,1e-30));if(method==27)cc=mod(k+ko,2.)<.5?-.8958797:.3030679;if(method==29)cc=log(max(.05,length(inv(z-pv)+inv(z-PW))));if(d<2e-5)ld=method==16||method==28?-10.8:min(-10.8,exp(LP)*log(dp)+cc*(exp(LP)-1.));f=log((ld+cc)/(log(eps)+cc))/LP;}" +
     "float fr=1.-clamp(f,0.,1.);return vec4(n+(eps<EPS?0.:fr),k+ko,mix(sa/max(c,1.),(sa+last)/(c+1.),fr),1.);}" +
     "vec3 hue(float k){" +
     "if(theme==1){float u=fract(k*.137+.05);return .55+.45*cos(6.2832*(u+vec3(0.,.1,.2)))*vec3(1.,.55,.3);}" +
@@ -132,13 +144,17 @@
     { id: 23, s: "momentum-newton", v: [1.459561884974196, .010255025025250901], tex: "y - \\tan y,\\;\\; y = z_n + \\tfrac12(z_n - z_{n-1})" },
     { id: 24, s: "rk4-newton-flow", v: [2.149609690511893, .3393786137250678], tex: "z + \\tfrac{5}{12}(k_1 + 2k_2 + 2k_3 + k_4),\\;\\; k = -\\tan" },
     { id: 25, s: "s-iteration", v: [2.013720588074032, -.7706054889664355], tex: "z - \\tfrac12 t - \\tfrac{1+i}{2}\\tan\\bigl(z - \\tfrac{1+i}{2}t\\bigr),\\;\\; t = \\tan z" },
-    { id: 26, s: "chebyshev-halley-i2", v: [2.1335949324362318, -.4182258155837752], tex: "z - t\\,\\Bigl(1 - \\frac{t^2}{2 + i\\,t^2}\\Bigr),\\;\\; t = \\tan z" }
+    { id: 26, s: "chebyshev-halley-i2", v: [2.1335949324362318, -.4182258155837752], tex: "z - t\\,\\Bigl(1 - \\frac{t^2}{2 + i\\,t^2}\\Bigr),\\;\\; t = \\tan z" },
+    { id: 27, s: "stirling", v: [2.5824874112917551, -.0089746403095079], tex: "z - \\frac{\\sin z}{\\cos(z - \\sin z)}" },
+    { id: 28, s: "inverse-quadratic", v: [1.7308857052609592, -.008476569144004421], tex: "z_{n+1} = P(0),\\;\\; P(\\sin z_k) = z_k \\;\\text{ for the last three } z_k" },
+    { id: 29, s: "ehrlich-aberth", v: [1.4122847430005587, .7660049187227321], tex: "v_k - \\frac{t_k}{1 - t_k S_k},\\;\\; t_k = \\tan v_k" },
+    { id: 30, s: "heavy-ball-newton", v: [1.2257625861334573, -.0031344793864335435], tex: "z_n - \\tan z_n + \\tfrac{i}{2}(z_n - z_{n-1})" }
   ];
   // far from the real axis most methods move by a fixed amount towards it; the others throw orbits outwards
-  function walk(m) { return m === 1 || m === 4 || m === 6 || m === 16 || m === 17 || !LAB ? 0 : LAB.WALK[M[m].id]; }
+  function walk(m) { return m === 1 || m === 4 || m === 6 || m === 16 || m === 17 || m === 27 || m === 29 || !LAB ? 0 : LAB.WALK[M[m].id]; }
   // near a root the error e becomes about K e^p; log(K) / (p - 1) makes the step count continuous
   function errK(m) {
-    var p = LAB.METHODS[M[m].id].os, t = 0; if (p === 1) return 0; if (m === 23) return -.5 * Math.log(24); if (m === 16) return -.5 * Math.log(6);
+    var p = LAB.METHODS[M[m].id].os, t = 0; if (p === 1) return 0; if (m === 23) return -.5 * Math.log(24); if (m === 16 || m === 28) return -.5 * Math.log(6); if (m === 29) return 0;
     for (var j = 0; j < 4; j++) { var h = .4 + j * Math.PI / 2, r = m === 17 ? Math.PI : 0, w = LAB.stepJS(M[m].id, SIN, [r + .03 * Math.cos(h), .03 * Math.sin(h)], [r, 0]); t += Math.log(Math.hypot(w[0] - r, w[1])) - p * Math.log(.03); }
     return t / 4 / (p - 1);
   }
@@ -160,7 +176,7 @@
   var DPR = Math.min(window.devicePixelRatio || 1, 2);
   var HOME = { ctr: [0, 0], zoom: 7.5 };
   var S = { ctr: HOME.ctr.slice(), zoom: HOME.zoom, method: 0, theme: 0, lines: 1, glossy: 1, orbit: null };
-  function mirror() { return S.method !== 4 && S.method !== 16 && S.method !== 17 && S.method < 25; } // z -> pi - conj(z) commutes with the other twenty-two
+  function mirror() { return S.method !== 4 && S.method !== 16 && S.method !== 17 && S.method < 25; } // z -> pi - conj(z) commutes with the other twenty-two; Ehrlich-Aberth (29) keeps only the line through pi/2
 
   function fit(c) { var r = c.getBoundingClientRect(), w = Math.round(r.width * DPR), h = Math.round(r.height * DPR); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return r; }
   function toPlane(e) { var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = .5 - (e.clientY - r.top) / r.height; return [S.ctr[0] + x * (r.width / r.height) * S.zoom, S.ctr[1] + y * S.zoom]; }
@@ -168,17 +184,19 @@
 
   // one orbit in double precision, with the same rules as the picture
   function follow(z) {
-    var m = S.method, D = walk(m), pts = [z], tw = LAB.two(M[m].id), p = tw ? z : [z[0] + .1, z[1]], n = 0;
+    var m = S.method, D = walk(m), pts = [z], tw = LAB.two(M[m].id), p = LAB.start(M[m].id, SIN, z), n = 0;
     while (n < 300) {
       var q = LAB.stepJS(M[m].id, SIN, z, p); p = q.q || z; z = q; n++;
-      if (!(Math.hypot(z[0], z[1]) < 1e15)) return { pts: pts, res: "thrown far away" };
+      if (m === 27 && !(Math.abs(z[1]) < 12)) { pts.push(z); return { pts: pts, res: "creeps away for ever" }; }
+      if (!(Math.hypot(z[0], z[1]) < 1e15) && !(m === 28 && Math.abs(z[1]) > 45)) return { pts: pts, res: "thrown far away" };
       if (m === 17) { var w = LAB.fall(z); z = w[0]; n += w[1]; }
+      else if (m === 29) { if (Math.abs(z[1]) > 26) { var fe = LAB.fallE(z, p); z = fe[0]; n += fe[1]; } }
       else if (Math.abs(z[1]) > 12) {
-        if (D && (!tw || LAB.settled(m, z, p))) { var j = Math.floor((Math.abs(z[1]) - 11) / D) + 1, s = z[1] < 0 ? -1 : 1; z = [z[0] + s * j * LAB.SIDE[M[m].id], z[1] - s * j * D]; if (tw) p = [z[0], z[1] + s * (m === 22 ? -LAB.KWD : 2)]; n += j; }
+        if (D && (!tw || LAB.settled(m, z, p))) { var j = Math.floor((Math.abs(z[1]) - 11) / D) + 1, wo = LAB.walkOn(M[m].id, z, j); z = wo[0]; if (tw) p = wo[1]; n += j; }
         else if (!tw && Math.abs(z[1]) > 40) return { pts: pts, res: "thrown far away" };
       }
       pts.push(z); var k = Math.round(z[0] / Math.PI);
-      if (Math.hypot(z[0] - k * Math.PI, z[1]) < 1e-6 && (!tw || Math.hypot(z[0] - p[0], z[1] - p[1]) < .3) && n <= 300) return { pts: pts, res: "→ " + (k === 0 ? "0" : k === 1 ? "π" : k === -1 ? "−π" : (k < 0 ? "−" : "") + Math.abs(k) + "π") + " in " + n + (n === 1 ? " step" : " steps") };
+      if (Math.hypot(z[0] - k * Math.PI, z[1]) < 1e-6 && LAB.calm(M[m].id, z, p, 1e-6) && n <= 300) return { pts: pts, res: "→ " + (k === 0 ? "0" : k === 1 ? "π" : k === -1 ? "−π" : (k < 0 ? "−" : "") + Math.abs(k) + "π") + " in " + n + (n === 1 ? " step" : " steps") };
     }
     return { pts: pts, res: "no root within 300 steps" };
   }
@@ -245,9 +263,9 @@
   var ab = root.querySelector(".nw-about");
   function about() {
     if (!ab || !LAB) return;
-    var m = S.method, L = LAB.METHODS[M[m].id], w = m === 16 ? "Order 1.618, and 2 for sin z" : m === 7 ? "Order 3 when n is the degree. With n = 0.7, as here, each step near a root only shrinks the distance to 6/13" : m === 4 ? "Order 2, and 3 for sin z (5 at odd multiples of π)" : m === 17 ? "Order 2, but at the root 0 each step only divides the distance by e" : m === 23 ? "Order √2 ≈ 1.414 per step, and √3 ≈ 1.732 for sin z" : m === 22 ? "Order 1 + √2 ≈ 2.414, and 3 for sin z" : m === 24 ? "Order 1: near a root each step multiplies the distance by 83/128 ≈ 0.648" : "Order " + L.ord + (L.os === L.ord ? "" : ", and " + L.os + " for sin z");
+    var m = S.method, L = LAB.METHODS[M[m].id], w = m === 16 ? "Order 1.618, and 2 for sin z" : m === 7 ? "Order 3 when n is the degree. With n = 0.7, as here, each step near a root only shrinks the distance to 6/13" : m === 4 ? "Order 2, and 3 for sin z (5 at odd multiples of π)" : m === 17 ? "Order 2, but at the root 0 each step only divides the distance by e" : m === 23 ? "Order √2 ≈ 1.414 per step, and √3 ≈ 1.732 for sin z" : m === 22 ? "Order 1 + √2 ≈ 2.414, and 3 for sin z" : m === 24 ? "Order 1: near a root each step multiplies the distance by 83/128 ≈ 0.648" : m === 28 ? "Order 1.839" : m === 30 ? "Order 1: near a root each step shrinks the distance by about 9% and turns by 121°" : "Order " + L.ord + (L.os === L.ord ? "" : ", and " + L.os + " for sin z");
     ab.innerHTML = "<b></b><span></span><a href='/visualisations.html#v-" + M[m].s + "'>Video</a><a href='/zoom/" + M[m].s + ".html'>Guided zoom</a><a href='/notes/sine-garden.html#sg-" + M[m].s + "'>The maths</a>";
-    ab.firstChild.textContent = L.n; ab.childNodes[1].textContent = w + ". " + L.ev + (L.ev === 1 ? " evaluation" : " evaluations") + " per step.";
+    ab.firstChild.textContent = L.n; ab.childNodes[1].textContent = w + ". " + L.ev + (L.ev === 1 ? " evaluation" : " evaluations") + " per step" + (m === 29 ? ", two for each finder." : ".");
   }
   about();
   function fromHash() { var h = /^#method=([a-z0-9-]+)$/.exec(location.hash); if (!h) return; M.forEach(function (x, i) { if (x.s === h[1]) { pick(i); (document.getElementById("newton") || root).scrollIntoView(); } }); }
