@@ -5,7 +5,10 @@
   var lo = V.querySelector(".gv-lo"), hi = V.querySelector(".gv-hi"), T = V.querySelector(".gv-t"), F = V.querySelector(".gv-f"),
       N = V.querySelector(".gv-n"), K = V.querySelector(".gv-k"), DL = V.querySelector(".gv-dl"), stage = V.querySelector(".gv-stage");
   var cur = 0, opener = null, n = items.length;
-  var VID = document.createElement("a"); VID.className = "gv-dl gv-vid"; VID.hidden = true; DL.parentNode.insertBefore(VID, DL.nextSibling);   // link to the picture's video
+  var VID = document.createElement("a"); VID.className = "gv-dl gv-vid"; VID.hidden = true; DL.parentNode.insertBefore(VID, DL.nextSibling);
+  var K8 = document.createElement("a"); K8.className = "gv-dl gv-8k"; K8.hidden = true; K8.textContent = "Open in 8K ↓"; VID.parentNode.insertBefore(K8, VID.nextSibling);   // the 8K original, once the page has found the file
+  function k8(a) { if (a.dataset.k && a.dataset.k8) { K8.href = a.dataset.k; K8.hidden = false; } else K8.hidden = true; }
+  document.addEventListener("g8k", function () { if (!V.hidden) k8(items[cur]); });   // link to the picture's video
   function show(i, dir) {
     if (typeof closeFrame === "function" && job) closeFrame(); cur = (i + n) % n; var a = items[cur];
     lo.src = a.querySelector("img").src; hi.classList.remove("ok"); hi.removeAttribute("src");
@@ -14,6 +17,7 @@
     K.textContent = (cur + 1) + " / " + n; T.textContent = a.dataset.t; F.textContent = a.dataset.f; N.textContent = a.dataset.n;
     if (window.renderMathInElement) renderMathInElement(V.querySelector(".gv-cap"), { delimiters: [{ left: "$", right: "$", display: false }], throwOnError: false });
     if (a.dataset.v) { VID.href = a.dataset.v; VID.textContent = a.dataset.vl || "Watch the video ▶"; VID.hidden = false; } else VID.hidden = true;
+    k8(a);
     var num = src.replace(/^.*\/(g\d+)\.webp$/, "$1"); try { history.replaceState(null, "", "#" + num); } catch (e) {}
     DL.href = src; DL.setAttribute("download", "fractal-" + (cur + 1) + "-" + a.dataset.t.replace(/\$/g, "").replace(/\\([a-z]+)/g, "$1").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".webp");
     stage.classList.remove("in-l", "in-r"); void stage.offsetWidth; if (dir) stage.classList.add(dir > 0 ? "in-r" : "in-l");

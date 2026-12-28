@@ -2,7 +2,7 @@
 // The search runs in the reader's browser: nothing that is typed is sent anywhere.
 (function () {
   "use strict";
-  var INDEX = "/assets/search-index.js?v=1", KIND = { m: "Methods and videos", n: "Notes", r: "Papers", g: "Pictures", p: "Pages and explorers" }, ORDER = ["m", "n", "r", "p", "g"];
+  var ME = document.currentScript && document.currentScript.src || "", INDEX = "/assets/search-index.js?v=" + ((/[?&]v=(\d+)/.exec(ME) || [0, 2])[1]), KIND = { m: "Methods and videos", n: "Notes", r: "Papers", g: "Pictures", p: "Pages and explorers" }, ORDER = ["m", "n", "r", "p", "g"];
   var FIRST = { m: 4, n: 3, r: 3, p: 3, g: 6 }, WEIGHT = { m: 1.25, n: 1.1, r: 1.15, p: 1, g: .85 };
   var STOP = " a an and are as at be by do does for from how i in is it its of on or that the there this to was what when where which who why with ";
   var SOFT = " method methods video videos picture pictures image images note notes paper papers zoom zooms fractal fractals formula sin z pi page ";
