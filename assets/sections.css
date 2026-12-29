@@ -126,3 +126,20 @@ html[data-theme=light] .vban{--q:246,241,230;--a:.95;--b:.72}
 /* v96: four tall tiles for the videos beyond the garden */
 .vidx.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:860px){.vidx.four{grid-template-columns:1fr 1fr}}
+
+/* v99: wide layout for a section with one video */
+@media(min-width:861px){.vsec .vlist .vcard.vrow.cine{display:block}.vsec .cine .vbox{width:100%}.vsec .vcard.vrow.cine figcaption{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);column-gap:56px;row-gap:14px;padding:34px 0 0}.vsec .cine figcaption>div:first-child{grid-column:1}.vsec .cine .vt{font-size:2.1rem;line-height:1.12}.vsec .cine .vsub{font-size:.98rem}.vsec .cine .vdesc{grid-column:2;grid-row:1/span 2;margin:0!important;font-size:1.02rem!important}.vsec .cine .vrowl{grid-column:1;align-self:end}}
+/* v99: section bar in three groups */
+.vbar.grp .wrap{display:block;overflow:visible}
+.vg-top,.vg-sub{display:flex;overflow-x:auto;scrollbar-width:none}.vg-top::-webkit-scrollbar,.vg-sub::-webkit-scrollbar{display:none}
+.vg-top{gap:6px;padding-top:6px}
+.vbar.grp .vg-top a{padding:9px 14px;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;border-bottom:0;border-radius:10px 10px 0 0;margin-left:0}
+.vbar.grp .vg-top a.on{background:rgba(217,182,107,.1);color:var(--gold2)}
+.vg-sub{gap:4px;border-top:1px solid var(--line);background:rgba(217,182,107,.05);margin:0 -11px;padding:0 11px}
+.vg-sub[hidden]{display:none}
+.vbar.grp .vg-sub a:first-child{margin-left:0}
+html[data-theme=light] .vbar.grp .vg-top a.on{background:rgba(160,122,44,.12);color:#7d5d16}
+html[data-theme=light] .vg-sub{background:rgba(160,122,44,.07)}
+html:has(.vbar.grp){scroll-padding-top:164px}
+@media(max-width:700px){.vbar.grp .vg-top a{padding:9px 10px;letter-spacing:.12em;font-size:.68rem}.vg-top{gap:2px}}
+@media print{.vg-sub[hidden]{display:flex}}

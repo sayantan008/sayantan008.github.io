@@ -1082,3 +1082,28 @@ html.mjs .note .mth>h3{margin-top:0;padding-top:62px}
 @media (min-width:481px) and (max-width:560px){.nav .wrap{gap:14px}}
 @media (min-width:1081px) and (max-width:1360px){.links{gap:12px}.links a{letter-spacing:.05em;font-size:.79rem}.nav .wrap{gap:18px}.brand{font-size:1.3rem}.nav .srchbtn{margin-right:-6px}}
 .mg-g::before,.mth::before,.sr-g::before{display:none!important}
+
+/* v99: theorem and definition cards in the notes */
+.thm{position:relative;display:flow-root;margin:38px 0 30px;padding:0 26px 8px;border:1px solid rgba(217,182,107,.42);border-radius:16px;background:linear-gradient(180deg,rgba(217,182,107,.07),rgba(217,182,107,.015))}
+.thm-l{display:table;margin:0 0 2px -8px;padding:3px 12px;border-radius:20px;background:var(--bg);border:1px solid rgba(217,182,107,.42);color:var(--gold);font-size:.68rem;font-weight:600;letter-spacing:.18em;line-height:1.5;text-transform:uppercase;transform:translateY(-50%)}
+.thm.def{border-color:rgba(111,143,232,.45);background:linear-gradient(180deg,rgba(111,143,232,.08),rgba(111,143,232,.015))}
+.thm.def .thm-l{border-color:rgba(111,143,232,.45);color:var(--blue)}
+.note .thm p{margin:0 0 14px}
+.note .thm .katex-display{background:none;border:0;padding:4px 0;margin:8px 0 14px}
+html[data-theme=light] .thm{border-color:rgba(160,122,44,.5);background:linear-gradient(180deg,rgba(160,122,44,.08),rgba(160,122,44,.02))}
+html[data-theme=light] .thm-l{border-color:rgba(160,122,44,.5)}
+html[data-theme=light] .thm.def{border-color:rgba(47,95,147,.45);background:linear-gradient(180deg,rgba(47,95,147,.07),rgba(47,95,147,.015))}
+html[data-theme=light] .thm.def .thm-l{border-color:rgba(47,95,147,.45)}
+@media(max-width:560px){.thm{padding:0 16px 6px;margin:34px 0 26px}.thm-l{margin-left:-4px;letter-spacing:.12em}}
+@media print{.thm{break-inside:avoid}}
+
+/* v99: figures in the notes */
+.nfig{margin:30px 0 36px}
+.nfig img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#070b18}
+.nfig-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.nfig-row .nfl{display:block;text-align:center;font-size:.86rem;color:var(--muted);margin-top:8px}
+.nfig-stack{display:grid;gap:12px}
+.nfig.mid img{max-width:600px;margin:0 auto}
+.nfig figcaption{margin-top:14px;font-size:.92rem;line-height:1.7;color:var(--muted)}
+.nfig figcaption b{color:var(--ink)}
+@media(max-width:560px){.nfig-row{grid-template-columns:1fr 1fr}.nfig-row>div:last-child{grid-column:1/-1}}
