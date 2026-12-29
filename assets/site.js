@@ -48,76 +48,6 @@ const GOATCOUNTER = "sayantan-math";
   }, { threshold: 0, rootMargin: "0px 0px -10% 0px" }) : null;
   document.querySelectorAll(".reveal").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
 
-  // home page zoom: no video. 26 computed pictures of the Tandelbrot set, each one twice as deep as the one before, are drawn
-  // on a canvas; the next picture sits in the middle of the current one, so a steady enlargement looks like one endless dive.
-  // Nothing here needs the browser's permission to play. Until the first pictures are there, the still (= first view) is shown.
-  var cvs = document.querySelector("canvas.dive"), b = document.querySelector(".vidctl"), cv = document.getElementById("cval");
-  if (cvs && cvs.getContext) (function () {
-    var N = 24, MARGIN = 1.15, RATE = 0.55, X0 = 519;      // doublings; the pictures are 15 % wider than the view; doublings per second; zoom of the first view
-    // big pictures (c..) are 16:9 with the target at 64 % of the width, so that it is not behind the words; small ones (b..) are 3:2, target in the middle
-    var small = Math.min(window.innerWidth, window.innerHeight) < 700 || window.innerWidth <= 860, FX = small ? .5 : .64;
-    var ctx = cvs.getContext("2d", { alpha: false }) || cvs.getContext("2d"), pic = {}, u = 0, prev = 0, run = true, seen = true, drawn = false, txt = "";
-    var ready = function (k) { return pic[k] && pic[k].full; };
-    function put(k, im) { pic[k] = { full: im, w: im.width, h: im.height }; }
-    var pads = [];          // the picture inside the current one needs soft edges: two spare canvases are enough (one for the melt at the end)
-    function soft(k) {
-      var i, p = pic[k]; for (i = 0; i < pads.length; i++) if (pads[i].k === k) return pads[i].c;
-      if (pads.length < 2) pads.push({ c: document.createElement("canvas") }); else pads.push(pads.shift());
-      var s = pads[pads.length - 1], c = s.c, g; s.k = k; c.width = p.w; c.height = p.h; g = c.getContext("2d");
-      g.drawImage(p.full, 0, 0); g.globalCompositeOperation = "destination-in";
-      [[p.w, 0], [0, p.h]].forEach(function (d) {
-        var q = g.createLinearGradient(0, 0, d[0], d[1]); q.addColorStop(0, "rgba(0,0,0,0)"); q.addColorStop(.06, "#000"); q.addColorStop(.94, "#000"); q.addColorStop(1, "rgba(0,0,0,0)");
-        g.fillStyle = q; g.fillRect(0, 0, p.w, p.h);
-      });
-      return c;
-    }
-    function load(k) {
-      if (pic[k]) return; pic[k] = {};
-      var url = cvs.dataset.src + (small ? "b" : "c") + ("0" + (k + 1)).slice(-2) + ".webp";
-      var fail = function () { setTimeout(function () { delete pic[k]; }, 2000); };   // asked for again by the next frame that needs it
-      var plain = function () { var im = new Image(); im.onload = function () { put(k, im); }; im.onerror = fail; im.src = url; };
-      if (!window.createImageBitmap || !window.fetch) { plain(); return; }
-      fetch(url).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (f) { return createImageBitmap(f); }).then(function (im) { put(k, im); }).catch(plain);
-    }
-    function size() {
-      var r = Math.min(window.devicePixelRatio || 1, 2, 2600 / Math.max(1, cvs.clientWidth)), w = Math.round(cvs.clientWidth * r), h = Math.round(cvs.clientHeight * r);
-      if (w && h && (cvs.width !== w || cvs.height !== h)) { cvs.width = w; cvs.height = h; if (drawn) paint(); }
-    }
-    function one(p, img, s) {
-      var f = Math.max(cvs.width / p.w, cvs.height / p.h) * MARGIN * s, w = p.w * f, h = p.h * f;
-      ctx.drawImage(img, (cvs.width - w) * FX, (cvs.height - h) / 2, w, h);
-    }
-    function view(x) {      // the view after x doublings
-      var k = Math.min(Math.floor(x), N), s = Math.pow(2, x - k); if (!ready(k)) return;
-      one(pic[k], pic[k].full, s); if (ready(k + 1)) one(pic[k + 1], soft(k + 1), s / 2);
-    }
-    function paint() {
-      view(u); var a = u - (N - 1);
-      if (a > 0 && ready(-1) && ready(0)) { ctx.globalAlpha = a * a * (3 - 2 * a); view(u - N); ctx.globalAlpha = 1; }   // the last doubling melts into the beginning
-      if (cv) { var e = Math.log(X0) / Math.LN10 + u * Math.log(2) / Math.LN10, k = Math.floor(e), t = e < 3 ? "zoom ×" + Math.round(Math.pow(10, e)) : "zoom ×" + Math.pow(10, e - k).toFixed(1) + "·10" + String(k).replace(/\d/g, function (d) { return "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]; }); if (t !== txt) { cv.textContent = t; txt = t; } }
-    }
-    function need() {       // the pictures for now and the next few seconds; the others are dropped
-      var k = Math.floor(u), want = [k, k + 1, k + 2].filter(function (j) { return j <= N; });
-      if (k + 2 >= N) want.push(-1, 0, 1);
-      want.forEach(load); Object.keys(pic).forEach(function (j) { if (pic[j].full && want.indexOf(+j) < 0) { if (pic[j].full.close) pic[j].full.close(); delete pic[j]; } });
-    }
-    function step(now) {
-      requestAnimationFrame(step); var dt = Math.min(.1, (now - prev) / 1000 || 0); prev = now; if (!seen && drawn) return;
-      need(); var k = Math.floor(u); if (!ready(k)) return;
-      if (run) {
-        var v = u + dt * RATE, lim = k + 1;                // never run past a picture that has not arrived yet: wait there
-        if (k < N - 1 ? !ready(k + 1) : !(ready(-1) && ready(0) && ready(1) && ready(Math.min(k + 1, N)))) v = u;
-        else if (v >= lim && lim < N && !ready(lim + 1)) v = lim;
-        if (v >= N) v -= N; u = v;
-      } else if (drawn) return;
-      size(); paint(); if (!drawn) { drawn = true; cvs.classList.add("on"); }
-    }
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; }).observe(cvs);
-    window.addEventListener("resize", size); size(); requestAnimationFrame(step);
-    if (b) { var lab = function () { b.textContent = run ? "\u275a\u275a" : "\u25b6"; b.setAttribute("aria-label", (run ? "Pause" : "Play") + " the zoom"); }; lab(); b.addEventListener("click", function (e) { e.stopPropagation(); run = !run; lab(); }); }
-    cvs.diveState = function () { return { u: u, run: run, have: Object.keys(pic).filter(ready).map(Number) }; };   // for tests
-  })();
-
   // links like notes.html#sg-newton: the maths (KaTeX) and fonts finish after the browser has jumped, and Safari has no
   // scroll anchoring, so the target can drift away. Jump again once everything has settled, unless the reader has moved.
   if (location.hash.length > 1) {
@@ -133,13 +63,14 @@ const GOATCOUNTER = "sayantan-math";
     }
   }
 
-  // the seal and the small mark in the menu: under the mouse they turn at one even speed; when the mouse leaves,
-  // they finish the turn at the same speed and come to rest upright
+  // the seal and the small mark in the menu turn only while the pointer is on them, and stop where they are the moment it leaves
+  // (also when the page is scrolled away under a resting pointer, which sends no "leave")
   if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.querySelectorAll(".seal, .brand").forEach(function (el) {
-    var over = false, ring = el.querySelector(".s-ring") || el.querySelector("img"); if (!ring) return;
-    el.addEventListener("pointerenter", function () { over = true; el.classList.add("turn"); });
-    el.addEventListener("pointerleave", function () { over = false; });
-    ring.addEventListener("animationiteration", function () { if (!over) el.classList.remove("turn"); });
+    var hot = el.classList.contains("brand") ? el.querySelector("img") : el; if (!hot) return;
+    var x = 0, y = 0, on = function (e) { x = e.clientX; y = e.clientY; el.classList.add("turn"); }, off = function () { el.classList.remove("turn"); };
+    hot.addEventListener("pointerenter", on); hot.addEventListener("pointermove", on); hot.addEventListener("pointerleave", off); hot.addEventListener("pointercancel", off);
+    window.addEventListener("scroll", function () { if (!el.classList.contains("turn")) return; var t = document.elementFromPoint(x, y); if (!t || !(t === hot || hot.contains(t))) off(); }, { passive: true });
+    window.addEventListener("blur", off);
   });
 
   // reading progress bar
