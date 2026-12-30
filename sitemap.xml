@@ -155,7 +155,6 @@
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g55.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g06.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g25.webp</image:loc></image:image>
-    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g10.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g73.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g74.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g137.webp</image:loc></image:image>
@@ -195,6 +194,12 @@
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g192.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g193.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g194.webp</image:loc></image:image>
+    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g197.webp</image:loc></image:image>
+    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g198.webp</image:loc></image:image>
+    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g199.webp</image:loc></image:image>
+    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g10.webp</image:loc></image:image>
+    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g93.webp</image:loc></image:image>
+    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g94.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g82.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g83.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g84.webp</image:loc></image:image>
@@ -216,11 +221,6 @@
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g90.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g91.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g92.webp</image:loc></image:image>
-    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g93.webp</image:loc></image:image>
-    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g94.webp</image:loc></image:image>
-    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g197.webp</image:loc></image:image>
-    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g198.webp</image:loc></image:image>
-    <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g199.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g95.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g96.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g97.webp</image:loc></image:image>
@@ -237,19 +237,22 @@
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g105.webp</image:loc></image:image>
   </url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes.html</loc><lastmod>2026-12-30</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/julia-sets.html</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/newton-fractals.html</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/tandelbrot.html</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/root-finders.html</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden.html</loc><lastmod>2026-12-29</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/internal-rays.html</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/local-connectivity.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/julia-sets.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/newton-fractals.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/tandelbrot.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/root-finders.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/internal-rays.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/local-connectivity.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes/fatou-components.html</loc><lastmod>2026-12-30</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/tandelbrot-explorer.html</loc><lastmod>2026-12-25</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/exponential-explosion.html</loc><lastmod>2026-12-25</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/tandelbrot-explorer.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/exponential-explosion.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/explore.html</loc><lastmod>2026-12-30</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/convergence.html</loc><lastmod>2026-12-29</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/convergence.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes/four-other-maps.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/wandering-domains.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/baker-domains.html</loc><lastmod>2026-12-30</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/newton-wandering-domains.html</loc><lastmod>2026-12-30</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/teaching.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/cv.html</loc><lastmod>2026-12-25</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/licence.html</loc><lastmod>2026-12-29</lastmod></url>
