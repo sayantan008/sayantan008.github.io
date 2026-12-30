@@ -22,8 +22,9 @@
     DL.href = src; DL.setAttribute("download", "fractal-" + (cur + 1) + "-" + a.dataset.t.replace(/\$/g, "").replace(/\\([a-z]+)/g, "$1").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".webp");
     stage.classList.remove("in-l", "in-r"); void stage.offsetWidth; if (dir) stage.classList.add(dir > 0 ? "in-r" : "in-l");
     var nx = new Image(); nx.src = items[(cur + 1) % n].getAttribute("href");   // warm the next one
+    V.scrollTop = 0;
   }
-  function open(i) { opener = document.activeElement; V.hidden = false; document.documentElement.classList.add("gv-open"); show(i, 0); V.querySelector(".gv-x").focus(); }
+  function open(i) { opener = document.activeElement; V.hidden = false; V.scrollTop = 0; V.classList.remove("bare"); document.documentElement.classList.add("gv-open"); show(i, 0); V.querySelector(".gv-x").focus(); }
   function close() { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} closeFrame(); menu.hidden = true; V.hidden = true; document.documentElement.classList.remove("gv-open"); if (opener) opener.focus(); }
   items.forEach(function (a, i) { a.addEventListener("click", function (e) { e.preventDefault(); open(i); }); });
   // gallery.html#g106 opens the viewer on that picture (links from the video cards)
@@ -37,12 +38,12 @@
     if (V.hidden) return;
     if (e.key === "Escape") { if (job) closeFrame(); else close(); } else if (e.key === "ArrowRight") show(cur + 1, 1); else if (e.key === "ArrowLeft") show(cur - 1, -1);
   });
-  var x0 = null, y0 = 0;
-  V.addEventListener("touchstart", function (e) { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } }, { passive: true });
+  var x0 = null, y0 = 0, st0 = 0;
+  V.addEventListener("touchstart", function (e) { if (e.touches.length === 1) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; st0 = V.scrollTop; } }, { passive: true });
   V.addEventListener("touchend", function (e) {
     if (x0 === null || job) { x0 = null; return; } var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
     if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-    else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5) close();
+    else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.5 && st0 <= 0) close();
   }, { passive: true });
 
   // ----- Wallpapers: crop the 4K still to a screen shape, in the browser, and save it as a JPEG
@@ -92,7 +93,7 @@
     b.addEventListener("click", function (e) {
       e.stopPropagation(); var kind = b.getAttribute("data-wp"); menu.hidden = true; wpb.setAttribute("aria-expanded", "false");
       if (kind === "desktop") { busy(true); loadFull(function (im) { busy(false); if (im) save(crop(im, kind, .5), slug() + "-desktop-3840x2160.jpg"); }); return; }
-      job = { kind: kind, fx: .5 }; fr.hidden = false; V.classList.add("framing"); place();
+      V.scrollTop = 0; job = { kind: kind, fx: .5 }; fr.hidden = false; V.classList.add("framing"); place();
     });
   });
   var dragX = null;
@@ -110,5 +111,12 @@
     loadFull(function (im) { btn.textContent = "Save wallpaper ↓"; if (im) save(crop(im, j.kind, j.fx), slug() + "-" + j.kind + "-" + t[0] + "x" + t[1] + ".jpg"); closeFrame(); });
   });
   window.addEventListener("resize", function () { if (job) place(); });
+  // phones: the long text over a section is cut to three lines, with a button that opens it
+  [].forEach.call(document.querySelectorAll(".gsec-h p"), function (p) {
+    if (p.textContent.length < 170) return; p.classList.add("gclamp");
+    var b = document.createElement("button"); b.type = "button"; b.className = "gmore"; b.textContent = "Read more ↓"; b.setAttribute("aria-expanded", "false");
+    b.addEventListener("click", function () { var o = p.classList.toggle("gclamp"); b.textContent = o ? "Read more ↓" : "Show less ↑"; b.setAttribute("aria-expanded", o ? "false" : "true"); });
+    p.parentNode.insertBefore(b, p.nextSibling);
+  });
   window.GALLERY_WP = { crop: crop, WP: WP };   // for testing
 })();

@@ -1,0 +1,93 @@
+/* v109: five look changes. 1 note top picture, 2 gallery viewer, 3 gallery wall on phones, 4 CV, 5 "where next" cards */
+/* 1 — every note opens with its own picture */
+.phead.nhx{padding:68px 0 0;background:none}
+.phead.nhx::before,.phead.nhx::after{display:none}
+.nhero{height:min(42vh,380px);overflow:hidden;border-bottom:1px solid rgba(217,182,107,.35);background:#070b18}
+.nhero img{width:100%;height:100%;object-fit:cover;object-position:50% 50%;display:block}
+.phead.nhx .wrap{padding-top:34px;padding-bottom:34px}
+.phead.nhx h1{max-width:30ch;text-shadow:none;font-size:clamp(2.2rem,4.6vw,3.6rem);line-height:1.04}
+.nhcap{margin:14px 0 0;font-size:.82rem;color:var(--muted)}
+.nhcap a{color:var(--gold)}
+@media(max-width:700px){.nhero{height:56.25vw}.phead.nhx .wrap{padding-top:22px;padding-bottom:22px}}
+@media print{.nhero{display:none}}
+/* 5 — the end of a note: where next */
+.nnx{margin:56px 0 10px;border-top:1px solid var(--line);padding-top:26px;clear:both}
+.nnx>.kicker{margin:0 0 16px}
+.nnx-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.nnc{display:block;text-decoration:none!important;color:inherit;min-width:0}
+.nnc-im{display:block;overflow:hidden;border-radius:12px;border:1px solid var(--line);aspect-ratio:16/9;background:var(--bg2)}
+.nnc img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.nnc:hover img,.nnc:focus-visible img{transform:scale(1.05)}
+.nnc small{display:block;margin:11px 0 3px;font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.nnc b{display:block;font-family:"Cormorant Garamond",serif;font-size:1.22rem;font-weight:600;line-height:1.2;color:var(--ink)}
+.nnc:hover b{color:var(--gold2)}
+@media(max-width:700px){.nnx-c{grid-template-columns:minmax(0,1fr);gap:14px}.nnc{display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:center}.nnc small{margin-top:0}.nnc b{font-size:1.08rem}}
+@media print{.nnx{display:none}}
+/* 2 — gallery viewer: nothing over the picture, the label underneath */
+.gview{background:#04060d}
+.gview>button{z-index:3}
+@media(min-width:900px){
+.gview{display:block;overflow-y:auto}
+.gv-stage{position:relative;inset:auto;width:min(calc((100vh - 204px)*16/9),calc(100vw - 180px));aspect-ratio:16/9;margin:30px auto 0;cursor:zoom-in;outline:1px solid rgba(217,182,107,.4);outline-offset:7px;border-radius:3px;overflow:hidden}
+.gv-cap{position:relative;left:auto;right:auto;bottom:auto;background:none;width:min(calc((100vh - 204px)*16/9),calc(100vw - 180px));margin:0 auto;padding:26px 0 24px;display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.5fr) auto;column-gap:40px;align-items:start;pointer-events:auto}
+.gv-k{grid-column:1;grid-row:1}
+.gv-t{grid-column:1;grid-row:2;font-size:1.75rem;line-height:1.15;margin:4px 0 6px}
+.gv-f{grid-column:1;grid-row:3;margin:0}
+.gv-n{grid-column:2;grid-row:1/5;margin:0;font-size:.9rem;line-height:1.62;color:#cfcabb;border-left:1px solid rgba(217,182,107,.32);padding-left:28px;max-width:none;max-height:138px;overflow-y:auto}
+.gv-acts{grid-column:3;grid-row:1/5;display:grid;grid-template-columns:auto auto;gap:9px;align-items:center}
+.gv-acts .gv-dl,.gv-acts .gv-wp{text-align:center}
+.gv-menu{grid-column:1/-1;grid-row:5;max-width:none}
+.gv-prev{left:26px;top:calc((100vh - 204px)/2 + 6px);margin:0}
+.gv-next{right:26px;top:calc((100vh - 204px)/2 + 6px);margin:0}
+}
+@media(max-width:899px){
+.gview{display:block;overflow-y:auto}
+.gv-stage{position:relative;inset:auto;width:100%;aspect-ratio:16/9;margin-top:74px;border-top:1px solid rgba(217,182,107,.35);border-bottom:1px solid rgba(217,182,107,.35)}
+.gv-cap{position:relative;background:none;padding:20px 20px 40px;pointer-events:auto}
+.gv-t{margin:14px 0 6px;font-size:1.6rem;line-height:1.15}
+.gv-n{display:block;font-size:.93rem;line-height:1.62;margin:12px 0 16px;color:#cfcabb}
+.gview .gv-prev,.gview .gv-next{top:calc(74px + 56.25vw + 14px);bottom:auto;margin:0}
+.gview .gv-prev{left:auto;right:66px}.gview .gv-next{right:14px}
+}
+.gview.bare{overflow:hidden}
+.gview.bare .gv-stage{position:fixed;inset:0;width:auto;aspect-ratio:auto;margin:0;outline:0;border:0;border-radius:0;cursor:zoom-out}
+.gv-frame{position:fixed}
+/* 3 — on phones the gallery is a wall in two columns */
+.gmore{display:none}
+@media(max-width:640px){
+.ggrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 10px}
+.ggrid .gitem{aspect-ratio:auto;border:0;background:none;border-radius:0;overflow:visible;display:flex;flex-direction:column}
+.ggrid .gitem img{aspect-ratio:1/1;height:auto;border-radius:10px;border:1px solid var(--line)}
+.ggrid .gitem.glead{grid-column:span 2;grid-row:auto}
+.ggrid .gitem.glead img{aspect-ratio:16/9}
+.ggrid .gitem:hover img,.ggrid .gitem:focus-visible img{transform:none}
+.ggrid .gcap{position:static;background:none;padding:7px 2px 0;opacity:1;transform:none;color:var(--ink)}
+.ggrid .gcap b{font-size:.98rem;line-height:1.2;font-weight:600;color:var(--ink)}
+.ggrid .gcap>span{display:none}
+.gsec-h p.gclamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gmore{display:inline-block;justify-self:start;margin:2px 0 0;padding:0;background:none;border:0;font:inherit;font-size:.8rem;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+}
+/* 4 — the CV: a portrait card and the papers with their pictures */
+.cvgrid.cvx{grid-template-columns:300px minmax(0,1fr);gap:64px;align-items:start}
+.cvside{position:sticky;top:96px;text-align:center;border:1px solid var(--line);border-radius:18px;padding:30px 24px 26px;background:var(--card)}
+.cvside img.cvp{width:168px;height:168px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 0 6px rgba(217,182,107,.12);display:block;margin:0 auto 16px}
+.cvside h2{font-size:1.6rem;margin:0 0 4px}.cvside h2::after{display:none}
+.cvside .cvrole{margin:0;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.cvside .cvloc{margin:6px 0 18px;font-size:.86rem;color:var(--muted)}
+.cvnums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:14px 0;margin:0 0 18px}
+.cvnums b{display:block;font-family:"Cormorant Garamond",serif;font-size:1.5rem;font-weight:600;color:var(--gold2);line-height:1.1}
+.cvnums span{display:block;font-size:.66rem;color:var(--muted);line-height:1.35;margin-top:3px}
+.cvside .btn{display:flex;justify-content:center;margin:8px 0 0}
+.cvmain>div>.kicker:first-child,.cvrow>div>.kicker:first-child{margin-top:0}
+.cvpapers{display:grid;gap:14px;margin:22px 0 0}
+.cvpaper{display:grid;grid-template-columns:132px minmax(0,1fr);gap:20px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--card);color:inherit;text-decoration:none!important}
+.cvpaper:hover{border-color:var(--gold)}
+.cvpaper img{width:132px;height:96px;object-fit:cover;border-radius:9px;display:block}
+.cvpaper .when{font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.cvpaper h3{margin:3px 0 3px;font-family:"Cormorant Garamond",serif;font-size:1.22rem;line-height:1.2;font-weight:600}
+.cvpaper p{margin:0;font-size:.86rem;color:var(--muted)}
+.cvmain .tl.cvrest{margin:22px 0 36px}
+.cvrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin:0 0 30px}
+@media(max-width:860px){.cvgrid.cvx{grid-template-columns:minmax(0,1fr);gap:34px}.cvside{position:static}.cvrow{grid-template-columns:minmax(0,1fr);gap:26px}.cvpaper{grid-template-columns:96px minmax(0,1fr);gap:14px}.cvpaper img{width:96px;height:78px}}
+@media print{.cvside{position:static}}
+@media(min-width:900px) and (max-width:1250px){.gv-cap{grid-template-columns:minmax(220px,1fr) minmax(0,1.6fr) auto;column-gap:26px}.gv-acts{grid-template-columns:auto}.gv-n{padding-left:20px}}
