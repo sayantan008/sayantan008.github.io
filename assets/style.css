@@ -414,8 +414,9 @@ section h2{position:relative}
 .spot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(232,196,104,.13),transparent 60%);z-index:2}
 .spot:hover::after{opacity:1}
 @media (hover:none){.spot::after{display:none}}
+h1:has(.katex),h2:has(.katex),h3:has(.katex){text-wrap:wrap!important}
 h1,h2,h3{text-wrap:balance}
-p,li{text-wrap:pretty}
+p,li,figcaption{text-wrap:wrap}
 h1,h2,h3,.kicker{font-variant-numeric:oldstyle-nums}
 ::selection{background:rgba(232,196,104,.35);color:#fff}
 :focus-visible{outline:2px solid #e8c468;outline-offset:3px;border-radius:4px}

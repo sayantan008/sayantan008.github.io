@@ -12,6 +12,6 @@ document.addEventListener('click',function(e){
  document.body.append(pop);if(window.renderMathInElement)renderMathInElement(pop,KO);
  var r=t.getClientRects()[0],w=pop.offsetWidth,h=pop.offsetHeight,W=document.documentElement.clientWidth,x=Math.max(16,Math.min(W-w-16,r.left+r.width/2-w/2)),up=r.bottom+h+14>innerHeight&&r.top>h+80;
  pop.style.left=x+scrollX+'px';pop.style.top=(up?r.top-h-8:r.bottom+8)+scrollY+'px'});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'&&pop){var c=cur;shut();c.focus()}});
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('df')){e.preventDefault();e.target.click();return}if(e.key==='Escape'&&pop){var c=cur;shut();c.focus()}});
 addEventListener('resize',shut);addEventListener('hashchange',shut);
 })();

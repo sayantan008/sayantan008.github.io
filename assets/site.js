@@ -314,12 +314,29 @@ const GOATCOUNTER = "sayantan-math";
       var k = ks[i]; if (k.closest(".katex-display") || k.closest(".mglue")) continue;
       var w = k, p = k.parentElement;
       if (!k.nextSibling && p && p.tagName === "SPAN" && p.children.length === 1 && !p.className) w = p;
+      p = w.parentElement;
+      if (!w.nextSibling && p && p.tagName === "A" && p.nextSibling && p.nextSibling.nodeType === 3 && /^[,.;:)!?]/.test(p.nextSibling.nodeValue)) {
+        p.nextSibling.nodeValue = "\u2060" + p.nextSibling.nodeValue; continue;
+      }
       var n = w.nextSibling;
       if (!n || n.nodeType !== 3) continue;
       var m = /^[,.;:)!?\u2019\u201d]+/.exec(n.nodeValue); if (!m) continue;
       var s = document.createElement("span"); s.className = "mglue"; s.style.whiteSpace = "nowrap";
       w.parentNode.insertBefore(s, w); s.appendChild(w); s.appendChild(document.createTextNode(m[0]));
       n.nodeValue = n.nodeValue.slice(m[0].length);
+    }
+    // a short formula that ends a paragraph takes the word before it along, so it never stands alone on the last line
+    for (i = 0; i < ks.length; i++) {
+      k = ks[i]; if (k.closest(".katex-display")) continue;
+      w = k.closest(".mglue") || k; p = w.parentElement;
+      if (w === k && p && p.tagName === "SPAN" && p.children.length === 1 && !p.className) { w = p; p = w.parentElement; }
+      if (!p || getComputedStyle(p).display === "inline") continue;
+      n = w.nextSibling; while (n && n.nodeType === 3 && !n.nodeValue.trim()) n = n.nextSibling;
+      if (n || w.getBoundingClientRect().width > 120) continue;
+      n = w.previousSibling; m = n && n.nodeType === 3 && /\s(\S{1,14}\s+)$/.exec(n.nodeValue); if (!m) continue;
+      s = document.createElement("span"); s.className = "mglue"; s.style.whiteSpace = "nowrap";
+      n.nodeValue = n.nodeValue.slice(0, -m[1].length); p.insertBefore(s, w);
+      s.appendChild(document.createTextNode(m[1].replace(/\s+/, " "))); s.appendChild(w);
     }
   }
   if (document.readyState === "complete") glue(); else window.addEventListener("load", glue);
