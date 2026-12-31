@@ -261,10 +261,11 @@
 
   // the line under the picture: order, cost, and the video, guided zoom and note of the same method
   var ab = root.querySelector(".nw-about");
+  function part(s) { var P = {"newton-step": "newton exponential-newton momentum-newton heavy-ball-newton rk4-newton-flow s-iteration ehrlich-aberth", "higher-derivatives": "halley chebyshev super-halley chebyshev-halley-i2 abbasbandy schroeder householder laguerre", "better-slopes": "weerakoon-fernando harmonic-newton midpoint-newton simpson-newton king-werner stirling", "corrected": "newton-secant potra-ptak ostrowski king king-family jarratt neta kung-traub", "no-derivatives": "steffensen traub-memory secant kurchatov inverse-quadratic secant-anchor secant-offset", "parameter-planes": "chebyshev-halley newton-sinc halley-sinc chebyshev-sinc"}, k; for (k in P) if ((" " + P[k] + " ").indexOf(" " + s + " ") > -1) return "-" + k; return ""; }  // the six parts of Note 5
   function about() {
     if (!ab || !LAB) return;
     var m = S.method, L = LAB.METHODS[M[m].id], w = m === 16 ? "Order 1.618, and 2 for sin z" : m === 7 ? "Order 3 when n is the degree. With n = 0.7, as here, each step near a root only shrinks the distance to 6/13" : m === 4 ? "Order 2, and 3 for sin z (5 at odd multiples of π)" : m === 17 ? "Order 2, but at the root 0 each step only divides the distance by e" : m === 23 ? "Order √2 ≈ 1.414 per step, and √3 ≈ 1.732 for sin z" : m === 22 ? "Order 1 + √2 ≈ 2.414, and 3 for sin z" : m === 24 ? "Order 1: near a root each step multiplies the distance by 83/128 ≈ 0.648" : m === 28 ? "Order 1.839" : m === 30 ? "Order 1: near a root each step shrinks the distance by about 9% and turns by 121°" : "Order " + L.ord + (L.os === L.ord ? "" : ", and " + L.os + " for sin z");
-    ab.innerHTML = "<b></b><span></span><a href='/visualisations.html#v-" + M[m].s + "'>Video</a><a href='/zoom/" + M[m].s + ".html'>Guided zoom</a><a href='/notes/sine-garden.html#sg-" + M[m].s + "'>The maths</a>";
+    ab.innerHTML = "<b></b><span></span><a href='/visualisations.html#v-" + M[m].s + "'>Video</a><a href='/zoom/" + M[m].s + ".html'>Guided zoom</a><a href='/notes/sine-garden" + part(M[m].s) + ".html#sg-" + M[m].s + "'>The maths</a>";
     ab.firstChild.textContent = L.n; ab.childNodes[1].textContent = w + ". " + L.ev + (L.ev === 1 ? " evaluation" : " evaluations") + " per step" + (m === 29 ? ", two for each finder." : ".");
   }
   about();

@@ -1,41 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url><loc>https://sayantanchakrabortycomplexmath.com/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/open-problems.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/research.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/visualisations.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/zoom-story.html</loc><lastmod>2026-12-26</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/newton.html</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/exponential-newton.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/momentum-newton.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/heavy-ball-newton.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/rk4-newton-flow.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/s-iteration.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/ehrlich-aberth.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/chebyshev.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/abbasbandy.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/schroeder.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/halley.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/householder.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/super-halley.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/chebyshev-halley-i2.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/steffensen.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/laguerre.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/midpoint-newton.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/harmonic-newton.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/newton-secant.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/potra-ptak.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/weerakoon-fernando.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/simpson-newton.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/king-werner.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/stirling.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/ostrowski.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/king.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/jarratt.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/neta.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/kung-traub.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/secant-pi2.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/secant-offset.html</loc><lastmod>2026-12-26</lastmod></url>
-  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/inverse-quadratic.html</loc><lastmod>2026-12-26</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/exponential-newton.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/momentum-newton.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/heavy-ball-newton.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/rk4-newton-flow.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/s-iteration.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/ehrlich-aberth.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/chebyshev.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/abbasbandy.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/schroeder.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/halley.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/householder.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/super-halley.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/chebyshev-halley-i2.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/steffensen.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/laguerre.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/midpoint-newton.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/harmonic-newton.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/newton-secant.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/potra-ptak.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/weerakoon-fernando.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/simpson-newton.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/king-werner.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/stirling.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/ostrowski.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/king.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/jarratt.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/neta.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/kung-traub.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/secant-pi2.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/secant-offset.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/zoom/inverse-quadratic.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/gallery.html</loc><lastmod>2026-12-31</lastmod>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g60.webp</image:loc></image:image>
     <image:image><image:loc>https://sayantanchakrabortycomplexmath.com/assets/gallery/g61.webp</image:loc></image:image>
@@ -251,6 +252,12 @@
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes/tandelbrot.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes/root-finders.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden-newton-step.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden-higher-derivatives.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden-better-slopes.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden-corrected.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden-no-derivatives.html</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://sayantanchakrabortycomplexmath.com/notes/sine-garden-parameter-planes.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes/internal-rays.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes/local-connectivity.html</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://sayantanchakrabortycomplexmath.com/notes/fatou-components.html</loc><lastmod>2026-12-31</lastmod></url>
