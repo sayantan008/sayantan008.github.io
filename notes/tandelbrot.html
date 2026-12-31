@@ -32,7 +32,35 @@
 <div class="notebody">
 <article id="tandelbrot" class="note notefull"><p>The Mandelbrot set organises quadratic maps by following the critical point. Maps like $\tan z$ have no such luck: what drives their dynamics are <b>asymptotic values</b>, points the map approaches but never quite reaches. Astorg, Benini and Fagella (2026) built a family $T_\alpha$ of tangent-like maps whose parameter space plays the role of the Mandelbrot set for asymptotic values. Its nickname: the <b>Tandelbrot set</b>.</p>
 <p>Instead of the familiar cardioid, its main component (a “shell component”) has a boundary that is still a Jordan curve, but with <b>infinitely many cusps</b> piling up at a special point called a <b>virtual centre</b>, where an orbit falls into the pole instead of cycling.</p>
-<p>In <a href="/research.html#tandelbrot">our paper</a> we give an explicit formula for this component (Theorem 3.5), prove the boundary picture (Proposition 4.1 and Corollary 4.3), and classify the real slice (Theorems 5.4 and 6.3). When the multiplier at the fixed point $0$ is positive, there is one component, which ends at a parabolic cusp. When it is negative, there is exactly one period-doubling before everything ends at a virtual centre, with the key parameters written down using the Lambert $W$ function.</p>
+<p><b>The family.</b> For $0 &lt; |\rho| &lt; 1$ and a complex number $\alpha$ other than $0$ and $1$, let</p>
+<p>$$T_\alpha(z) = \frac{e^{\rho(\alpha - 1)z} - 1}{\alpha\, e^{\rho(\alpha - 1)z} - 1}.$$</p>
+<p>The point $0$ is an attracting fixed point with multiplier $\rho$, and the asymptotic values are $1$ and $\tfrac{1}{\alpha}$. Two sets of parameters matter:</p>
+<ul style="margin:0 0 14px;padding-left:1.2em;font-size:1.04rem;line-height:1.8;color:color-mix(in srgb,var(--ink) 88%,var(--bg))"><li>$\mathcal{T}_\rho$ is the set of all $\alpha$ for which the orbit of $\tfrac{1}{\alpha}$ does not converge to $0$.</li>
+<li>$S_1(\rho)$, the <b>main shell component</b>, is the set of all $\alpha$ for which $T_\alpha$ has an attracting fixed point $p \ne 0$ whose basin contains $\tfrac{1}{\alpha}$.</li></ul>
+<p>The Tandelbrot set in the pictures belongs to $\rho = \tfrac{1}{8}$. In <a href="/research.html#tandelbrot">our paper</a> we describe the main shell component for every such $\rho$. It has an explicit formula, which is stated in <a href="/notes/tandelbrot-explorer.html#thm-shell">Note 9</a>. Here are the theorems on its boundary and on the real line.</p>
+<p><b>The boundary.</b> The key step is a limit on the number of fixed points that do not repel.</p>
+<div class="thm" id="thm-rigidity"><span class="thm-l">Theorem 4.2 · our paper</span><p>Let $0 &lt; |\rho| &lt; 1$ and $\alpha \ne 1$. Then $T_\alpha$ has at most one fixed point $u \ne 0$ with $|T_\alpha'(u)| \le 1$.</p>
+<p style="font-size:.86rem;color:var(--muted)">M. B. Ahamed, S. Chakraborty and S. Ghosh, 2026 · <a href="/papers/2612.18057.pdf">PDF</a></p></div>
+<p>If the boundary curve passed through the same parameter twice, that map would have two such fixed points. So the curve never meets itself.</p>
+<div class="thm" id="thm-jordan"><span class="thm-l">Proposition 4.1 and Corollary 4.3 · our paper</span><p>Let $0 &lt; |\rho| &lt; 1$. The boundary of $S_1(\rho)$ is a Jordan curve through $0$. It has infinitely many cusps, at pairwise different parameters $\alpha_n$, $n \in \mathbb{Z}$, and $\alpha_n \to 0$ as $|n| \to \infty$. For $\alpha = \alpha_n$ the map $T_\alpha$ has a fixed point $u \ne 0$ with multiplier $1$.</p>
+<p style="font-size:.86rem;color:var(--muted)">M. B. Ahamed, S. Chakraborty and S. Ghosh, 2026 · <a href="/papers/2612.18057.pdf">PDF</a></p></div>
+<p><b>The real line.</b> The sign of $\rho$ decides what happens for real $\alpha$. If $\rho$ is positive, there is one interval and it ends at a cusp.</p>
+<div class="thm" id="thm-real-positive"><span class="thm-l">Theorem 5.4 · our paper</span><p>Let $0 &lt; \rho &lt; 1$, let $\xi_* &gt; 0$ be the solution of $\xi / \sinh \xi = \sqrt{\rho}$, and put</p>
+<p>$$\alpha_* = -\frac{\sqrt{\rho} - e^{-\xi_*}}{e^{\xi_*} - \sqrt{\rho}}.$$</p>
+<p>Then $-1 &lt; \alpha_* &lt; 0$, and</p>
+<p>$$\mathcal{T}_\rho \cap \mathbb{R} = [\alpha_*, 0), \qquad S_1(\rho) \cap \mathbb{R} = (\alpha_*, 0).$$</p>
+<p>For $\alpha = \alpha_*$ the map $T_\alpha$ has a parabolic fixed point with multiplier $1$, which attracts $\tfrac{1}{\alpha}$.</p>
+<p style="font-size:.86rem;color:var(--muted)">M. B. Ahamed, S. Chakraborty and S. Ghosh, 2026 · <a href="/papers/2612.18057.pdf">PDF</a></p></div>
+<p>For $\rho = \tfrac{1}{8}$ this gives $\alpha_* \approx -0.018977$. If $\rho$ is negative, there is exactly one period-doubling, and the end is a virtual centre instead of a cusp.</p>
+<div class="thm" id="thm-real-negative"><span class="thm-l">Theorem 6.3 · our paper</span><p>Let $-1 &lt; \rho &lt; 0$, let $\xi_* &gt; 0$ be the solution of $\xi / \sinh \xi = \sqrt{|\rho|}$, and put</p>
+<p>$$\alpha_{\mathrm{pd}} = \frac{\sqrt{|\rho|} + e^{-\xi_*}}{\sqrt{|\rho|} + e^{\xi_*}}, \quad \alpha_{\mathrm{v}} = \frac{\rho}{W_{-1}(\rho e^{\rho})},$$</p>
+<p>where $W_{-1}$ is the lower real branch of the Lambert function. Then $0 &lt; \alpha_{\mathrm{pd}} &lt; \alpha_{\mathrm{v}} &lt; |\rho|$. For real $\alpha$ other than $0$ and $1$, the orbit of $\tfrac{1}{\alpha}$ behaves as follows.</p>
+<ul style="margin:0 0 14px;padding-left:1.2em;font-size:1.04rem;line-height:1.8;color:color-mix(in srgb,var(--ink) 88%,var(--bg))"><li>If $0 &lt; \alpha &lt; \alpha_{\mathrm{pd}}$, it converges to an attracting real fixed point. As $\alpha$ increases, its multiplier decreases from $0$ to $-1$.</li>
+<li>If $\alpha = \alpha_{\mathrm{pd}}$, it converges to a fixed point with multiplier $-1$.</li>
+<li>If $\alpha_{\mathrm{pd}} &lt; \alpha &lt; \alpha_{\mathrm{v}}$, it converges to an attracting real cycle of period two. As $\alpha$ increases, its multiplier decreases from $1$ to $0$.</li>
+<li>If $\alpha = \alpha_{\mathrm{v}}$, the point $\tfrac{1}{\alpha}$ is a pole of $T_\alpha$.</li>
+<li>For all other real $\alpha$, it converges to $0$.</li></ul>
+<p style="font-size:.86rem;color:var(--muted)">M. B. Ahamed, S. Chakraborty and S. Ghosh, 2026 · <a href="/papers/2612.18057.pdf">PDF</a></p></div>
 <p class="try">See it: the Tandelbrot video on the <a href="/visualisations.html">Visualisations</a> page dives into the Tandelbrot set down to a mini copy $10^{-12}$ across.</p>
 <h3 id="own-sources">Sources</h3>
 <p class="omsrc" style="font-size:.9rem;line-height:1.75;color:var(--muted)">M. B. Ahamed, S. Chakraborty and S. Ghosh, <i>The Tandelbrot set: Jordan boundaries, cusps and real dynamics</i> (2026), <a href="https://arxiv.org/abs/2612.18057">arXiv:2612.18057</a>.<br>M. Astorg, A. M. Benini and N. Fagella, <i>A universal model for the bifurcations of asymptotic values</i> (2026), <a href="https://arxiv.org/abs/2603.15466">arXiv:2603.15466</a>.</p>
