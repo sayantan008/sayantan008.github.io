@@ -52,7 +52,7 @@ html[data-theme=light] .cfig{--c1:#257de0;--c2:#f47230;--c3:#00b894;--c4:#f2a600
 $$f(z) = z + \sin z + 2\pi$$
 <p>Its Fatou set contains a row of regions, one around each odd multiple of $\pi$, and $f$ maps each of them into the next one on the right. They never come back: they are wandering domains. This note explains why. The numbers below were recomputed for this page with $70$ digits. Write $f^{n}$ for the <span style="white-space:nowrap">$n$-th</span> iterate.</p>
 <div class="mth-l"><a href="/visualisations.html#v-wandering-train">Watch the video</a><a href="/gallery.html#g207">8K picture</a></div>
-<nav class="inthis" aria-label="In this note"><b>In this note</b><a href="#wt-belt">A map on a moving belt</a><a href="#wt-centres">The centres</a><a href="#wt-wagons">The wagons wander</a><a href="#wt-picture">What the picture shows</a><a href="#wt-end">The end of the zoom</a><a href="#wt-sources">Sources</a></nav>
+<nav class="inthis" aria-label="In this note"><b>In this note</b><a href="#wt-belt">A map on a moving belt</a><a href="#wt-centres">The centres</a><a href="#wt-wagons">The wagons wander</a><a href="#wt-bounded">The wagons are bounded</a><a href="#wt-picture">What the picture shows</a><a href="#wt-end">The end of the zoom</a><a href="#wt-sources">Sources</a></nav>
 <h3 id="wt-belt">A map on a moving belt</h3>
 <p>Put $g(z) = z + \sin z$, so that $f = g + 2\pi$. Since $\sin$ has period $2\pi$,</p>
 $$g(z + 2\pi) = g(z) + 2\pi$$
@@ -65,10 +65,20 @@ $$g(c_k + e) = c_k + e - \sin e = c_k + \frac{e^{3}}{6} - \frac{e^{5}}{120} + \d
 <p>So every $c_k$ is a superattracting fixed point of $g$ of local degree $3$. The $c_k$ are all the critical points of $g$, because $1 + \cos z = 0$ only there. For $|e| \le 0.3$ we have $|e - \sin e| \le \sinh 0.3 - 0.3 = 0.0045$. So $g$ maps the disc of radius $0.3$ around $c_k$ into itself, and every point of it converges to $c_k$.</p>
 <h3 id="wt-wagons">The wagons wander</h3>
 <p>Let $U_k$ be the Fatou component of $g$ that contains $c_k$: the immediate basin of $c_k$. The $U_k$ are pairwise different, and $U_{k+1} = U_k + 2\pi$ because $g$ commutes with the translation by $2\pi$.</p>
-<div class="thm"><span class="thm-l">Lemma · Baker, 1984</span><p>The maps $f = g + 2\pi$ and $g$ have the same Julia set.</p></div>
+<div class="thm"><span class="thm-l">Lemma 4.5 · Baker, 1984</span><p>Let $f$ and $g$ be entire maps with $f \circ g = g \circ f$ and $f = g + c$ for a constant $c$. Then $f$ and $g$ have the same Julia set.</p></div>
+<p>Here $c = 2\pi$, and the two maps commute: $f(g(z)) = g(g(z)) + 2\pi = g(g(z) + 2\pi) = g(f(z))$.</p>
 <p>So every $U_k$ is a Fatou component of $f$ as well. Now $f(U_k) = g(U_k) + 2\pi \subset U_k + 2\pi = U_{k+1}$, and therefore $f^{n}(U_k) \subset U_{k+n}$ for every $n$. The images of $U_k$ lie in pairwise different components.</p>
 <div class="thm def"><span class="thm-l">Definition</span><p>A <b>wandering domain</b> of $f$ is a Fatou component $U$ for which the components that contain $U,\ f(U),\ f^{2}(U),\ \dots$ are pairwise different.</p></div>
-<p>So every $U_k$ is a wandering domain of $f$. Its points run off to $\infty$ along the real axis, one wagon further at every step: $f(c_k + e) = c_{k+1} + e - \sin e$. Fagella and Henriksen state this example in the form: $f$ has an orbit of congruent, bounded, simply connected wandering domains along the real axis, each the translate of the one before by $2\pi$. A rational map has no wandering domains at all (Sullivan, 1985).</p>
+<p>So every $U_k$ is a wandering domain of $f$. Its points run off to $\infty$ along the real axis, one wagon further at every step: $f(c_k + e) = c_{k+1} + e - \sin e$. This map is Example 2 in the paper of Fagella and Henriksen (2009). A rational map has no wandering domains at all (Sullivan, 1985).</p>
+<h3 id="wt-bounded">The wagons are bounded</h3>
+<div class="thm"><span class="thm-l">Proposition</span><p>$U_0$ is simply connected and lies in the rectangle $0 &lt; \operatorname{Re} z &lt; 2\pi$, $|\operatorname{Im} z| &lt; 4$. Every $U_k$ is the translate of $U_0$ by $2\pi k$.</p></div>
+<p><b>The sides.</b> For every integer $m$ and every real $y$,</p>
+$$g(2\pi m + iy) = 2\pi m + i\,(y + \sinh y)$$
+<p>So $g$ maps the line $\operatorname{Re} z = 2\pi m$ into itself, and no point of it converges to $c_0 = \pi$. Every point of $U_0$ does. Since $U_0$ is connected and contains $\pi$, it lies between the lines $\operatorname{Re} z = 0$ and $\operatorname{Re} z = 2\pi$.</p>
+<p><b>Top and bottom.</b> Suppose that $z = x + iy$ lies in $U_0$ and $|y| \ge 4$. Then $g(z)$ lies in $U_0$ too, so the real parts $x$ and $x + \sin x\cosh y$ both lie between $0$ and $2\pi$. Hence $|\sin x| &lt; 2\pi/\cosh 4 &lt; 0.24$ and $|\cos x| &gt; 0.97$, and</p>
+$$|\operatorname{Im} g(z)| = |y + \cos x\,\sinh y| \ge 0.97\,\sinh|y| - |y| &gt; 2\,|y|$$
+<p>The same holds at every later step, so $|\operatorname{Im} g^{n}(z)| \to \infty$. But $g^{n}(z) \to \pi$, a contradiction.</p>
+<p><b>No holes.</b> On a closed curve in $U_0$ the iterates $g^{n}$ converge uniformly to $\pi$. By the maximum principle, applied to the entire maps $g^{n} - \pi$, they do so in the region inside the curve as well. So this region lies in $U_0$, and $U_0$ is simply connected.</p>
 <h3 id="wt-picture">What the picture shows</h3>
 <figure class="nfig" id="fig-train-first"><div class="nfig-stack"><img src="/assets/img/note19/wandering-train-first.webp?v=1" width="1920" height="1080" alt="Two large ribbed regions in rose and copper that touch at one point, with strings of small coloured beads on ivory" loading="lazy" decoding="async"></div><figcaption><b>Figure 1.</b> The first frame of the video, $9.06$ units wide. The two large regions are $U_{-1}$ on the left, with centre $-\pi$, and $U_0$ on the right, with centre $\pi$. They touch at the repelling fixed point $0$ of $g$.</figcaption></figure>
 <p><b>The colour is the wagon.</b> A point is coloured by the number $k$ of the centre $c_k$ that its orbit under $g$ converges to, taken modulo $5$: copper, slate, wheat, dark slate and rose for $k = 0, 1, 2, 3, 4$ modulo $5$. In terms of $f$: after $n$ steps the point sits in the wagon $U_{k+n}$.</p>
