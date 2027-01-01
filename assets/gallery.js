@@ -7,7 +7,8 @@
   var cur = 0, opener = null, n = items.length;
   var VID = document.createElement("a"); VID.className = "gv-dl gv-vid"; VID.hidden = true; DL.parentNode.insertBefore(VID, DL.nextSibling);
   var K8 = document.createElement("a"); K8.className = "gv-dl gv-8k"; K8.hidden = true; K8.textContent = "Open in 8K ↓"; VID.parentNode.insertBefore(K8, VID.nextSibling);   // the 8K original, once the page has found the file
-  function k8(a) { if (a.dataset.k && a.dataset.k8) { K8.href = a.dataset.k; K8.hidden = false; } else K8.hidden = true; }
+  var K16 = document.createElement("a"); K16.className = "gv-dl gv-8k"; K16.hidden = true; K16.textContent = "Open in 16K ↓"; K8.parentNode.insertBefore(K16, K8.nextSibling);   // 15360 x 8640, only for files that are there
+  function k8(a) { if (a.dataset.k && a.dataset.k8) { K8.href = a.dataset.k; K8.hidden = false; } else K8.hidden = true; if (a.dataset.k16 && a.dataset.k16ok) { K16.href = a.dataset.k16; K16.hidden = false; } else K16.hidden = true; }
   document.addEventListener("g8k", function () { if (!V.hidden) k8(items[cur]); });   // link to the picture's video
   function show(i, dir) {
     if (typeof closeFrame === "function" && job) closeFrame(); cur = (i + n) % n; var a = items[cur];
