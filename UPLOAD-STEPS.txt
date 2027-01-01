@@ -1,0 +1,9 @@
+v119: one upload, 4 files. Upload v118 first (both of its uploads), then this one.
+
+1. Download v119-update.zip and double-click it. A folder v119-update opens.
+2. Open github.com/sayantan008/sayantan008.github.io. Check the repository name at the top left: sayantan008.github.io.
+3. Add file > Upload files.
+4. Open the folder v119-update, select explore.html and the assets folder (not UPLOAD-STEPS.txt) and drag them onto the page.
+5. Wait until 4 files are listed. Press "Commit changes".
+6. Wait 3 minutes. Open https://sayantanchakrabortycomplexmath.com/explore.html#touch-lambda in a NEW tab.
+   Right: you see "Touch λ, see its Julia set" with two pictures side by side (one above the other on a phone).
