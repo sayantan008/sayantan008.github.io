@@ -143,3 +143,14 @@ html[data-theme=light] .vg-sub{background:rgba(160,122,44,.07)}
 html:has(.vbar.grp){scroll-padding-top:164px}
 @media(max-width:700px){.vbar.grp .vg-top a{padding:9px 10px;letter-spacing:.12em;font-size:.68rem}.vg-top{gap:2px}}
 @media print{.vg-sub[hidden]{display:flex}}
+
+/* v124: a section's single video is no longer shown at full width. It gets about the size of the paired videos, with its text beside it */
+@media (min-width:861px){
+.vsec .vlist .vcard.vrow.cine{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:start}
+.vsec .vlist .vcard.vrow.cine:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.vsec .vlist .vcard.vrow.cine:nth-child(even) .vbox{order:2}
+.vsec .vcard.vrow.cine figcaption{display:block;padding:0}
+.vsec .vcard.vrow.cine .vt{font-size:1.7rem}
+.vsec .vcard.vrow.cine .vdesc{margin:14px 0 0!important;font-size:.98rem!important}
+.vsec .vcard.vrow.cine .vrowl{margin-top:16px}
+}
