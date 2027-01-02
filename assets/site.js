@@ -45,7 +45,7 @@ const GOATCOUNTER = "sayantan-math";
   // fade-in on scroll
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, { threshold: 0, rootMargin: "0px 0px -10% 0px" }) : null;
+  }, { threshold: 0, rootMargin: "120% 0px 120% 0px" }) : null;
   document.querySelectorAll(".reveal").forEach(function (el) { io ? io.observe(el) : el.classList.add("in"); });
 
   // links like notes.html#sg-newton: the maths (KaTeX) and fonts finish after the browser has jumped, and Safari has no
@@ -66,10 +66,21 @@ const GOATCOUNTER = "sayantan-math";
   // the seal and the small mark in the menu turn only while the pointer is on them, and stop where they are the moment it leaves
   // (also when the page is scrolled away under a resting pointer, which sends no "leave")
   if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) document.querySelectorAll(".seal, .brand").forEach(function (el) {
-    var hot = el.classList.contains("brand") ? el.querySelector("img") : el; if (!hot) return;
-    var x = 0, y = 0, on = function (e) { x = e.clientX; y = e.clientY; el.classList.add("turn"); }, off = function () { el.classList.remove("turn"); };
+    // v123: the angle is kept here and written as a plain transform on every frame. The earlier CSS animation
+    // (paused and resumed) jumped to another angle in Safari at the moment it was paused.
+    var brand = el.classList.contains("brand"), hot = brand ? el.querySelector("img") : el, ring = brand ? hot : el.querySelector(".s-ring"); if (!hot || !ring) return;
+    ring.style.animation = "none";
+    var ang = 0, vel = 0, want = 0, raf = 0, last = 0, x = 0, y = 0;
+    var step = function (t) {
+      var dt = Math.min(0.05, Math.max(0, (t - last) / 1000)); last = t;
+      vel += (want - vel) * Math.min(1, dt * 7); ang = (ang + vel * dt) % 360;
+      ring.style.transform = "rotate(" + ang.toFixed(2) + "deg)";
+      if (want || vel > 0.4) raf = requestAnimationFrame(step); else { vel = 0; raf = 0; }
+    };
+    var on = function (e) { x = e.clientX; y = e.clientY; want = 40; el.classList.add("turn"); if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+    var off = function () { want = 0; el.classList.remove("turn"); };
     hot.addEventListener("pointerenter", on); hot.addEventListener("pointermove", on); hot.addEventListener("pointerleave", off); hot.addEventListener("pointercancel", off);
-    window.addEventListener("scroll", function () { if (!el.classList.contains("turn")) return; var t = document.elementFromPoint(x, y); if (!t || !(t === hot || hot.contains(t))) off(); }, { passive: true });
+    window.addEventListener("scroll", function () { if (!want) return; var t = document.elementFromPoint(x, y); if (!t || !(t === hot || hot.contains(t))) off(); }, { passive: true });
     window.addEventListener("blur", off);
   });
 
